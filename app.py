@@ -20,7 +20,6 @@ import csv
 import unicodedata
 import re
 import cuestionario as cq
-import furag
 from priorizacion import generar_matriz_priorizacion
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -2113,44 +2112,6 @@ def _puede_ver_censo(censo):
     return bool(entidad and censo in _diagnosticos_de(entidad))
 
 
-CODIGO_ALCALDIA = 'CDA-001'
-GRUPO_DEPENDENCIA_CENTRAL = 'dependencia de la administracion central'
-
-
-def _es_dependencia_central(codigo, nombre):
-    """Secretarías y departamentos de la Administración central: comparten el NIT del Distrito
-    y no reportan FURAG por separado (lo reporta la Alcaldía como una sola entidad)."""
-    clave = clave_entidad(nombre)
-    for fila in _leer_directorio_csv():
-        if (codigo and str(fila.get('Código', '')).strip() == codigo) or (clave and clave_entidad(fila.get('Entidad')) == clave):
-            return normalizar_texto(fila.get('Grupo / relación con el Distrito')) == GRUPO_DEPENDENCIA_CENTRAL
-    return False
-
-
-def contraste_furag(censo, respuestas, componentes):
-    """Contraste del diagnóstico (cuestionario vigente) con el FURAG de la entidad. Solo administración."""
-    codigo = (censo.codigo_entidad or '').strip()
-    nombre = _sda_nombre(censo)
-    nit = respuestas.get('nit_entidad') or ''
-    if not nit and '| NIT:' in (censo.nombre_entidad or ''):
-        nit = censo.nombre_entidad.split('| NIT:')[-1].strip()
-    filas = furag.leer_furag()
-    fila, criterio = furag.buscar_fila(filas, codigo=codigo, nombre=nombre, nit=nit)
-    usa_alcaldia = False
-    if (fila is None or not fila['tiene_datos']) and _es_dependencia_central(codigo, nombre):
-        alcaldia, _ = furag.buscar_fila(filas, codigo=CODIGO_ALCALDIA)
-        if alcaldia is not None:
-            fila, criterio, usa_alcaldia = alcaldia, 'Administración central', True
-    resultado = {'umbral': furag.UMBRAL_CONTRASTE_FURAG, 'fila': fila, 'criterio': criterio,
-                 'usa_alcaldia': usa_alcaldia, 'codigo': codigo, 'nombre': nombre,
-                 'archivo': os.path.basename(furag.ARCHIVO_FURAG)}
-    if fila is None or not fila['tiene_datos']:
-        return resultado
-    tabla, resumen = furag.contrastar(componentes, SDA_COMPONENTES, fila)
-    resultado.update(tabla=tabla, resumen=resumen, texto_resumen=furag.texto_resumen(resumen))
-    return resultado
-
-
 @app.route('/admin/diagnostico/<int:censo_id>')
 @admin_required
 def ficha_diagnostico(censo_id):
@@ -2163,10 +2124,7 @@ def ficha_diagnostico(censo_id):
              'texto_debil': texto_mas_debil([(n, componentes.get(c)) for c, n in SDA_COMPONENTES]),
              'componentes': SDA_COMPONENTES, 'nombres': NOMBRE_COMPONENTE, 'hoy': date.today().isoformat(),
              'avances': _avances_por_acompanamiento()}
-    respuestas, actual, _ = _puntajes_de(censo)
-    contraste = contraste_furag(censo, respuestas, componentes) if actual and cq.es_v04(respuestas) else None
-    return render_template('admin_ficha.html', vista='admin', opciones=opciones, acomp=acomp,
-                           contraste=contraste, **contexto)
+    return render_template('admin_ficha.html', vista='admin', opciones=opciones, acomp=acomp, **contexto)
 
 
 @app.route('/mi-diagnostico/<int:censo_id>')

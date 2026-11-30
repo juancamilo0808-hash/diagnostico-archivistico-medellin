@@ -21,21 +21,6 @@
   .fx-tools select { max-width:420px; border-radius:10px; }
   .fx-card { background:#fff; border:1px solid #e4ebf1; border-radius:18px; box-shadow:0 7px 24px #0a2c4610; padding:22px; }
   .fx-card h2 { font-size:1.08rem; font-weight:800; color:#123852; margin-bottom:.2rem; }
-  .fg-tag { font-size:.75rem; font-weight:700; color:#475569; background:#eef2f6; border-radius:999px; padding:.2rem .65rem; white-space:nowrap; }
-  .fg-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; margin-bottom:1rem; }
-  .fg-kpi { background:#f5f8fb; border-radius:12px; padding:.75rem .9rem; }
-  .fg-kpi .v { font-size:1.45rem; font-weight:800; color:#0b3a5c; line-height:1.15; font-variant-numeric:tabular-nums; }
-  .fg-kpi .l { font-size:.8rem; color:#4b5d70; }
-  .fg-table th, .fg-table td { vertical-align:middle; font-size:.88rem; }
-  .fg-table td { font-variant-numeric:tabular-nums; }
-  .fg-lect { display:inline-block; font-size:.8rem; font-weight:700; padding:.22rem .65rem; border-radius:999px; line-height:1.3; }
-  .fg-ok { background:#e3f4ea; color:#14532d; }
-  .fg-alto { background:#fff4d6; color:#6b4f00; }
-  .fg-bajo { background:#e5eefb; color:#123b65; }
-  .fg-na { background:#eef2f6; color:#475569; }
-  .fg-resumen { font-size:.9rem; color:#1f2d3d; margin:1rem 0 .6rem; }
-  .fg-nota { font-size:.82rem; color:#3d4f63; background:#f5f8fb; border-radius:10px; padding:.6rem .8rem; }
-  @media (max-width: 575.98px) { .fg-kpis { grid-template-columns:1fr; } }
   .fx-sub { color:#617487; font-size:.86rem; margin-bottom:1rem; }
   .fx-kpi { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:16px 18px; height:100%; }
   .fx-kpi .v { font-size:1.9rem; font-weight:900; line-height:1.1; font-variant-numeric:tabular-nums; }
@@ -162,45 +147,6 @@
     {% if anterior %}<p class="small mt-3 mb-0 cmp-note"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>La columna «Cambio» compara con el diagnóstico anterior de la entidad, del {{ anterior.fecha|hora_col('%d/%m/%Y') }} ({{ ('%.1f'|format(anterior.ima or 0)).replace('.', ',') }} %).</p>{% endif %}
     <p class="small text-secondary mt-3 mb-0">{% if vista == 'admin' %}Cada respuesta vale 0 (No), 0,5 (Parcialmente) o 1 (Sí); «N/A – No aplica» no se cuenta. El porcentaje del componente es el promedio de sus preguntas y el nivel de madurez es el promedio de los cinco componentes. {% endif %}Mapa de calor: bajo 0–40 % · medio más de 40–75 % · alto más de 75–100 %.</p>
   </section>
-
-  {% if vista == 'admin' and contraste %}
-  {% set c = contraste %}
-  {% macro n1(v) %}{{ ('%.1f'|format(v)).replace('.', ',') }}{% endmacro %}
-  <section class="fx-card mb-4" id="contraste-furag" aria-labelledby="t-furag">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-      <h2 id="t-furag">Contraste con el FURAG</h2>
-      <span class="fg-tag"><i class="bi bi-lock" aria-hidden="true"></i> Solo administración</span>
-    </div>
-    {% if not c.fila %}
-    <p class="fx-sub mb-2">No hay resultados del FURAG cargados para esta entidad.</p>
-    <p class="fg-nota mb-0">Para agregarlos, abra <strong>{{ c.archivo }}</strong> en Excel, agregue una fila con el código CDA de la entidad{% if c.codigo %} ({{ c.codigo }}){% endif %}, su nombre tal como aparece en el directorio ({{ c.nombre }}), el NIT, la vigencia y los puntajes; guárdelo como CSV y súbalo al repositorio junto a app.py. Las celdas vacías se toman como «sin dato».</p>
-    {% elif not c.tabla %}
-    <p class="fx-sub mb-2">La entidad está en el archivo del FURAG ({{ c.fila['Código'] or c.fila['Entidad'] }}), pero todavía no tiene puntajes.</p>
-    <p class="fg-nota mb-0">Llene en <strong>{{ c.archivo }}</strong> la vigencia, el IDI, el puntaje de la política de Gestión Documental y los cinco componentes{% if c.usa_alcaldia %} en la fila de la Alcaldía de Medellín (CDA-001): esta dependencia usa el FURAG de la Alcaldía{% endif %}. Las celdas vacías se toman como «sin dato».</p>
-    {% else %}
-    <p class="fx-sub">Medición del Desempeño Institucional (Función Pública){% if c.fila['Vigencia'] %} · Vigencia {{ c.fila['Vigencia'] }}{% endif %}{% if c.fila['Fuente'] and not c.usa_alcaldia %} · Fuente: {{ c.fila['Fuente'] }}{% endif %}</p>
-    {% if c.usa_alcaldia %}<p class="fg-nota mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Esta dependencia hace parte de la Administración central y no reporta FURAG por separado: se compara con el FURAG de la Alcaldía de Medellín, que corresponde al Distrito como un todo.</p>{% endif %}
-    <div class="fg-kpis">
-      <div class="fg-kpi"><div class="v">{{ n1(c.fila['IDI']) if c.fila['IDI'] is not none else '—' }}</div><div class="l">IDI · Índice de Desempeño Institucional</div></div>
-      <div class="fg-kpi"><div class="v">{{ n1(c.fila['Gestión documental']) if c.fila['Gestión documental'] is not none else '—' }}</div><div class="l">Política de Gestión Documental</div></div>
-      <div class="fg-kpi"><div class="v">{{ c.resumen.coherentes }} de {{ c.resumen.comparables }}</div><div class="l">Componentes coherentes (±{{ c.umbral }} puntos)</div></div>
-    </div>
-    <div class="table-responsive"><table class="table fg-table mb-0">
-      <caption class="visually-hidden">Contraste por componente entre el diagnóstico y el FURAG</caption>
-      <thead><tr><th scope="col">Componente</th><th scope="col" class="text-end">Diagnóstico</th><th scope="col" class="text-end">FURAG</th><th scope="col" class="text-end">Diferencia</th><th scope="col">Lectura</th></tr></thead>
-      <tbody>{% for t in c.tabla %}<tr>
-        <th scope="row">{{ t.num }}. {{ t.nombre }}</th>
-        <td class="text-end">{{ (n1(t.diagnostico) ~ ' %') if t.diagnostico is not none else '—' }}</td>
-        <td class="text-end">{{ n1(t.furag) if t.furag is not none else '—' }}</td>
-        <td class="text-end text-nowrap">{% if t.diferencia is not none %}{{ ('+' if t.diferencia > 0 else ('−' if t.diferencia < 0 else '')) ~ n1(t.diferencia|abs) }} pts{% else %}—{% endif %}</td>
-        <td><span class="fg-lect fg-{{ t.tipo }}">{{ t.lectura }}</span></td>
-      </tr>{% endfor %}</tbody>
-    </table></div>
-    <p class="fg-resumen">{{ c.texto_resumen }}</p>
-    <p class="fg-nota mb-0"><strong>Comparación orientativa.</strong> El FURAG es un índice estadístico de 0 a 100 calculado por Función Pública; el diagnóstico es un porcentaje de cumplimiento según las respuestas de la entidad. Una diferencia mayor a {{ c.umbral }} puntos no es un error: señala dónde conviene verificar evidencias o respuestas.</p>
-    {% endif %}
-  </section>
-  {% endif %}
   {% endif %}
 
   {% for d in componentes_ficha if formulario_actual or d.clave == 'identificacion' %}
