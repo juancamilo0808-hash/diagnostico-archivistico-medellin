@@ -2136,7 +2136,8 @@ def marcar_evidencia(censo_id):
     """Marca o desmarca como verificada la evidencia de una pregunta (botón de la ficha)."""
     censo = db.session.get(Censo, censo_id) or abort(404)
     campo = (request.form.get('campo') or '').strip()[:80]
-    if not re.fullmatch(r'p\d+(_[a-z0-9_]+)?', campo):
+    # Formulario actual (p2_url…) y formulario anterior (evidencia_q1…).
+    if not re.fullmatch(r'p\d+(_[a-z0-9_]+)?|evidencia_q\d+', campo):
         abort(400)
     marcar = request.form.get('verificada') == '1'
     reg = VerificacionEvidencia.query.filter_by(censo_id=censo.id, campo=campo).first()
