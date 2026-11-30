@@ -172,6 +172,13 @@
       <div class="small text-secondary">Abra cada enlace y, si corresponde a lo que declara la entidad, márquelo con «Marcar como verificada».</div>
     </div>
   </section>
+  {% else %}
+  <section class="fx-card mb-3 ev-resumen d-print-none">
+    <div class="d-flex align-items-center gap-3">
+      <i class="bi bi-link-45deg fs-4 text-secondary" aria-hidden="true"></i>
+      <div class="small text-secondary"><strong class="text-body">Este diagnóstico no tiene enlaces de evidencia por verificar.</strong> Los enlaces se piden solo en algunas preguntas y únicamente cuando la respuesta es «Sí» o «Parcialmente»; allí aparece, debajo de cada enlace, la opción «Marcar como verificada».</div>
+    </div>
+  </section>
   {% endif %}
   {% endif %}
 
