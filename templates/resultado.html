@@ -3,43 +3,60 @@
 {% block body_class %}result-page{% endblock %}
 {% block content %}
 <style>
-  .rs-table { text-align:left; font-size:.92rem; }
-  .rs-table thead th { font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:#56687a; background:#f5f8fb; }
-  .rs-table tfoot th, .rs-table tfoot td { border-top:2px solid #123852; font-weight:800; }
-  .rs-calc { text-align:left; font-size:.9rem; background:#eef5fb; border-radius:12px; padding:.8rem 1rem; color:#243447; }
-  .rs-op { font-variant-numeric:tabular-nums; font-size:1rem; }
+  .rs-head { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.6rem 1.2rem; margin:.4rem 0 .5rem; }
+  .rs-label { font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#56687a; margin-bottom:.15rem; }
+  .rs-nivel { display:inline-flex; align-items:center; gap:.45rem; padding:.3rem .8rem; border-radius:999px; font-weight:800; font-size:.86rem; border:1px solid currentColor; margin-bottom:.55rem; }
+  .rs-nivel i, .rs-pill i { width:9px; height:9px; border-radius:50%; display:inline-block; background:currentColor; }
+  .rs-sub { font-size:1rem; font-weight:800; color:var(--cda-blue-dark); margin:1.6rem 0 .6rem; }
+  .rs-table { text-align:left; font-size:.92rem; margin-bottom:0; }
+  .rs-table thead th { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:#56687a; background:#f5f8fb; font-weight:700; }
+  .rs-table th[scope=row] { font-weight:700; color:#1d3347; }
+  .rs-table td, .rs-table th { padding:.75rem .8rem; }
+  .rs-res { display:flex; align-items:center; gap:.8rem; }
+  .rs-bar { flex:1 1 auto; min-width:90px; height:8px; border-radius:99px; background:#e8eef4; overflow:hidden; }
+  .rs-bar span { display:block; height:100%; border-radius:99px; background:currentColor; }
+  .rs-pct { width:4.2rem; text-align:right; font-weight:800; color:#1d3347; font-variant-numeric:tabular-nums; }
+  .rs-pill { display:inline-flex; align-items:center; gap:.4rem; font-weight:700; font-size:.85rem; }
+  .nv-Bajo { color:#b42318; } .nv-Medio { color:#8a6100; } .nv-Alto { color:#14532d; } .nv-otro { color:#617487; }
+  .nv-Bajo .rs-bar span, .rs-bar.nv-Bajo span { background:#dc3545; }
+  .nv-Medio .rs-bar span, .rs-bar.nv-Medio span { background:#e0a800; }
+  .nv-Alto .rs-bar span, .rs-bar.nv-Alto span { background:#198754; }
+  @media (max-width: 575.98px) {
+    .rs-table td, .rs-table th { padding:.7rem .5rem; }
+    .rs-res { flex-wrap:wrap; gap:.35rem .6rem; }
+    .rs-bar { flex:1 0 100%; min-width:0; }
+    .rs-pct { width:auto; text-align:left; }
+    .rs-col-res { width:48% !important; }
+  }
 </style>
+{% set ima = censo.ima or 0 %}
+{% set nivel_general = 'Bajo' if ima <= UMBRAL_BAJO else ('Medio' if ima <= UMBRAL_MEDIO else 'Alto') %}
 <div class="container py-5">
   <div class="result-card">
     <p class="eyebrow">RESULTADO DEL DIAGNÓSTICO</p>
     <h1>{{ censo.nombre_entidad.split('|')[0].strip() }}</h1>
-    <p class="mb-1">Nivel de madurez</p>
-    <div class="ima-number">{{ '%.1f'|format(censo.ima or 0) }}%</div>
-    {% if (censo.ima or 0) <= UMBRAL_BAJO %}
-      <h2>Clasificación: Bajo</h2>
-    {% elif (censo.ima or 0) <= UMBRAL_MEDIO %}
-      <h2>Clasificación: Medio</h2>
-    {% else %}
-      <h2>Clasificación: Alto</h2>
-    {% endif %}
-    <p>Resultado calculado automáticamente con las respuestas de la entidad.</p>
+    <div class="rs-head">
+      <div>
+        <div class="rs-label">Nivel de madurez</div>
+        <div class="ima-number">{{ ('%.1f'|format(ima)).replace('.', ',') }} %</div>
+      </div>
+      <span class="rs-nivel nv-{{ nivel_general }}"><i aria-hidden="true"></i>Clasificación: {{ nivel_general }}</span>
+    </div>
+    <p class="mb-0 text-secondary">Resultado calculado automáticamente con las respuestas de la entidad.</p>
 
     {% if formulario_actual %}
-    <div class="table-responsive mt-4">
-      <table class="table rs-table mb-0">
-        <caption class="visually-hidden">Resultados por componente</caption>
-        <thead><tr><th scope="col">Componente</th>{% if es_admin %}<th scope="col" class="text-end">Peso</th>{% if tabla_componentes and tabla_componentes[0].aplicables is not none %}<th scope="col" class="text-end">Cálculo</th>{% endif %}{% endif %}<th scope="col" class="text-end">Resultado</th><th scope="col">Nivel</th></tr></thead>
-        <tbody>{% for f in tabla_componentes %}<tr><th scope="row">{{ f.num }}. {{ f.nombre }}</th>{% if es_admin %}<td class="text-end">{{ f.peso }} %</td>{% if f.aplicables is not none %}<td class="text-end text-nowrap">{{ ("%g"|format(f.puntos)).replace(".", ",") }} ÷ {{ f.aplicables }}</td>{% endif %}{% endif %}<td class="text-end fw-bold">{{ (('%.1f'|format(f.pct)).replace('.', ',') ~ ' %') if f.pct is not none else '—' }}</td><td>{{ f.nivel }}</td></tr>{% endfor %}</tbody>
-        <tfoot><tr><th scope="row">Nivel de madurez</th>{% if es_admin %}<td class="text-end">100 %</td>{% if tabla_componentes and tabla_componentes[0].aplicables is not none %}<td class="text-end text-nowrap">Promedio de los 5</td>{% endif %}{% endif %}<td class="text-end fw-bold">{{ ('%.1f'|format(censo.ima or 0)).replace('.', ',') }} %</td><td>{% if (censo.ima or 0) <= UMBRAL_BAJO %}Bajo{% elif (censo.ima or 0) <= UMBRAL_MEDIO %}Medio{% else %}Alto{% endif %}</td></tr></tfoot>
+    <h2 class="rs-sub">Resultado por componente</h2>
+    <div class="table-responsive">
+      <table class="table rs-table">
+        <caption class="visually-hidden">Resultado por componente</caption>
+        <thead><tr><th scope="col">Componente</th><th scope="col" class="rs-col-res" style="width:42%">Resultado</th><th scope="col" class="d-none d-sm-table-cell" style="width:16%">Nivel</th></tr></thead>
+        <tbody>{% for f in tabla_componentes %}{% set nv = f.nivel if f.nivel in ['Bajo', 'Medio', 'Alto'] else 'otro' %}
+          <tr><th scope="row">{{ f.num }}. {{ f.nombre }}</th>
+            <td>{% if f.pct is not none %}<div class="rs-res nv-{{ nv }}"><div class="rs-bar" role="presentation"><span style="width: {{ f.pct }}%"></span></div><span class="rs-pct">{{ ('%.1f'|format(f.pct)).replace('.', ',') }} %</span><span class="rs-pill nv-{{ nv }} d-sm-none">{% if nv != 'otro' %}<i aria-hidden="true"></i>{% endif %}{{ f.nivel }}</span></div>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+            <td class="d-none d-sm-table-cell"><span class="rs-pill nv-{{ nv }}">{% if nv != 'otro' %}<i aria-hidden="true"></i>{% endif %}{{ f.nivel }}</span></td></tr>{% endfor %}
+        </tbody>
       </table>
     </div>
-    {% if es_admin %}
-    {% set pcts = tabla_componentes|selectattr('pct','ne',none)|map(attribute='pct')|list %}
-    <div class="rs-calc mt-3">
-      <p class="mb-1"><strong>Cómo se calcula.</strong> Cada respuesta vale 1 (Sí), 0,5 (Parcialmente) o 0 (No); las N/A no se cuentan. El porcentaje de cada componente son sus puntos divididos entre las preguntas que cuentan. El nivel de madurez es el promedio de los cinco componentes (20 % cada uno):</p>
-      <p class="mb-0 rs-op">({% for v in pcts %}{{ ('%.1f'|format(v)).replace('.', ',') }}{{ ' + ' if not loop.last }}{% endfor %}) ÷ {{ pcts|length }} = <strong>{{ ('%.1f'|format(censo.ima or 0)).replace('.', ',') }} %</strong></p>
-    </div>
-    {% endif %}
     <p class="mt-3 mb-0">En la ficha completa encontrará el detalle de cada componente con sus respuestas y evidencias. Puede imprimirla o guardarla en PDF.</p>
     {% endif %}
 
