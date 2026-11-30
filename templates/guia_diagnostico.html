@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Guía para diligenciar el diagnóstico | Consejo Distrital de Archivos{% endblock %}
-{% block description %}Paso a paso y video para diligenciar el Diagnóstico Territorial Archivístico.{% endblock %}
+{% block description %}Paso a paso para diligenciar el Diagnóstico Territorial Archivístico.{% endblock %}
 {% block content %}
 <style>
   .gd-hero { background:linear-gradient(160deg, #071f38, #0b2d50 60%, #0f3a63); color:#fff; padding:2.4rem 0 4.6rem; }
@@ -32,8 +32,6 @@
   .gd-heat { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.6rem; }
   .gd-heat div { border-radius:12px; padding:.8rem 1rem; font-size:.9rem; }
   .gd-heat b { display:block; font-size:1.05rem; }
-  .gd-video { background:#071f38; border-radius:16px; overflow:hidden; }
-  .gd-video video { display:block; width:100%; height:auto; }
   @media (max-width: 991.98px) { .gd-steps { grid-template-columns:repeat(2, minmax(0,1fr)); } .gd-sec { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 575.98px) { .gd-steps, .gd-sec, .gd-heat { grid-template-columns:1fr; } }
 </style>
@@ -47,7 +45,7 @@
 <div class="container gd-wrap">
   <nav class="gd-card" aria-label="Contenido de la guía">
     <div class="gd-index">
-      <a href="#antes">Antes de empezar</a><a href="#pasos">Paso a paso</a><a href="#video">Video</a><a href="#secciones">Secciones</a><a href="#faq">Preguntas frecuentes</a>
+      <a href="#antes">Antes de empezar</a><a href="#pasos">Paso a paso</a><a href="#secciones">Secciones</a><a href="#faq">Preguntas frecuentes</a>
     </div>
   </nav>
 
@@ -72,17 +70,6 @@
       <li><b>Autorice y envíe</b><span>Marque la autorización de tratamiento de datos y pulse «Guardar diagnóstico». El diagnóstico queda registrado a nombre de la entidad.</span></li>
     </ol>
     <p class="gd-tip mb-0"><i class="bi bi-cloud-check me-1" aria-hidden="true"></i><strong>El avance se guarda solo.</strong> Puede cerrar la página y continuar después ingresando de nuevo con el NIT: el borrador queda a nombre de la entidad. La sesión se cierra tras 2 horas sin actividad.</p>
-  </section>
-
-  <section class="gd-card" id="video" aria-labelledby="t-video">
-    <h2 id="t-video">Video explicativo</h2>
-    <div class="gd-video">
-      <video controls preload="metadata" playsinline poster="{{ url_for('static', filename='video/guia_diagnostico_portada.jpg') }}" aria-describedby="t-video-desc">
-        <source src="{{ url_for('static', filename='video/guia_diagnostico.mp4') }}" type="video/mp4">
-        Su navegador no puede reproducir el video. Siga el paso a paso de esta página.
-      </video>
-    </div>
-    <p class="small text-secondary mt-2 mb-0" id="t-video-desc">El video no tiene audio: las indicaciones aparecen como texto en pantalla.</p>
   </section>
 
   <section class="gd-card" id="secciones" aria-labelledby="t-sec">

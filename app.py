@@ -290,7 +290,9 @@ def calcular(form):
 
 @app.context_processor
 def _umbrales():
-    return {'UMBRAL_BAJO': UMBRAL_BAJO, 'UMBRAL_MEDIO': UMBRAL_MEDIO, 'cuestionario_version': cq.VERSION}
+    # es_admin: la forma de calificar (pesos, puntos y cálculo) solo la ve la administración.
+    return {'UMBRAL_BAJO': UMBRAL_BAJO, 'UMBRAL_MEDIO': UMBRAL_MEDIO, 'cuestionario_version': cq.VERSION,
+            'es_admin': bool(session.get('admin_authenticated'))}
 
 
 @app.route('/')
