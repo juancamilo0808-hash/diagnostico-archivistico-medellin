@@ -2028,7 +2028,7 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
                     v = _valor_hija(h, r)
                     if v:
                         detalles.append({'etiqueta': 'Evidencia' if h['tipo'] == 'url' else h['etiqueta'],
-                                         'valor': v, 'es_evidencia': h['tipo'] == 'url'})
+                                         'valor': v, 'es_evidencia': h['tipo'] == 'url', 'campo': h['campo']})
                 puntos = cq.puntaje_pregunta(p, r)
                 preguntas.append({'titulo': f"{p['n']}. {p['texto']}", 'sub': sub['nombre'] if n == 0 else None,
                                   'valor': cq.etiqueta_opcion(p, r.get(p['campo'], '')),
@@ -2124,8 +2124,35 @@ def ficha_diagnostico(censo_id):
              'texto_debil': texto_mas_debil([(n, componentes.get(c)) for c, n in SDA_COMPONENTES]),
              'componentes': SDA_COMPONENTES, 'nombres': NOMBRE_COMPONENTE, 'hoy': date.today().isoformat(),
              'avances': _avances_por_acompanamiento()}
-    return render_template('admin_ficha.html', vista='admin', opciones=opciones, acomp=acomp, **contexto)
+    verificadas = {v.campo: v for v in VerificacionEvidencia.query.filter_by(censo_id=censo.id, verificada=True).all()}
+    return render_template('admin_ficha.html', vista='admin', opciones=opciones, acomp=acomp,
+                           verificadas=verificadas, **contexto)
 
+
+
+@app.route('/admin/diagnostico/<int:censo_id>/evidencia', methods=['POST'])
+@admin_required
+def marcar_evidencia(censo_id):
+    """Marca o desmarca como verificada la evidencia de una pregunta (botón de la ficha)."""
+    censo = db.session.get(Censo, censo_id) or abort(404)
+    campo = (request.form.get('campo') or '').strip()[:80]
+    if not re.fullmatch(r'p\d+(_[a-z0-9_]+)?', campo):
+        abort(400)
+    marcar = request.form.get('verificada') == '1'
+    reg = VerificacionEvidencia.query.filter_by(censo_id=censo.id, campo=campo).first()
+    if marcar:
+        if reg is None:
+            reg = VerificacionEvidencia(censo_id=censo.id, campo=campo)
+            db.session.add(reg)
+        reg.verificada, reg.actualizado = True, datetime.now()
+    elif reg is not None:
+        db.session.delete(reg)
+    db.session.commit()
+    if request.headers.get('X-Requested-With') == 'fetch':
+        total = VerificacionEvidencia.query.filter_by(censo_id=censo.id, verificada=True).count()
+        return jsonify(ok=True, verificada=marcar, total=total,
+                       fecha=datetime.now().strftime('%d/%m/%Y') if marcar else '')
+    return redirect(url_for('ficha_diagnostico', censo_id=censo.id) + f'#ev-{campo}')
 
 @app.route('/mi-diagnostico/<int:censo_id>')
 def ficha_entidad(censo_id):
@@ -2234,6 +2261,16 @@ class AcompanamientoEntidad(db.Model):
     observacion_cierre = db.Column(db.Text)
     creado = db.Column(db.DateTime, default=datetime.utcnow)
 
+
+class VerificacionEvidencia(db.Model):
+    """Marca de la administración: la evidencia (enlace o referencia) de una pregunta ya se revisó."""
+    __tablename__ = 'verificacion_evidencia'
+    __table_args__ = (db.UniqueConstraint('censo_id', 'campo', name='uq_verificacion_censo_campo'),)
+    id = db.Column(db.Integer, primary_key=True)
+    censo_id = db.Column(db.Integer, nullable=False, index=True)
+    campo = db.Column(db.String(80), nullable=False)
+    verificada = db.Column(db.Boolean, nullable=False, default=True)
+    actualizado = db.Column(db.DateTime, default=datetime.now)
 
 class AccionPlan(db.Model):
     """Acción del plan de trabajo de un acompañamiento, ligada a una pregunta con respuesta «No» o «Parcialmente»."""
