@@ -2124,35 +2124,36 @@ def ficha_diagnostico(censo_id):
              'texto_debil': texto_mas_debil([(n, componentes.get(c)) for c, n in SDA_COMPONENTES]),
              'componentes': SDA_COMPONENTES, 'nombres': NOMBRE_COMPONENTE, 'hoy': date.today().isoformat(),
              'avances': _avances_por_acompanamiento()}
-    verificadas = {v.campo: v for v in VerificacionEvidencia.query.filter_by(censo_id=censo.id, verificada=True).all()}
+    # Revisión de evidencias: verificada=True es «Aprobado» y False es «No aprobado»; sin registro, pendiente.
+    revisiones = {v.campo: v for v in VerificacionEvidencia.query.filter_by(censo_id=censo.id).all()}
     return render_template('admin_ficha.html', vista='admin', opciones=opciones, acomp=acomp,
-                           verificadas=verificadas, **contexto)
+                           revisiones=revisiones, **contexto)
 
 
 
 @app.route('/admin/diagnostico/<int:censo_id>/evidencia', methods=['POST'])
 @admin_required
 def marcar_evidencia(censo_id):
-    """Marca o desmarca como verificada la evidencia de una pregunta (botón de la ficha)."""
+    """Marca la evidencia de una pregunta como «Aprobado» o «No aprobado» (o la deja pendiente)."""
     censo = db.session.get(Censo, censo_id) or abort(404)
     campo = (request.form.get('campo') or '').strip()[:80]
     # Formulario actual (p2_url…) y formulario anterior (evidencia_q1…).
     if not re.fullmatch(r'p\d+(_[a-z0-9_]+)?|evidencia_q\d+', campo):
         abort(400)
-    marcar = request.form.get('verificada') == '1'
+    estado = (request.form.get('estado') or '').strip()
+    if estado not in ('aprobado', 'no_aprobado', ''):
+        abort(400)
     reg = VerificacionEvidencia.query.filter_by(censo_id=censo.id, campo=campo).first()
-    if marcar:
+    if estado:
         if reg is None:
             reg = VerificacionEvidencia(censo_id=censo.id, campo=campo)
             db.session.add(reg)
-        reg.verificada, reg.actualizado = True, datetime.now()
+        reg.verificada, reg.actualizado = (estado == 'aprobado'), datetime.now()
     elif reg is not None:
         db.session.delete(reg)
     db.session.commit()
     if request.headers.get('X-Requested-With') == 'fetch':
-        total = VerificacionEvidencia.query.filter_by(censo_id=censo.id, verificada=True).count()
-        return jsonify(ok=True, verificada=marcar, total=total,
-                       fecha=datetime.now().strftime('%d/%m/%Y') if marcar else '')
+        return jsonify(ok=True, estado=estado, fecha=datetime.now().strftime('%d/%m/%Y') if estado else '')
     return redirect(url_for('ficha_diagnostico', censo_id=censo.id) + f'#ev-{campo}')
 
 @app.route('/mi-diagnostico/<int:censo_id>')

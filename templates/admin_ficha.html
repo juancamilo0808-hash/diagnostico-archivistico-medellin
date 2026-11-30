@@ -23,16 +23,26 @@
   .fx-card h2 { font-size:1.08rem; font-weight:800; color:#123852; margin-bottom:.2rem; }
   .ev-resumen { padding:16px 22px; }
   .ev-num { font-size:1.35rem; font-weight:800; color:#0b3a5c; line-height:1.1; }
-  .ev-bar { min-width:160px; height:10px; border-radius:6px; background:#e8eef4; overflow:hidden; }
-  .ev-bar span { display:block; height:100%; background:#1f8a4c; transition: width .25s ease; }
-  .ev-form { display:flex; align-items:center; gap:.6rem; margin-top:.45rem; white-space:normal; }
-  .ev-btn { display:inline-flex; align-items:center; gap:.45rem; border:1px solid #c9d4e0; background:#fff; color:#1f2d3d; border-radius:8px; padding:.3rem .7rem; font-size:.84rem; font-weight:600; cursor:pointer; }
-  .ev-btn:hover, .ev-btn:focus-visible { border-color:#1f8a4c; color:#14532d; }
-  .ev-btn.is-ok { background:#e3f4ea; border-color:#9fd3b2; color:#14532d; }
+  .ev-bar { display:flex; min-width:160px; height:10px; border-radius:6px; background:#e8eef4; overflow:hidden; }
+  .ev-bar span { display:block; height:100%; transition: width .25s ease; }
+  .ev-bar .si { background:#1f8a4c; } .ev-bar .no { background:#d0342c; }
+  .ev-leyenda { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.4rem; font-size:.8rem; color:#55657a; }
+  .ev-leyenda i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:.35rem; vertical-align:baseline; }
+  .ev-leyenda .si i { background:#1f8a4c; } .ev-leyenda .no i { background:#d0342c; } .ev-leyenda .pend i { background:#c9d4e0; }
+  .ev-leyenda b { color:#1f2d3d; }
+  .ev-form { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:.45rem; white-space:normal; }
+  .ev-grupo { display:inline-flex; border:1px solid #c9d4e0; border-radius:8px; overflow:hidden; background:#fff; }
+  .ev-btn { display:inline-flex; align-items:center; gap:.4rem; border:0; background:#fff; color:#1f2d3d; padding:.32rem .75rem; font-size:.84rem; font-weight:600; cursor:pointer; }
+  .ev-btn + .ev-btn { border-left:1px solid #c9d4e0; }
   .ev-btn .bi { font-size:1rem; }
+  .ev-si:hover, .ev-si:focus-visible { color:#14532d; background:#f2faf5; }
+  .ev-no:hover, .ev-no:focus-visible { color:#9b1c13; background:#fdf3f2; }
+  .ev-si.is-on { background:#e3f4ea; color:#14532d; }
+  .ev-no.is-on { background:#fde8e7; color:#9b1c13; }
+  .ev-btn:focus-visible { outline:2px solid #1c5688; outline-offset:-2px; }
   .ev-fecha { font-size:.78rem; color:#55657a; }
   .ev-print { display:none; }
-  @media print { .ev-print { display:inline; font-size:.8rem; color:#14532d; } }
+  @media print { .ev-print { display:inline; font-size:.8rem; } .ev-print-aprobado { color:#14532d; } .ev-print-no_aprobado { color:#9b1c13; } }
   .fx-sub { color:#617487; font-size:.86rem; margin-bottom:1rem; }
   .fx-kpi { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:16px 18px; height:100%; }
   .fx-kpi .v { font-size:1.9rem; font-weight:900; line-height:1.1; font-variant-numeric:tabular-nums; }
@@ -161,22 +171,25 @@
   </section>
   {% endif %}
 
-  {% if vista == 'admin' and verificadas is defined %}
-  {% set ev = namespace(total=0, ok=0) %}
-  {% for d in componentes_ficha %}{% for q in d.preguntas %}{% for det in q.detalles if det.es_evidencia and det.campo %}{% set ev.total = ev.total + 1 %}{% if det.campo in verificadas %}{% set ev.ok = ev.ok + 1 %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
+  {% if vista == 'admin' and revisiones is defined %}
+  {% set ev = namespace(total=0, si=0, no=0) %}
+  {% for d in componentes_ficha %}{% for q in d.preguntas %}{% for det in q.detalles if det.es_evidencia and det.campo %}{% set ev.total = ev.total + 1 %}{% set rv = revisiones.get(det.campo) %}{% if rv %}{% if rv.verificada %}{% set ev.si = ev.si + 1 %}{% else %}{% set ev.no = ev.no + 1 %}{% endif %}{% endif %}{% endfor %}{% endfor %}{% endfor %}
   {% if ev.total %}
   <section class="fx-card mb-3 ev-resumen d-print-none" aria-live="polite">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <div><div class="ev-num"><span id="evOk">{{ ev.ok }}</span> de <span id="evTotal">{{ ev.total }}</span></div><div class="small text-secondary">evidencias verificadas</div></div>
-      <div class="ev-bar flex-grow-1" role="presentation"><span id="evBar" style="width: {{ (ev.ok / ev.total * 100)|round(1) }}%"></span></div>
-      <div class="small text-secondary">Abra cada enlace y, si corresponde a lo que declara la entidad, márquelo con «Marcar como verificada».</div>
+      <div><div class="ev-num"><span id="evRev">{{ ev.si + ev.no }}</span> de <span id="evTotal">{{ ev.total }}</span></div><div class="small text-secondary">evidencias revisadas</div></div>
+      <div class="flex-grow-1">
+        <div class="ev-bar" role="presentation"><span class="si" id="evBarSi" style="width: {{ (ev.si / ev.total * 100)|round(1) }}%"></span><span class="no" id="evBarNo" style="width: {{ (ev.no / ev.total * 100)|round(1) }}%"></span></div>
+        <div class="ev-leyenda"><span class="si"><i aria-hidden="true"></i>Aprobadas <b id="evSi">{{ ev.si }}</b></span><span class="no"><i aria-hidden="true"></i>No aprobadas <b id="evNo">{{ ev.no }}</b></span><span class="pend"><i aria-hidden="true"></i>Pendientes <b id="evPend">{{ ev.total - ev.si - ev.no }}</b></span></div>
+      </div>
+      <div class="small text-secondary" style="max-width:420px">Abra cada enlace y márquelo como «Aprobado» si corresponde a lo que declara la entidad, o «No aprobado» si no corresponde o no abre.</div>
     </div>
   </section>
   {% else %}
   <section class="fx-card mb-3 ev-resumen d-print-none">
     <div class="d-flex align-items-center gap-3">
       <i class="bi bi-link-45deg fs-4 text-secondary" aria-hidden="true"></i>
-      <div class="small text-secondary"><strong class="text-body">Este diagnóstico no tiene enlaces de evidencia por verificar.</strong> Los enlaces se piden solo en algunas preguntas y únicamente cuando la respuesta es «Sí» o «Parcialmente»; allí aparece, debajo de cada enlace, la opción «Marcar como verificada».</div>
+      <div class="small text-secondary"><strong class="text-body">Este diagnóstico no tiene enlaces de evidencia por revisar.</strong> Los enlaces se piden solo en algunas preguntas y únicamente cuando la respuesta es «Sí» o «Parcialmente»; allí aparecen, debajo de cada enlace, las opciones «Aprobado» y «No aprobado».</div>
     </div>
   </section>
   {% endif %}
@@ -196,7 +209,7 @@
       <div class="q-v {{ '' if v else 'empty' }}">{{ v if v else 'Sin respuesta' }}{% if vista == 'admin' and d.componente and version == cuestionario_version %} <span class="q-pts">{{ ('%g'|format(q.puntos)).replace('.', ',') ~ ' punto' ~ ('s' if q.puntos != 1 else '') if q.puntos is not none else 'No cuenta en el puntaje' }}</span>{% endif %}</div>
       {% if q.detalles %}
       <dl class="q-d">
-        {% for det in q.detalles %}<dt>{{ det.etiqueta }}</dt><dd>{% if det.es_evidencia and (det.valor is string) and det.valor.startswith('http') %}<a href="{{ det.valor }}" target="_blank" rel="noopener noreferrer">{{ det.valor }}</a>{% else %}{{ valor(det.valor) }}{% endif %}{%- if vista == 'admin' and verificadas is defined and det.es_evidencia and det.campo -%}{%- set ok = det.campo in verificadas -%}<form class="ev-form d-print-none" id="ev-{{ det.campo }}" method="post" action="{{ url_for('marcar_evidencia', censo_id=censo.id) }}"><input type="hidden" name="campo" value="{{ det.campo }}"><input type="hidden" name="verificada" value="{{ '0' if ok else '1' }}"><button type="submit" class="ev-btn{{ ' is-ok' if ok }}" aria-pressed="{{ 'true' if ok else 'false' }}"><i class="bi {{ 'bi-check-square-fill' if ok else 'bi-square' }}" aria-hidden="true"></i><span>{{ 'Verificada' if ok else 'Marcar como verificada' }}</span></button><span class="ev-fecha">{% if ok %}el {{ verificadas[det.campo].actualizado.strftime('%d/%m/%Y') }}{% endif %}</span></form>{%- if ok %}<span class="ev-print">✓ Evidencia verificada</span>{% endif -%}{%- endif %}</dd>{% endfor %}
+        {% for det in q.detalles %}<dt>{{ det.etiqueta }}</dt><dd>{% if det.es_evidencia and (det.valor is string) and det.valor.startswith('http') %}<a href="{{ det.valor }}" target="_blank" rel="noopener noreferrer">{{ det.valor }}</a>{% else %}{{ valor(det.valor) }}{% endif %}{%- if vista == 'admin' and revisiones is defined and det.es_evidencia and det.campo -%}{%- set rv = revisiones.get(det.campo) -%}{%- set est = (('aprobado' if rv.verificada else 'no_aprobado') if rv else '') -%}<form class="ev-form d-print-none" id="ev-{{ det.campo }}" data-estado="{{ est }}" method="post" action="{{ url_for('marcar_evidencia', censo_id=censo.id) }}"><input type="hidden" name="campo" value="{{ det.campo }}"><span class="ev-grupo" role="group" aria-label="Revisión de la evidencia"><button type="submit" name="estado" data-tipo="aprobado" value="{{ '' if est == 'aprobado' else 'aprobado' }}" class="ev-btn ev-si{{ ' is-on' if est == 'aprobado' }}" aria-pressed="{{ 'true' if est == 'aprobado' else 'false' }}"><i class="bi {{ 'bi-check-circle-fill' if est == 'aprobado' else 'bi-check-circle' }}" aria-hidden="true"></i><span>Aprobado</span></button><button type="submit" name="estado" data-tipo="no_aprobado" value="{{ '' if est == 'no_aprobado' else 'no_aprobado' }}" class="ev-btn ev-no{{ ' is-on' if est == 'no_aprobado' }}" aria-pressed="{{ 'true' if est == 'no_aprobado' else 'false' }}"><i class="bi {{ 'bi-x-circle-fill' if est == 'no_aprobado' else 'bi-x-circle' }}" aria-hidden="true"></i><span>No aprobado</span></button></span><span class="ev-fecha">{% if rv %}Revisada el {{ rv.actualizado.strftime('%d/%m/%Y') }}{% endif %}</span></form>{%- if est %}<span class="ev-print ev-print-{{ est }}">{{ '✓ Evidencia aprobada' if est == 'aprobado' else '✗ Evidencia no aprobada' }}</span>{% endif -%}{%- endif %}</dd>{% endfor %}
       </dl>
       {% endif %}
     </div>
@@ -274,28 +287,45 @@
 
   <p class="small text-secondary"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Los resultados se calculan automáticamente con las respuestas de la entidad; no constituyen certificación de cumplimiento normativo y deben validarse con las evidencias en la revisión técnica.</p>
 </div>
-{% if vista == 'admin' and verificadas is defined %}
+{% if vista == 'admin' and revisiones is defined %}
 <script>
 (function () {
+  var ICONOS = { aprobado: ['bi-check-circle', 'bi-check-circle-fill'], no_aprobado: ['bi-x-circle', 'bi-x-circle-fill'] };
+  function pintar(form, estado, fecha) {
+    form.dataset.estado = estado;
+    form.querySelectorAll('.ev-btn').forEach(function (b) {
+      var on = b.dataset.tipo === estado;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.value = on ? '' : b.dataset.tipo;
+      b.querySelector('.bi').className = 'bi ' + ICONOS[b.dataset.tipo][on ? 1 : 0];
+    });
+    form.querySelector('.ev-fecha').textContent = estado ? 'Revisada el ' + fecha : '';
+  }
+  function resumen() {
+    var forms = document.querySelectorAll('.ev-form'), total = forms.length, si = 0, no = 0;
+    forms.forEach(function (f) { if (f.dataset.estado === 'aprobado') si++; else if (f.dataset.estado === 'no_aprobado') no++; });
+    var poner = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    poner('evRev', si + no); poner('evSi', si); poner('evNo', no); poner('evPend', total - si - no);
+    var bs = document.getElementById('evBarSi'), bn = document.getElementById('evBarNo');
+    if (bs && total) bs.style.width = (si / total * 100) + '%';
+    if (bn && total) bn.style.width = (no / total * 100) + '%';
+  }
   document.querySelectorAll('.ev-form').forEach(function (form) {
     form.addEventListener('submit', function (e) {
+      if (!e.submitter) return;                 // navegador antiguo: envío normal
       e.preventDefault();
-      var btn = form.querySelector('.ev-btn'), input = form.querySelector('input[name=verificada]');
-      btn.disabled = true;
-      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
+      var valor = e.submitter.value, datos = new FormData(form), botones = form.querySelectorAll('.ev-btn');
+      datos.set('estado', valor);
+      botones.forEach(function (b) { b.disabled = true; });
+      fetch(form.action, { method: 'POST', body: datos, headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
         .then(function (r) { if (!r.ok || r.redirected) throw new Error('sesion'); return r.json(); })
-        .then(function (d) {
-          btn.classList.toggle('is-ok', d.verificada);
-          btn.setAttribute('aria-pressed', d.verificada ? 'true' : 'false');
-          btn.querySelector('.bi').className = 'bi ' + (d.verificada ? 'bi-check-square-fill' : 'bi-square');
-          btn.querySelector('span').textContent = d.verificada ? 'Verificada' : 'Marcar como verificada';
-          form.querySelector('.ev-fecha').textContent = d.verificada ? 'el ' + d.fecha : '';
-          input.value = d.verificada ? '0' : '1';
-          var ok = document.getElementById('evOk'), total = document.getElementById('evTotal'), bar = document.getElementById('evBar');
-          if (ok && total && bar) { ok.textContent = d.total; bar.style.width = (d.total / Number(total.textContent) * 100) + '%'; }
+        .then(function (d) { pintar(form, d.estado, d.fecha); resumen(); })
+        .catch(function () {                      // sin conexión o sesión vencida: envío normal
+          var h = document.createElement('input'); h.type = 'hidden'; h.name = 'estado'; h.value = valor;
+          form.appendChild(h); form.submit();
         })
-        .catch(function () { form.submit(); })   // sin conexión o sesión vencida: envío normal
-        .finally(function () { btn.disabled = false; });
+        .finally(function () { botones.forEach(function (b) { b.disabled = false; }); });
     });
   });
 })();
