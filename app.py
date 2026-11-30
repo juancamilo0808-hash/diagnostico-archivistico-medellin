@@ -808,17 +808,43 @@ def _ip_cliente():
     return (request.headers.get('X-Forwarded-For', request.remote_addr or '').split(',')[0]).strip()
 
 
+def destino_seguro(ruta, defecto):
+    """Ruta local a la que se puede volver con GET. Evita redirecciones externas y que, tras
+    iniciar sesión, el navegador abra con GET una dirección que solo recibe formularios
+    (eso producía «Method Not Allowed»)."""
+    ruta = (ruta or '').strip()
+    if not ruta.startswith('/') or ruta.startswith('//'):
+        return defecto
+    try:
+        app.url_map.bind('localhost').match(ruta.split('?')[0], method='GET')
+    except Exception:
+        return defecto
+    return ruta
+
+
+def _volver_tras_login():
+    """Para un GET, la misma página; para un formulario (POST), la página desde donde se envió."""
+    if request.method == 'GET':
+        return request.full_path.rstrip('?')
+    ref = request.referrer or ''
+    if ref.startswith(request.host_url):
+        return '/' + ref[len(request.host_url):]
+    return url_for('admin')
+
+
 def admin_required(view):
     """Exige una sesión administrativa válida para las rutas protegidas."""
     @wraps(view)
     def wrapped_view(*args, **kwargs):
         if not session.get("admin_authenticated"):
-            return redirect(url_for("admin_login", next=request.path))
+            if request.method != 'GET':
+                flash("Su sesión administrativa terminó. Ingrese de nuevo y vuelva a guardar los cambios.", "warning")
+            return redirect(url_for("admin_login", next=_volver_tras_login()))
         # Cierre automático tras 60 minutos sin actividad.
         if time.time() - session.get("admin_ultima_actividad", 0) > ADMIN_INACTIVIDAD_SEG:
             session.clear()
-            flash("La sesión administrativa se cerró por inactividad.", "warning")
-            return redirect(url_for("admin_login", next=request.path))
+            flash("La sesión administrativa se cerró por inactividad." + (" Ingrese de nuevo y vuelva a guardar los cambios." if request.method != 'GET' else ""), "warning")
+            return redirect(url_for("admin_login", next=_volver_tras_login()))
         session["admin_ultima_actividad"] = time.time()
         return view(*args, **kwargs)
     return wrapped_view
@@ -1030,11 +1056,8 @@ def admin_login():
             session['admin_authenticated'] = True
             session['admin_ultima_actividad'] = time.time()
             flash('Acceso administrativo autorizado.', 'success')
-            destination = request.args.get('next', '')
-            # Solo permitir rutas locales; impedir redirecciones externas.
-            if not destination.startswith('/') or destination.startswith('//'):
-                destination = url_for('admin')
-            return redirect(destination)
+            # Solo rutas locales que se abran con GET (nunca la dirección de un formulario).
+            return redirect(destino_seguro(request.args.get('next', ''), url_for('admin')))
 
         _INTENTOS_LOGIN[ip].append(time.time())
         app.logger.warning('Intento fallido de acceso administrativo desde %s', ip)
@@ -2862,6 +2885,18 @@ def error_interno(_error):
                            mensaje='Ocurrió un error inesperado. Intente de nuevo en unos minutos; si el problema continúa, escríbanos a consejodarchivo@medellin.gov.co.'), 500
 
 
+@app.errorhandler(405)
+def metodo_no_permitido(_error):
+    # Pasa al abrir directamente (o con «Atrás» / «Recargar») la dirección que solo recibe un formulario.
+    if request.path in (url_for('admin_logout'), url_for('salir_entidad')):
+        session.clear()
+        return redirect(url_for('index'))
+    destino = url_for('admin') if request.path.startswith('/admin') else url_for('index')
+    return render_template('error.html', codigo=405, icono='arrow-counterclockwise', titulo='Esta dirección no se abre directamente',
+                           mensaje='La página a la que intentó entrar solo recibe los datos de un formulario. Vuelva a la pantalla anterior y use el botón correspondiente.',
+                           volver=destino), 405
+
+
 @app.errorhandler(413)
 def archivo_muy_grande(_error):
     flash('El archivo supera el tamaño permitido (10 MB).', 'danger')
@@ -3129,9 +3164,7 @@ def _iniciar_sesion_entidad(correo, clave, nombre):
 
 @app.route('/acceso', methods=['GET', 'POST'])
 def acceso_entidad():
-    siguiente = request.values.get('next') or url_for('censo')
-    if not siguiente.startswith('/') or siguiente.startswith('//'):
-        siguiente = url_for('censo')
+    siguiente = destino_seguro(request.values.get('next'), url_for('censo'))
     if modo_acceso() == 'nit':
         return _acceso_por_nit(siguiente)
     paso = 'correo'
