@@ -118,7 +118,7 @@
         </div>
       </div>
       <div class="fx-ima">
-        <div class="n">{{ '%.1f'|format(censo.ima or 0) }}%</div>
+        <div class="n">{{ ('%.1f'|format(censo.ima or 0)).replace('.', ',') }} %</div>
         <div class="l mb-2">Nivel de madurez</div>
         <span class="fx-pill" style="color:{{ tinta(censo.ima or 0) }}"><i style="background:{{ semaforo(censo.ima or 0) }}"></i>Clasificación {{ etiqueta(censo.ima or 0) | lower }}</span>
       </div>
@@ -127,7 +127,7 @@
       {% if vista == 'admin' %}
       <label class="visually-hidden" for="cambiarEntidad">Ver otra entidad</label>
       <select id="cambiarEntidad" class="form-select form-select-sm" onchange="if(this.value) location.href=this.value">
-        {% for o in opciones %}<option value="{{ url_for('ficha_diagnostico', censo_id=o.id) }}" {% if o.id == censo.id %}selected{% endif %}>{{ nombre_de(o) }} · {{ o.fecha|hora_col('%d/%m/%Y') }} · {{ '%.1f'|format(o.ima or 0) }}%</option>{% endfor %}
+        {% for o in opciones %}<option value="{{ url_for('ficha_diagnostico', censo_id=o.id) }}" {% if o.id == censo.id %}selected{% endif %}>{{ nombre_de(o) }} · {{ o.fecha|hora_col('%d/%m/%Y') }} · {{ ('%.1f'|format(o.ima or 0)).replace('.', ',') }} %</option>{% endfor %}
       </select>
       {% endif %}
       <button type="button" class="btn btn-light btn-sm fw-bold" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir o guardar PDF</button>
@@ -278,8 +278,8 @@
     <div class="table-responsive"><table class="table hist-table mb-0">
       <thead><tr><th>Fecha</th><th class="text-end">Nivel de madurez</th><th>Clasificación</th><th class="text-end">Cambio</th><th></th></tr></thead>
       <tbody>{% for h in historial %}{% set prev = historial[loop.index] if loop.index < historial|length else none %}
-        <tr {% if h.id == censo.id %}class="table-active"{% endif %}><td>{{ h.fecha|hora_col('%d/%m/%Y') }}</td><td class="text-end fw-bold">{{ '%.1f'|format(h.ima or 0) }}%</td><td>{{ etiqueta(h.ima or 0) }}</td>
-        <td class="text-end">{% if prev %}{% set dlt = (h.ima or 0) - (prev.ima or 0) %}<span style="color: {{ '#198754' if dlt > 0 else ('#b42318' if dlt < 0 else '#617487') }}">{{ '%+.1f'|format(dlt) }} pts</span>{% else %}—{% endif %}</td>
+        <tr {% if h.id == censo.id %}class="table-active"{% endif %}><td>{{ h.fecha|hora_col('%d/%m/%Y') }}</td><td class="text-end fw-bold">{{ ('%.1f'|format(h.ima or 0)).replace('.', ',') }} %</td><td>{{ etiqueta(h.ima or 0) }}</td>
+        <td class="text-end">{% if prev %}{% set dlt = (h.ima or 0) - (prev.ima or 0) %}<span style="color: {{ '#198754' if dlt > 0 else ('#b42318' if dlt < 0 else '#617487') }}">{{ ('%+.1f'|format(dlt)).replace('.', ',') }} pts</span>{% else %}—{% endif %}</td>
         <td>{% if h.id != censo.id %}<a href="{{ url_for('ficha_diagnostico' if vista == 'admin' else 'ficha_entidad', censo_id=h.id) }}">Ver ficha</a>{% else %}<span class="text-secondary small">En pantalla</span>{% endif %}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}

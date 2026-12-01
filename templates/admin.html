@@ -60,7 +60,7 @@
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3"><div class="metric-card"><div class="text-secondary mb-2"><i class="bi bi-buildings me-2"></i>Entidades registradas</div><div class="metric-value">{{ registros|length }}</div><div class="metric-label mt-1">Registros guardados en el diagnóstico</div></div></div>
-    <div class="col-6 col-xl-3"><div class="metric-card"><div class="text-secondary mb-2"><i class="bi bi-speedometer2 me-2"></i>Nivel de madurez promedio</div><div class="metric-value">{{ '%.1f'|format(promedio) }}<span class="fs-5">%</span></div><div class="metric-label mt-1">Promedio simple de entidades registradas</div></div></div>
+    <div class="col-6 col-xl-3"><div class="metric-card"><div class="text-secondary mb-2"><i class="bi bi-speedometer2 me-2"></i>Nivel de madurez promedio</div><div class="metric-value">{{ ('%.1f'|format(promedio)).replace('.', ',') }}<span class="fs-5"> %</span></div><div class="metric-label mt-1">Promedio simple de entidades registradas</div></div></div>
     <div class="col-6 col-xl-3"><div class="metric-card"><div class="text-secondary mb-2"><i class="bi bi-exclamation-triangle me-2"></i>Atención prioritaria</div><div class="metric-value">{{ semaforos['Bajo'] }}</div><div class="metric-label mt-1">Entidades con clasificación baja</div></div></div>
     <div class="col-6 col-xl-3"><div class="metric-card"><div class="text-secondary mb-2"><i class="bi bi-diagram-3 me-2"></i>Sectores representados</div><div class="metric-value">{{ sectores|length }}</div><div class="metric-label mt-1">Sectores con al menos un registro</div></div></div>
   </div>
@@ -88,7 +88,7 @@
       <div class="table-responsive"><table class="table table-sm align-middle mb-0">
         <caption class="visually-hidden">Evolución del nivel de madurez por entidad</caption>
         <thead><tr><th scope="col">Entidad</th><th scope="col" class="text-end">Diagnósticos</th><th scope="col" class="text-end">Inicial</th><th scope="col" class="text-end">Actual</th><th scope="col" class="text-end">Cambio</th></tr></thead>
-        <tbody>{% for e in evolucion[:10] %}<tr><td><a href="{{ url_for('ficha_diagnostico', censo_id=e.id) }}">{{ e.nombre }}</a></td><td class="text-end">{{ e.n }}</td><td class="text-end">{{ '%.1f'|format(e.inicial) }} %</td><td class="text-end">{{ '%.1f'|format(e.actual) }} %</td><td class="text-end fw-bold" style="color: {{ '#14532d' if e.cambio > 0 else ('#b42318' if e.cambio < 0 else '#617487') }}">{{ '%+.1f'|format(e.cambio) }}</td></tr>{% endfor %}</tbody>
+        <tbody>{% for e in evolucion[:10] %}<tr><td><a href="{{ url_for('ficha_diagnostico', censo_id=e.id) }}">{{ e.nombre }}</a></td><td class="text-end">{{ e.n }}</td><td class="text-end">{{ ('%.1f'|format(e.inicial)).replace('.', ',') }} %</td><td class="text-end">{{ ('%.1f'|format(e.actual)).replace('.', ',') }} %</td><td class="text-end fw-bold" style="color: {{ '#14532d' if e.cambio > 0 else ('#b42318' if e.cambio < 0 else '#617487') }}">{{ ('%+.1f'|format(e.cambio)).replace('.', ',') }}</td></tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<div class="pm-empty"><i class="bi bi-graph-up-arrow"></i><span>La evolución aparecerá cuando alguna entidad haga un segundo diagnóstico.</span></div>{% endif %}
     </section></div>
