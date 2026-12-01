@@ -146,7 +146,7 @@ a:hover { color: var(--cda-blue-dark); }
     min-height: 760px;
     padding: 88px 0 78px;
     background-color: #173b5a;
-    background-image: url("images/Panorama%20de%20Medell%C3%ADn%20con%20Metro%20y%20Monta%C3%B1as.png");
+    background-image: url("images/medellin-panorama.jpg");
     background-size: cover;
     background-position: center 48%;
     background-repeat: no-repeat;
@@ -558,7 +558,7 @@ main.container, .page-container { padding-top: 38px; padding-bottom: 55px; }
 /* Corrección de fondos: usa la fotografía existente en static/images para las páginas internas. */
 body:not(.home-page) {
     background-color: #edf2f7;
-    background-image: linear-gradient(rgba(243,246,250,.90), rgba(243,246,250,.94)), url("images/Panorama%20de%20Medell%C3%ADn%20con%20Metro%20y%20Monta%C3%B1as.png");
+    background-image: linear-gradient(rgba(243,246,250,.90), rgba(243,246,250,.94)), url("images/medellin-panorama.jpg");
     background-size: cover;
     background-position: center center;
     background-attachment: fixed;
@@ -620,7 +620,23 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* Páginas de transparencia */
-.tp-hero { background: linear-gradient(160deg, #071f38, #0b2d50 60%, #0f3a63); color: #fff; padding: 2.4rem 0 4.6rem; }
+/* Encabezado de las páginas internas: la misma foto de Medellín de la portada, con un velo azul
+   que oscurece el lado del texto para que se lea bien. */
+.tp-hero, .ca-hero, .gd-hero, .nm-hero, .pd-hero, .dh-hero, .sv-hero, .tr-hero {
+    background: linear-gradient(90deg, rgba(7,31,55,.95) 0%, rgba(10,43,72,.87) 50%, rgba(9,37,62,.6) 100%),
+                #173b5a url("images/medellin-panorama.jpg") center 45% / cover no-repeat;
+}
+.ca-hero { /* texto centrado: velo parejo */
+    background: linear-gradient(rgba(7,31,55,.86), rgba(9,37,62,.9)),
+                #173b5a url("images/medellin-panorama.jpg") center 45% / cover no-repeat;
+}
+@media (max-width: 767.98px) {
+    .tp-hero, .gd-hero, .nm-hero, .pd-hero, .dh-hero, .sv-hero, .tr-hero {
+        background: linear-gradient(90deg, rgba(7,31,55,.94), rgba(9,37,62,.84)),
+                    #173b5a url("images/medellin-panorama.jpg") 62% center / cover no-repeat;
+    }
+}
+.tp-hero { color: #fff; padding: 2.4rem 0 4.6rem; }
 .tp-hero .k { font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--cda-gold); }
 .tp-hero h1 { color: #fff; font-weight: 800; margin: .4rem 0; }
 .tp-hero p { color: rgba(255,255,255,.82); max-width: 48rem; margin: 0; }
