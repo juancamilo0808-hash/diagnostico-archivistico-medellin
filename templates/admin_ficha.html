@@ -199,7 +199,7 @@
   <section class="fx-card mb-3 comp" id="comp-{{ d.clave }}">
     <div class="comp-head">
       <h2><span class="comp-letter">{{ d.letra }}</span>{{ d.nombre }}</h2>
-      {% if d.componente and formulario_actual %}<span class="fx-pill" style="border:1px solid #e4ebf1; color: {{ tinta(d.puntaje) }}"><i style="background: {{ semaforo(d.puntaje) }}"></i>{{ (d.puntaje ~ '%') if d.puntaje is not none else '—' }} · {{ etiqueta(d.puntaje) }}</span>{% endif %}
+      {% if d.componente and formulario_actual %}<span class="fx-pill" style="border:1px solid #e4ebf1; color: {{ tinta(d.puntaje) }}"><i style="background: {{ semaforo(d.puntaje) }}"></i>{{ ((('%.1f'|format(d.puntaje)).replace('.', ',')) ~ ' %') if d.puntaje is not none else '—' }} · {{ etiqueta(d.puntaje) }}</span>{% endif %}
     </div>
     {% for q in d.preguntas %}
     {% if q.sub %}<h3 class="q-sub">{{ q.sub }}</h3>{% endif %}
