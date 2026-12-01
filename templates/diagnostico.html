@@ -88,6 +88,9 @@
   #censoForm .dq-sub b, #censoForm .form-label b { font-weight:700; }
   #censoForm .dq-t { font-size:1rem; font-weight:600; }
   #censoForm .form-label { font-size:.95rem; font-weight:600; color:#1d3347; }
+  /* Caracterización: C1 a C9 tienen el mismo tamaño que las preguntas de los componentes;
+     los campos de cada grupo (Nombre, Cargo…) quedan un nivel por debajo. */
+  #censoForm .dq-c { font-size:1rem; font-weight:600; color:#0b2d50; }
   #censoForm .form-control, #censoForm .form-select, #censoForm .form-check-label,
   #censoForm .dq-matriz, #censoForm .dq-matriz label, #censoForm .dq-opts .btn,
   #censoForm .list-group-item { font-size:.95rem; }
@@ -165,19 +168,19 @@
     <section class="card form-card mb-4" data-step-panel="1"><div class="card-body">
       <p class="dq-nota"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ cuestionario.NOTA_CARACTERIZACION }}</p>
       <div class="row g-3">
-        <div class="col-md-6"><label class="form-label" for="naturaleza"><b>C1.</b> Naturaleza jurídica de la entidad *</label><select id="naturaleza" class="form-select" name="naturaleza" required><option value="">Seleccione</option>{% for o in cuestionario.NATURALEZAS %}<option>{{ o }}</option>{% endfor %}</select></div>
-        <div class="col-md-6"><label class="form-label" for="sector"><b>C3.</b> Sector administrativo al que pertenece, cuando aplique *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option>{{ o }}</option>{% endfor %}</select>
+        <div class="col-md-6"><label class="form-label dq-c" for="naturaleza"><b>C1.</b> Naturaleza jurídica de la entidad *</label><select id="naturaleza" class="form-select" name="naturaleza" required><option value="">Seleccione</option>{% for o in cuestionario.NATURALEZAS %}<option>{{ o }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label dq-c" for="sector"><b>C3.</b> Sector administrativo al que pertenece, cuando aplique *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option>{{ o }}</option>{% endfor %}</select>
           <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150"></div></div>
-        <div class="col-md-8"><label class="form-label" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
-        <div class="col-md-4"><label class="form-label" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
+        <div class="col-md-8"><label class="form-label dq-c" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
+        <div class="col-md-4"><label class="form-label dq-c" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
         <input type="hidden" id="codigo_entidad" name="codigo_entidad"><input type="hidden" id="sigla_entidad" name="sigla_entidad"><input type="hidden" id="campos_corregidos" name="campos_corregidos">
         <input type="hidden" id="grupo_relacion" name="grupo_relacion"><input type="hidden" id="clasificacion_preliminar" name="clasificacion_preliminar"><input type="hidden" id="ambito" name="ambito">
-        <div class="col-md-8"><label class="form-label" for="direccion_entidad"><b>C4.</b> Dirección de la sede principal *</label><input class="form-control" name="direccion_entidad" id="direccion_entidad" autocomplete="street-address" maxlength="250" required></div>
-        <div class="col-md-4"><label class="form-label" for="telefono_entidad"><b>C5.</b> Teléfono institucional</label><input class="form-control" type="tel" name="telefono_entidad" id="telefono_entidad" maxlength="40" pattern="[0-9+()\s\-–ext.]{7,40}"></div>
-        <div class="col-md-12"><label class="form-label" for="sitio_web"><b>C6.</b> Sitio web institucional</label><input class="form-control" type="url" name="sitio_web" id="sitio_web" placeholder="https://"></div>
+        <div class="col-md-8"><label class="form-label dq-c" for="direccion_entidad"><b>C4.</b> Dirección de la sede principal *</label><input class="form-control" name="direccion_entidad" id="direccion_entidad" autocomplete="street-address" maxlength="250" required></div>
+        <div class="col-md-4"><label class="form-label dq-c" for="telefono_entidad"><b>C5.</b> Teléfono institucional</label><input class="form-control" type="tel" name="telefono_entidad" id="telefono_entidad" maxlength="40" pattern="[0-9+()\s\-–ext.]{7,40}"></div>
+        <div class="col-md-12"><label class="form-label dq-c" for="sitio_web"><b>C6.</b> Sitio web institucional</label><input class="form-control" type="url" name="sitio_web" id="sitio_web" placeholder="https://"></div>
       </div>
 
-      <h3 class="dq-sub mt-4"><b>C7.</b> Representante legal</h3>
+      <h3 class="dq-sub dq-c mt-4"><b>C7.</b> Representante legal</h3>
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label" for="rep_nombre">Nombre</label><input class="form-control" id="rep_nombre" name="rep_nombre" maxlength="150"></div>
         <div class="col-md-6"><label class="form-label" for="rep_cargo">Cargo</label><input class="form-control" id="rep_cargo" name="rep_cargo" maxlength="150"></div>
@@ -185,7 +188,7 @@
         <div class="col-md-6"><label class="form-label" for="rep_telefono">Teléfono</label><input class="form-control" type="tel" id="rep_telefono" name="rep_telefono" maxlength="40"></div>
       </div>
 
-      <h3 class="dq-sub mt-4"><b>C8.</b> Responsable de gestión documental y archivos</h3>
+      <h3 class="dq-sub dq-c mt-4"><b>C8.</b> Responsable de gestión documental y archivos</h3>
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label" for="responsable_nombre">Nombre *</label><input class="form-control" name="responsable_nombre" id="responsable_nombre" maxlength="150" required></div>
         <div class="col-md-6"><label class="form-label" for="responsable_cargo">Cargo *</label><input class="form-control" name="responsable_cargo" id="responsable_cargo" maxlength="150" required></div>
@@ -194,7 +197,7 @@
         <div class="col-md-4"><label class="form-label" for="telefono_responsable">Teléfono</label><input class="form-control" type="tel" name="telefono_responsable" id="telefono_responsable" maxlength="40"></div>
       </div>
 
-      <h3 class="dq-sub mt-4"><b>C9.</b> Fechas extremas de los documentos conservados por la entidad</h3>
+      <h3 class="dq-sub dq-c mt-4"><b>C9.</b> Fechas extremas de los documentos conservados por la entidad</h3>
       <p class="small text-secondary mb-2">Fecha inicial del documento más antiguo y fecha final del más reciente. Puede escribir el año o la fecha completa.</p>
       <div class="row g-3">
         <div class="col-md-3"><label class="form-label" for="fecha_inicial">Fecha o año inicial</label><input class="form-control" id="fecha_inicial" name="fecha_inicial" placeholder="Ej.: 1890 o 15/03/1890" maxlength="10"></div>
