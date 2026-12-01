@@ -76,6 +76,29 @@
   .dq-matriz { display:grid; grid-template-columns:minmax(0,1fr) 16rem; gap:.4rem .8rem; align-items:center; font-size:.88rem; }
   .dq.is-invalid-group .dq-opts .btn { border-color:#dc3545; }
   @media (max-width: 767.98px) { .dq-opts, .dq .child, .dq-help, .dq-crit { margin-left:0; } .dq-matriz { grid-template-columns:1fr; } }
+
+  /* ------------------------------------------------------------------
+     Escala tipográfica única del formulario (Open Sans, salvo títulos):
+       título de la página 2 rem · título de sección 1,6 rem · subtítulo 1,05 rem
+       pregunta 1 rem · etiquetas, respuestas y campos 0,95 rem · texto de apoyo 0,875 rem
+     ------------------------------------------------------------------ */
+  .dg-titulo { font-family:'Montserrat', Arial, sans-serif; font-size:2rem; font-weight:800; color:#0b2d50; margin:.2rem 0 .7rem; }
+  #censoForm .section-header h2 { font-size:1.6rem; }
+  #censoForm .dq-sub { font-size:1.05rem; font-weight:700; }
+  #censoForm .dq-sub b, #censoForm .form-label b { font-weight:700; }
+  #censoForm .dq-t { font-size:1rem; font-weight:600; }
+  #censoForm .form-label { font-size:.95rem; font-weight:600; color:#1d3347; }
+  #censoForm .form-control, #censoForm .form-select, #censoForm .form-check-label,
+  #censoForm .dq-matriz, #censoForm .dq-matriz label, #censoForm .dq-opts .btn,
+  #censoForm .list-group-item { font-size:.95rem; }
+  #censoForm .dq-help, #censoForm .dq-help li, #censoForm .dq-help summary, #censoForm .dq-crit, #censoForm .dq-varias,
+  #censoForm .form-text, #censoForm .dq-nota, #censoForm p.small, #censoForm small, #censoForm .alert.small,
+  #censoForm .form-check-label.small, .wizard-hint, .autosave-status, .wizard-counter { font-size:.875rem; }
+  @media (max-width: 767.98px) {
+    /* En celular los campos quedan en 1 rem para que el teclado no amplíe la página. */
+    #censoForm .form-control, #censoForm .form-select { font-size:1rem; }
+    .dg-titulo { font-size:1.6rem; } #censoForm .section-header h2 { font-size:1.35rem; }
+  }
 </style>
 
 {% macro control_hija(p, h) -%}
@@ -86,7 +109,7 @@
   {%- elif h.tipo == 'multi' %}
     <fieldset><legend class="form-label">{{ h.etiqueta }} <span class="dq-varias">(puede marcar varias)</span></legend>
     <div class="row g-1">{% for o in h.opciones %}<div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="{{ h.campo }}" value="{{ o }}" id="{{ h.campo }}_{{ loop.index }}"><label class="form-check-label" for="{{ h.campo }}_{{ loop.index }}">{{ o }}</label></div></div>{% endfor %}</div>
-    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label small" for="{{ h.campo }}_otro">¿Cuál?</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
+    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label" for="{{ h.campo }}_otro">¿Cuál?</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
     </fieldset>
   {%- elif h.tipo == 'matriz' %}
     <fieldset><legend class="form-label">{{ h.etiqueta }}</legend>
@@ -95,7 +118,7 @@
   {%- elif h.tipo == 'url' %}
     <label class="form-label" for="{{ h.campo }}">{{ h.etiqueta }}</label>
     <input class="form-control dq-url" type="url" inputmode="url" id="{{ h.campo }}" name="{{ h.campo }}" placeholder="https://" aria-describedby="{{ h.campo }}_ayuda">
-    <div class="form-check mt-1"><input class="form-check-input dq-nd" type="checkbox" name="{{ h.campo }}_nd" value="1" id="{{ h.campo }}_nd" data-url="{{ h.campo }}"><label class="form-check-label small" for="{{ h.campo }}_nd">Enlace no disponible (queda para revisión)</label></div>
+    <div class="form-check mt-1"><input class="form-check-input dq-nd" type="checkbox" name="{{ h.campo }}_nd" value="1" id="{{ h.campo }}_nd" data-url="{{ h.campo }}"><label class="form-check-label" for="{{ h.campo }}_nd">Enlace no disponible (queda para revisión)</label></div>
     <div class="form-text" id="{{ h.campo }}_ayuda">Debe comenzar por https:// o http://. Puede ser una URL institucional con acceso autorizado. No se adjuntan archivos.</div>
   {%- else %}
     <label class="form-label" for="{{ h.campo }}">{{ h.etiqueta }}{% if h.requerido %} *{% endif %}</label>
@@ -120,7 +143,7 @@
 
   <div class="mb-4">
     <span class="badge bg-primary mb-2">Instrumento diagnóstico · versión {{ cuestionario.VERSION }}</span>
-    <h1 class="h2">Diagnóstico Territorial Archivístico</h1>
+    <h1 class="dg-titulo">Diagnóstico Territorial Archivístico</h1>
     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('guia_diagnostico') }}" target="_blank" rel="noopener"><i class="bi bi-book me-1" aria-hidden="true"></i>Guía para diligenciar el diagnóstico<span class="visually-hidden"> (abre en una pestaña nueva)</span></a>
   </div>
   <form id="censoForm" method="POST" novalidate>
@@ -144,7 +167,7 @@
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label" for="naturaleza"><b>C1.</b> Naturaleza jurídica de la entidad *</label><select id="naturaleza" class="form-select" name="naturaleza" required><option value="">Seleccione</option>{% for o in cuestionario.NATURALEZAS %}<option>{{ o }}</option>{% endfor %}</select></div>
         <div class="col-md-6"><label class="form-label" for="sector"><b>C3.</b> Sector administrativo al que pertenece, cuando aplique *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option>{{ o }}</option>{% endfor %}</select>
-          <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label small" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150"></div></div>
+          <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150"></div></div>
         <div class="col-md-8"><label class="form-label" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
         <div class="col-md-4"><label class="form-label" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
         <input type="hidden" id="codigo_entidad" name="codigo_entidad"><input type="hidden" id="sigla_entidad" name="sigla_entidad"><input type="hidden" id="campos_corregidos" name="campos_corregidos">
