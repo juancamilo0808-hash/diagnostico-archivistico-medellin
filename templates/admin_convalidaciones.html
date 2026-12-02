@@ -42,11 +42,11 @@
           <div class="col-7"><label class="form-label" for="rus">Estado en el RUSD</label><select class="form-select" id="rus" name="estado_rusd">{% for e in estados %}<option {% if c and c.estado_rusd == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
           <div class="col-5"><label class="form-label" for="frus">Fecha del estado</label><input class="form-control" id="frus" name="fecha_rusd" type="date" value="{{ c.fecha_rusd.isoformat() if c and c.fecha_rusd else '' }}"></div>
         </div>
-        <div class="mb-3"><label class="form-label" for="arch">Concepto o certificado en PDF (máximo 10 MB)</label><input class="form-control" id="arch" name="archivo" type="file" accept="application/pdf,.pdf">
+        <div class="mb-3"><label class="form-label" for="arch">Concepto o certificado en PDF (máximo 10 MB · uso interno, no se publica)</label><input class="form-control" id="arch" name="archivo" type="file" accept="application/pdf,.pdf">
           {% if c and c.archivo_nombre %}<div class="form-text">Actual: <a href="{{ url_for('documento_convalidacion', conv_id=c.id) }}" target="_blank" rel="noopener">{{ c.archivo_nombre }}</a></div>{% endif %}</div>
-        <div class="mb-3"><label class="form-label" for="enl">Enlace a la TRD/TVD publicada por la entidad (opcional)</label><input class="form-control" id="enl" name="enlace" type="url" value="{{ c.enlace if c and c.enlace else '' }}" placeholder="https://"></div>
+        <div class="mb-3"><label class="form-label" for="enl">Enlace a la TRD/TVD publicada por la entidad (opcional · uso interno, no se publica)</label><input class="form-control" id="enl" name="enlace" type="url" value="{{ c.enlace if c and c.enlace else '' }}" placeholder="https://"></div>
         <div class="mb-3"><label class="form-label" for="obs">Observaciones internas</label><textarea class="form-control" id="obs" name="observaciones" rows="2" maxlength="2000">{{ c.observaciones if c and c.observaciones else '' }}</textarea><div class="form-text">No se publican.</div></div>
-        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="publicado" value="1" id="pubc" {% if not c or c.publicado %}checked{% endif %}><label class="form-check-label" for="pubc">Publicar en el registro público</label></div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="publicado" value="1" id="pubc" {% if not c or c.publicado %}checked{% endif %}><label class="form-check-label" for="pubc">Incluir en los listados públicos de TRD y TVD convalidadas</label></div>
         <div class="d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar</button>{% if c %}<a class="btn btn-outline-secondary" href="{{ url_for('admin_convalidaciones') }}">Cancelar</a>{% endif %}</div>
       </form>
     </div>

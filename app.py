@@ -2435,15 +2435,50 @@ def _corte_convalidaciones():
     return (max(fechas) - timedelta(hours=5)) if fechas else None   # se guardan en UTC; se muestra en hora de Colombia
 
 
+def _fecha_col(c):
+    """Última actualización de una convalidación, en hora de Colombia (se guarda en UTC)."""
+    f = c.actualizado or c.creado
+    return (f - timedelta(hours=5)) if f else None
+
+
+def _titulo_listado_conv(anio, corte, todos_los_anios):
+    """Título del listado según el periodo, al estilo de los listados históricos de convalidaciones."""
+    if not anio:
+        rango = f'{min(todos_los_anios)}–{max(todos_los_anios)}' if len(todos_los_anios) > 1 else f'{todos_los_anios[0]}' if todos_los_anios else ''
+        return f'Listado histórico de TRD y TVD convalidadas ({rango})' if rango else 'Listado histórico de TRD y TVD convalidadas'
+    if anio == datetime.now().year and corte:
+        return f'Listado de TRD y TVD convalidadas – Corte al {fecha_larga(corte)}'
+    return f'Listado de TRD y TVD convalidadas – Cierre {anio}'
+
+
 @app.route('/transparencia/convalidaciones')
 def convalidaciones_publicas():
-    consulta, filtro = _convalidaciones_filtradas(request.args)
-    registros = consulta.all()
-    anios = sorted({c.fecha_convalidacion.year for c in _convalidaciones_publicadas().all() if c.fecha_convalidacion}, reverse=True)
-    total = _convalidaciones_publicadas().count()
-    return render_template('convalidaciones.html', registros=registros, instrumentos=CONV_INSTRUMENTOS,
-                           estados=CONV_ESTADOS_RUSD, anios=anios, filtro=filtro, total=total,
-                           corte=_corte_convalidaciones(), args_excel={k: v for k, v in filtro.items() if v})
+    """Listados de TRD y TVD convalidadas por periodo, para descargar en Excel (las tablas no se publican)."""
+    todas = _convalidaciones_publicadas().all()
+    por_anio = {}
+    for c in todas:
+        if c.fecha_convalidacion:
+            por_anio.setdefault(c.fecha_convalidacion.year, []).append(c)
+    anios = sorted(por_anio, reverse=True)
+    periodo = _entero_form(request.args.get('anio'))
+    listados = []
+    if todas and len(anios) > 1 and not periodo:
+        fechas = [f for f in (_fecha_col(c) for c in todas) if f]
+        listados.append({'anio': None, 'periodo': f'{min(anios)}–{max(anios)}', 'n': len(todas), 'publicado': max(fechas) if fechas else None,
+                         'titulo': _titulo_listado_conv(None, None, anios),
+                         'descripcion': 'Consulte el registro histórico de las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín en todos los periodos. Incluye la entidad, la sesión y el acta en que consta cada convalidación, el concepto técnico y el estado de su inscripción en el RUSD.'})
+    for a in anios:
+        if periodo and a != periodo:
+            continue
+        fechas = [f for f in (_fecha_col(c) for c in por_anio[a]) if f]
+        corte = max(fechas) if fechas else None
+        actual = a == datetime.now().year
+        listados.append({'anio': a, 'periodo': str(a), 'n': len(por_anio[a]), 'publicado': corte,
+                         'titulo': _titulo_listado_conv(a, corte, anios),
+                         'descripcion': (f'Consulte las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín '
+                                         + (f'en {a}. Listado actualizado hasta la última sesión registrada. ' if actual else f'durante {a}. ')
+                                         + 'Incluye la entidad, la sesión y el acta en que consta cada convalidación, el concepto técnico y el estado de su inscripción en el RUSD.')})
+    return render_template('convalidaciones.html', listados=listados, anios=anios, periodo=periodo, total=len(todas))
 
 
 @app.route('/transparencia/convalidaciones/listado.xlsx')
@@ -2454,21 +2489,22 @@ def convalidaciones_excel():
     consulta, filtro = _convalidaciones_filtradas(request.args)
     registros = consulta.all()
     hoy = datetime.now()
-    corte = _corte_convalidaciones() or hoy
+    fechas = [f for f in (_fecha_col(c) for c in registros) if f]
+    corte = max(fechas) if fechas else (_corte_convalidaciones() or hoy)
+    anios = sorted({c.fecha_convalidacion.year for c in _convalidaciones_publicadas().all() if c.fecha_convalidacion})
     wb = Workbook(); ws = wb.active; ws.title = 'TRD y TVD convalidadas'
     azul = '0B2D50'
-    ws['B2'] = 'Listado de TRD y TVD convalidadas por el Consejo Distrital de Archivos de Medellín'
+    ws['B2'] = _titulo_listado_conv(filtro['anio'], corte, anios) + ' · Consejo Distrital de Archivos de Medellín'
     ws['B2'].font = Font(name='Arial', size=14, bold=True, color=azul)
-    partes = [f'Corte al {fecha_larga(corte)}', f'{len(registros)} registro(s)']
-    if filtro['anio']: partes.append(f"Periodo: {filtro['anio']}")
+    partes = [f"Periodo de referencia: {filtro['anio'] or (f'{anios[0]}–{anios[-1]}' if len(anios) > 1 else (anios[0] if anios else '—'))}",
+              f'Corte al {fecha_larga(corte)}', f'{len(registros)} convalidación(es)', 'Autor: Consejo Distrital de Archivos de Medellín']
     if filtro['instrumento']: partes.append(f"Instrumento: {filtro['instrumento']}")
     if filtro['estado']: partes.append(f"Estado en el RUSD: {filtro['estado']}")
     if filtro['q']: partes.append(f"Búsqueda: {filtro['q']}")
     ws['B3'] = ' · '.join(partes) + f' · Generado el {hoy:%d/%m/%Y %H:%M}'
     ws['B3'].font = Font(name='Arial', size=9, italic=True, color='56687A')
     cols = ['N.º', 'Entidad', 'NIT', 'Instrumento', 'Trámite', 'Versión', 'Aprobación del Comité Institucional de Gestión y Desempeño',
-            'Fecha de convalidación', 'Acta de la sesión', 'Concepto técnico', 'Estado en el RUSD', 'Fecha del estado en el RUSD',
-            'Enlace al instrumento', 'Huella SHA-256 del documento publicado']
+            'Fecha de convalidación', 'Acta de la sesión', 'Concepto técnico', 'Estado en el RUSD', 'Fecha del estado en el RUSD']
     fila0 = 5
     linea = Side(style='thin', color='C9D4E0'); caja = Border(left=linea, right=linea, top=linea, bottom=linea)
     for j, nombre in enumerate(cols, start=2):
@@ -2480,18 +2516,18 @@ def convalidaciones_excel():
         r = fila0 + i
         valores = [i, c.entidad, c.nit, CONV_INSTRUMENTOS.get(c.instrumento, c.instrumento), c.tramite or '', c.version or '',
                    c.fecha_aprobacion_comite, c.fecha_convalidacion, c.acta.nombre_acta if c.acta else '', c.numero_concepto or '',
-                   c.estado_rusd or '', c.fecha_rusd, c.enlace or '', c.archivo_hash or '']
+                   c.estado_rusd or '', c.fecha_rusd]
         for j, v in enumerate(valores, start=2):
             cel = ws.cell(row=r, column=j, value=v)
             cel.font = Font(name='Arial', size=10); cel.border = caja
-            cel.alignment = Alignment(vertical='center', wrap_text=j in (3, 10, 14, 15))
+            cel.alignment = Alignment(vertical='center', wrap_text=j in (3, 10))
             if hasattr(v, 'year'): cel.number_format = 'dd/mm/yyyy'; cel.alignment = Alignment(horizontal='center', vertical='center')
     if registros:
         ultima = fila0 + len(registros)
         tabla = Table(displayName='Convalidaciones', ref=f'B{fila0}:{get_column_letter(len(cols) + 1)}{ultima}')
         tabla.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
         ws.add_table(tabla)
-    anchos = [2, 6, 42, 15, 28, 13, 10, 18, 16, 30, 16, 22, 16, 40, 34]
+    anchos = [2, 6, 42, 15, 28, 13, 10, 18, 16, 30, 16, 22, 16]
     for j, a in enumerate(anchos, start=1):
         ws.column_dimensions[get_column_letter(j)].width = a
     ws.freeze_panes = f'D{fila0 + 1}'
@@ -2506,9 +2542,9 @@ def convalidaciones_excel():
     ws.print_title_rows = f'{fila0}:{fila0}'
     nota = fila0 + len(registros) + 2
     ws.cell(row=nota, column=2, value='Fuente: registro de convalidaciones del Consejo Distrital de Archivos de Medellín. '
-            'La huella SHA-256 permite comprobar que el documento descargado del micrositio no ha sido modificado.').font = Font(name='Arial', size=9, italic=True, color='56687A')
+            'Las tablas no se publican en este listado; para consultarlas, diríjase a la entidad que las produjo.').font = Font(name='Arial', size=9, italic=True, color='56687A')
     salida = io.BytesIO(); wb.save(salida); salida.seek(0)
-    return send_file(salida, as_attachment=True, download_name=f'TRD_TVD_convalidadas_corte_{corte:%Y-%m-%d}.xlsx',
+    return send_file(salida, as_attachment=True, download_name=f"TRD_TVD_convalidadas_{filtro['anio'] or 'historico'}_corte_{corte:%Y-%m-%d}.xlsx",
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
 
@@ -2542,8 +2578,9 @@ def documento_publicacion(pub_id):
 
 @app.route('/transparencia/convalidaciones/<int:conv_id>/documento')
 def documento_convalidacion(conv_id):
+    # El concepto o certificado se archiva para uso interno: solo lo consulta la administración.
     conv = ConvalidacionCDA.query.get_or_404(conv_id)
-    if not conv.publicado and not session.get('admin_authenticated'):
+    if not session.get('admin_authenticated'):
         abort(404)
     return _enviar_pdf(conv)
 

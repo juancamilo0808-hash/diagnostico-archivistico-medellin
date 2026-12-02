@@ -1,71 +1,65 @@
 {% extends "base.html" %}
 {% block title %}TRD y TVD convalidadas | Consejo Distrital de Archivos{% endblock %}
-{% block description %}Registro de Tablas de Retención y Valoración Documental convalidadas por el Consejo Distrital de Archivos de Medellín.{% endblock %}
+{% block description %}Listados de las Tablas de Retención y Valoración Documental convalidadas por el Consejo Distrital de Archivos de Medellín, por periodo.{% endblock %}
 {% block content %}
 <style>
-  .cv-barra { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem 1rem; }
+  .cv-filtro { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem 1rem; }
+  .cv-filtro > div { min-width:220px; }
+  .cv-lista { display:grid; gap:1rem; }
+  .cv-item { display:grid; grid-template-columns:auto 1fr auto; gap:1.1rem 1.4rem; align-items:center; }
+  .cv-ico { width:64px; height:64px; border-radius:14px; background:#e8f0f8; color:#0b3a5c; display:flex; align-items:center; justify-content:center; font-size:1.9rem; }
+  .cv-item h2 { font-size:1.08rem; font-weight:800; color:#0b2d50; margin:0 0 .35rem; }
+  .cv-item p { margin:0 0 .55rem; font-size:.93rem; color:#33475b; }
+  .cv-meta { display:flex; flex-wrap:wrap; gap:.25rem 1.2rem; font-size:.83rem; color:#56687a; margin:0; padding:0; list-style:none; }
+  .cv-meta strong { color:#1d3347; font-weight:700; }
+  @media (max-width: 767.98px) { .cv-item { grid-template-columns:auto 1fr; } .cv-item .cv-accion { grid-column:1 / -1; } }
 </style>
-{% from "_huella.html" import huella, ayuda_huella %}
 <section class="tp-hero"><div class="container">
-  <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('transparencia') }}">Transparencia</a> › Convalidaciones</nav>
+  <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('transparencia') }}">Transparencia</a> › TRD y TVD convalidadas</nav>
   <h1>TRD y TVD convalidadas</h1>
-  <p>Instrumentos archivísticos que el Consejo evaluó y convalidó, con el acta en que consta la decisión y el estado de su inscripción en el Registro Único de Series Documentales (RUSD) del Archivo General de la Nación.</p>
+  <p>Listados de las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín, con la entidad, la sesión y el acta en que consta cada convalidación y el estado de su inscripción en el Registro Único de Series Documentales (RUSD) del Archivo General de la Nación.</p>
 </div></section>
 <div class="container tp-wrap">
-  <form class="tp-card tp-filtros mb-3" method="get" role="search" aria-label="Filtrar convalidaciones">
-    <div><label for="f-q">Entidad o NIT</label><input class="form-control" id="f-q" name="q" value="{{ filtro.q }}" placeholder="Ej.: Secretaría, 890905211"></div>
-    <div><label for="f-ins">Instrumento</label><select class="form-select" id="f-ins" name="instrumento"><option value="">TRD y TVD</option>{% for k, v in instrumentos.items() %}<option value="{{ k }}" {% if filtro.instrumento == k %}selected{% endif %}>{{ k }} · {{ v }}</option>{% endfor %}</select></div>
-    <div><label for="f-anio">Año de convalidación</label><select class="form-select" id="f-anio" name="anio"><option value="">Todos</option>{% for a in anios %}<option {% if filtro.anio == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
-    <div><label for="f-est">Estado en el RUSD</label><select class="form-select" id="f-est" name="estado"><option value="">Todos</option>{% for e in estados %}<option {% if filtro.estado == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
-    <div class="d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>{% if filtro.q or filtro.anio or filtro.instrumento or filtro.estado %}<a class="btn btn-outline-secondary" href="{{ url_for('convalidaciones_publicas') }}">Limpiar</a>{% endif %}</div>
+  {% if anios %}
+  <form class="tp-card cv-filtro mb-3" method="get" role="search" aria-label="Filtrar listados por periodo">
+    <div><label class="form-label fw-semibold" for="f-anio">Periodo</label>
+      <select class="form-select" id="f-anio" name="anio"><option value="">- Cualquiera -</option>{% for a in anios %}<option {% if periodo == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>{% if periodo %}<a class="btn btn-outline-primary" href="{{ url_for('convalidaciones_publicas') }}">Quitar filtro</a>{% endif %}</div>
   </form>
-  {% if total %}
-  <div class="cv-barra mb-3">
-    <p class="mb-0 small text-secondary">
-      <i class="bi bi-calendar-check" aria-hidden="true"></i>
-      Corte al <strong class="text-body">{{ corte|fecha_larga }}</strong> ·
-      {% if registros|length != total %}{{ registros|length }} de {{ total }} registros{% else %}{{ total }} registro{{ 's' if total != 1 }}{% endif %} ·
-      Fuente: Consejo Distrital de Archivos de Medellín
-    </p>
-    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('convalidaciones_excel', **args_excel) }}">
-      <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Descargar listado en Excel{% if args_excel %} (con el filtro aplicado){% endif %}
-    </a>
-  </div>
   {% endif %}
-  <div class="tp-card p-0">
-    {% if registros %}
-    <div class="table-responsive">
-      <table class="table tp-table mb-0">
-        <caption class="visually-hidden">TRD y TVD convalidadas por el Consejo Distrital de Archivos</caption>
-        <thead><tr><th scope="col">Entidad</th><th scope="col">Instrumento</th><th scope="col">Convalidación</th><th scope="col">RUSD</th><th scope="col">Documento</th></tr></thead>
-        <tbody>
-        {% for c in registros %}
-          {% set clase = 'ok' if c.estado_rusd == 'Inscrita en el RUSD' else ('bad' if c.estado_rusd == 'Devuelta por el AGN' else 'warn') %}
-          <tr>
-            <th scope="row" class="fw-semibold">{{ c.entidad }}<div class="tp-meta fw-normal">NIT {{ c.nit }}</div></th>
-            <td class="text-nowrap"><span class="tp-pill">{{ c.instrumento }}</span><div class="tp-meta">{{ c.tramite or '' }}{% if c.version %} · versión {{ c.version }}{% endif %}</div></td>
-            <td class="text-nowrap">{{ c.fecha_convalidacion|fecha_larga }}
-              {% if c.acta %}<div class="tp-meta">{% if c.acta.publicado and c.acta.archivo_nombre %}<a href="{{ url_for('documento_publicacion', pub_id=c.acta.id) }}" target="_blank" rel="noopener">{{ c.acta.nombre_acta }}</a>{% else %}{{ c.acta.nombre_acta }}{% endif %}</div>{% endif %}
-              {% if c.numero_concepto %}<div class="tp-meta">Concepto {{ c.numero_concepto }}</div>{% endif %}</td>
-            <td><span class="tp-pill {{ clase }}">{{ c.estado_rusd }}</span>{% if c.fecha_rusd %}<div class="tp-meta">{{ c.fecha_rusd.strftime('%d/%m/%Y') }}</div>{% endif %}</td>
-            <td class="text-nowrap">
-              {% if c.archivo_nombre %}<a class="accion" href="{{ url_for('documento_convalidacion', conv_id=c.id) }}" target="_blank" rel="noopener"><i class="bi bi-download" aria-hidden="true"></i>PDF<span class="visually-hidden"> de la convalidación de {{ c.entidad }}</span></a>{{ huella(c.archivo_hash, "la convalidación de " ~ c.entidad) }}{% endif %}
-              {% if c.enlace %}<a class="accion" href="{{ c.enlace }}" target="_blank" rel="noopener">Ver instrumento <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> de {{ c.entidad }}</span></a>{% endif %}
-              {% if not c.archivo_nombre and not c.enlace %}<span class="tp-meta">—</span>{% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="tp-vacio"><i class="bi bi-patch-check" style="font-size:2rem" aria-hidden="true"></i><p class="mb-0 mt-2">{% if filtro.q or filtro.anio or filtro.instrumento or filtro.estado %}No hay registros que coincidan con el filtro.{% else %}Aún no hay convalidaciones publicadas.{% endif %}</p></div>
-    {% endif %}
+
+  {% if listados %}
+  <div class="cv-lista">
+    {% for l in listados %}
+    <article class="tp-card cv-item" aria-labelledby="cv-t{{ loop.index }}">
+      <div class="cv-ico" aria-hidden="true"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+      <div>
+        <h2 id="cv-t{{ loop.index }}">{{ l.titulo }}</h2>
+        <p>{{ l.descripcion }}</p>
+        <ul class="cv-meta">
+          <li><strong>Periodo de referencia:</strong> {{ l.periodo }}</li>
+          <li><strong>Autor:</strong> Consejo Distrital de Archivos de Medellín</li>
+          {% if l.publicado %}<li><strong>Fecha de publicación:</strong> {{ l.publicado|fecha_larga }}</li>{% endif %}
+          <li><strong>Registros:</strong> {{ l.n }} {{ 'convalidaciones' if l.n != 1 else 'convalidación' }}</li>
+        </ul>
+      </div>
+      <div class="cv-accion">
+        <a class="btn btn-primary" href="{{ url_for('convalidaciones_excel', anio=l.anio) if l.anio else url_for('convalidaciones_excel') }}">
+          <i class="bi bi-download" aria-hidden="true"></i> Descargar<span class="visually-hidden"> {{ l.titulo }}</span> (Excel)
+        </a>
+      </div>
+    </article>
+    {% endfor %}
   </div>
+  {% else %}
+  <div class="tp-card tp-vacio"><i class="bi bi-file-earmark-spreadsheet" style="font-size:2rem" aria-hidden="true"></i><p class="mb-0 mt-2">{% if periodo %}No hay convalidaciones registradas en {{ periodo }}.{% else %}Aún no hay convalidaciones registradas.{% endif %}</p></div>
+  {% endif %}
+
+  <p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> Las tablas convalidadas no se publican en este micrositio. Para consultar una TRD o una TVD, diríjase a la entidad que la produjo.</p>
+
   <div class="tp-card mt-3">
     <h2 class="h6 fw-bold mb-2">¿Su entidad necesita convalidar sus TRD o TVD?</h2>
     <p class="mb-2 small">Presente la solicitud de evaluación mediante oficio por el canal de correspondencia de la Alcaldía de Medellín, dentro de los 30 días hábiles siguientes a la aprobación del instrumento por el Comité Institucional de Gestión y Desempeño. El Consejo cuenta con hasta 60 días hábiles para emitir el informe técnico de evaluación (Acuerdo AGN 001 de 2024, artículos 5.1.2.1 y 5.1.2.4).</p>
   </div>
-  {{ ayuda_huella() }}
 </div>
 {% endblock %}
