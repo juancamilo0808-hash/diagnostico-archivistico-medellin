@@ -39,6 +39,8 @@ BAJO_FUERTE, MEDIO_FUERTE, ALTO_FUERTE = 'D64545', 'E3B341', '2F9E5B'
 FUENTE = 'Arial'
 LINEA = Side(style='thin', color=BORDE)
 CAJA = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
+INSTR = '35546E'   # encabezado del bloque de instrumentos archivísticos
+COLOR_INSTR = {'falta': (BAJO, BAJO_TXT), 'parcial': (MEDIO, MEDIO_TXT), 'ok': (ALTO, ALTO_TXT)}
 
 PRIMERA_FILA = 6  # encabezado de la tabla de la matriz
 
@@ -152,7 +154,7 @@ def _mas_debil(valores, componentes):
     return 'Todos los componentes' if len(emp) == len(validos) else ' · '.join(emp)
 
 
-def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_medio=75):
+def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_medio=75, instrumentos=None):
     """Devuelve un BytesIO con el libro Excel.
 
     entidades: lista de dicts con nombre, nit, codigo, sector, naturaleza, fecha (datetime),
@@ -190,6 +192,11 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         cols += [f'{nombre} (%)', f'{nombre} · nivel']
     cols += ['Nivel de madurez (%)', 'Clasificación', 'Prioridad de atención', 'Componente más débil',
              'Componentes en nivel bajo', 'Acompañamiento']
+    instrumentos = instrumentos or []
+    col_instr0 = len(cols) + 2            # primera columna del bloque de instrumentos
+    cols += [nombre for _, nombre in instrumentos]
+    if instrumentos:
+        cols += [f'Instrumentos pendientes (de {len(instrumentos)})']
     total_cols = len(cols)
     _titulo(m, 'Matriz de priorización de entidades',
             f'Consejo Distrital de Archivos de Medellín · Diagnóstico Territorial Archivístico · '
@@ -198,10 +205,13 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     m['B5'].font = _f(9, italic=True, color=GRIS)
     fila0 = PRIMERA_FILA
     for j, nombre in enumerate(cols, start=2):
-        _encabezado(m.cell(row=fila0, column=j, value=nombre), AZUL if 'nivel' not in nombre.lower() or nombre.startswith('Nivel de madurez') else AZUL_MEDIO)
+        color = AZUL if 'nivel' not in nombre.lower() or nombre.startswith('Nivel de madurez') else AZUL_MEDIO
+        if j >= col_instr0: color = INSTR
+        _encabezado(m.cell(row=fila0, column=j, value=nombre), color)
     m.row_dimensions[fila0].height = 62
 
-    col_comp = {}  # clave -> (letra %, letra nivel)
+    # clave -> (letra %, letra nivel); se calcula aquí para que el libro se genere aunque no haya entidades
+    col_comp = {clave: (get_column_letter(9 + 2 * i), get_column_letter(10 + 2 * i)) for i, (clave, _) in enumerate(componentes)}
     for i, e in enumerate(ordenadas):
         r = fila0 + 1 + i
         m.cell(row=r, column=2, value=i + 1)
@@ -236,8 +246,20 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
             cel = m.cell(row=r, column=j)
             cel.border = CAJA
             cel.font = _f(10)
-            cel.alignment = Alignment(vertical='center', horizontal='left' if j in (3, 5, 6) else 'center', wrap_text=j in (3, 5, 6))
+            cel.alignment = Alignment(vertical='center', horizontal='left' if j in (3, 5, 6) else 'center', wrap_text=j in (3, 5, 6) or j >= col_instr0)
         m.cell(row=r, column=3).font = _f(10, True, AZUL)
+        # Instrumentos archivísticos: estado de cada uno y número de pendientes
+        estados = e.get('instrumentos') or {}
+        for k, (clave_i, _) in enumerate(instrumentos):
+            texto, cat = estados.get(clave_i, ('Sin dato', 'na'))
+            ci = m.cell(row=r, column=col_instr0 + k, value=texto)
+            if cat in COLOR_INSTR:
+                fondo, tinta = COLOR_INSTR[cat]
+                ci.fill = _relleno(fondo); ci.font = _f(10, cat != 'ok', tinta)
+        if instrumentos:
+            pend = e.get('instrumentos_pendientes')
+            cp = m.cell(row=r, column=col_instr0 + len(instrumentos), value=pend)
+            cp.font = _f(10, True, AZUL)
 
     ultima = fila0 + max(n, 1)
     letra_fin = get_column_letter(total_cols + 1)
@@ -263,7 +285,15 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     for j in range(2, total_cols + 2):
         m.column_dimensions[get_column_letter(j)].width = anchos.get(j, 15)
     m.column_dimensions[col_debil].width = 34
-    m.column_dimensions[get_column_letter(total_cols + 1)].width = 16
+    for j in range(col_instr0, total_cols + 2):
+        m.column_dimensions[get_column_letter(j)].width = 21
+    if instrumentos and n:
+        col_pend = get_column_letter(col_instr0 + len(instrumentos))
+        rango_pend = f'{col_pend}{fila0 + 1}:{col_pend}{ultima}'
+        m.conditional_formatting.add(rango_pend, CellIsRule(operator='greaterThanOrEqual', formula=['4'], fill=_relleno(BAJO), font=Font(color=BAJO_TXT, bold=True)))
+        m.conditional_formatting.add(rango_pend, CellIsRule(operator='between', formula=['1', '3'], fill=_relleno(MEDIO), font=Font(color=MEDIO_TXT, bold=True)))
+        m.conditional_formatting.add(rango_pend, CellIsRule(operator='equal', formula=['0'], fill=_relleno(ALTO), font=Font(color=ALTO_TXT, bold=True)))
+    m.column_dimensions[get_column_letter(col_instr0 - 1)].width = 17   # Acompañamiento
     m.column_dimensions['A'].width = 2
     m.freeze_panes = f'D{fila0 + 1}'
     m.sheet_properties.tabColor = AZUL
@@ -619,6 +649,8 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         ('Desempate', 'Si dos entidades tienen el mismo nivel de madurez, va primero la que tenga más componentes en nivel bajo; si siguen empatadas, la que tenga el componente más débil con menor porcentaje.'),
         ('Componente más débil', 'El componente con menor porcentaje en la entidad. Si varios empatan en el mínimo, se nombran todos; si empatan los cinco, se indica «Todos los componentes».'),
         ('Componentes en nivel bajo', f'Cuántos componentes de la entidad están en {umbral_bajo} % o menos.'),
+        ('Instrumentos archivísticos', 'Estado de cada instrumento según las respuestas del diagnóstico: instrumentos archivísticos en general (pregunta 4), PGD (pregunta 5), PINAR (pregunta 6), TRD y TVD con su etapa (pregunta 25), inventarios documentales en FUID (pregunta 35) y SIC (pregunta 40). Verde: el instrumento existe y se aplica (en TRD y TVD, convalidada o implementada). Amarillo: está en elaboración, desactualizado, aprobado sin convalidar o se aplica parcialmente. Rojo: la entidad no cuenta con él o no lo aplica.'),
+        ('Instrumentos pendientes', 'Número de instrumentos en amarillo o rojo. Sirve para dar prelación a las entidades donde los instrumentos faltan, están desactualizados o no se aplican. «No aplica» y «Sin dato» no se cuentan. La TVD se cuenta cuando la entidad indica que no cuenta con ella; si no la requiere, el equipo del Consejo lo verifica en la revisión técnica. Los diagnósticos del formulario anterior no tienen este dato.'),
         ('Formulario', '«Actual»: diagnóstico hecho con el cuestionario vigente. «Anterior»: formulario de 10 preguntas usado antes; sus resultados no son comparables con los actuales.'),
         ('Tablas dinámicas', 'La matriz está en formato de tabla de Excel («TablaPriorizacion»): para crear una tabla dinámica propia, ubíquese en la matriz y use Insertar > Tabla dinámica. Las hojas «Resumen», «Ficha por entidad» y «Por sector y naturaleza» se recalculan solas con fórmulas.'),
         ('Alcance', 'Los resultados se calculan con las respuestas de las entidades y no constituyen una certificación de cumplimiento normativo; deben validarse con las evidencias en la revisión técnica.'),

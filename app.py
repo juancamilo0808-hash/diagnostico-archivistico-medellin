@@ -1198,7 +1198,10 @@ def exportar_priorizacion():
             'acompanamiento': _estado_acompanamiento(acomp.get(clave)),
             'componente_debil': texto_mas_debil([(n, componentes.get(c)) for c, n in SDA_COMPONENTES]),
         })
-    salida = generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO)
+        if cq.es_v04(respuestas):
+            entidades[-1]['instrumentos'], entidades[-1]['instrumentos_pendientes'] = _estado_instrumentos(respuestas)
+    salida = generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO,
+                                         instrumentos=INSTRUMENTOS_MATRIZ)
     nombre = f"Matriz_priorizacion_CDA_{datetime.now():%Y-%m-%d}.xlsx"
     return send_file(salida, as_attachment=True, download_name=nombre,
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
@@ -2677,6 +2680,53 @@ def _acompanamientos_por_entidad():
     for a in AcompanamientoEntidad.query.order_by(AcompanamientoEntidad.fecha_inicio.desc(), AcompanamientoEntidad.id.desc()).all():
         por_clave.setdefault(a.entidad_clave, []).append(a)
     return por_clave
+
+
+# Instrumentos archivísticos para la matriz de priorización (formulario actual).
+# Cada instrumento devuelve (texto, categoría): ok, parcial, falta o na (no aplica / sin dato).
+INSTRUMENTOS_MATRIZ = [
+    ('instrumentos', 'Instrumentos archivísticos (Decreto 1080 de 2015 y Acuerdo 001 de 2024)'),
+    ('pgd', 'Programa de Gestión Documental (PGD)'),
+    ('pinar', 'Plan Institucional de Archivos (PINAR)'),
+    ('trd', 'Tablas de Retención Documental (TRD)'),
+    ('tvd', 'Tablas de Valoración Documental (TVD)'),
+    ('inventarios', 'Inventarios documentales (FUID)'),
+    ('sic', 'Sistema Integrado de Conservación (SIC)'),
+]
+
+
+def _estado_instrumentos(respuestas):
+    """Estado de cada instrumento según las preguntas 4, 5, 6, 25, 35 y 40 del diagnóstico."""
+    g = lambda c: (respuestas.get(c) or '').strip()
+    def simple(campo, si, parcial, no):
+        v = g(campo)
+        if v == 'si': return (si, 'ok')
+        if v == 'parcial': return (parcial, 'parcial')
+        if v == 'no': return (no, 'falta')
+        if v == 'na': return ('No aplica', 'na')
+        return ('Sin dato', 'na')
+    def tabla(sub):
+        v = g('p25')
+        if v == 'na': return ('No aplica', 'na')
+        if v == 'no': return ('No cuenta', 'falta')
+        if v not in ('si', 'parcial'): return ('Sin dato', 'na')
+        etapa = g(sub)
+        if etapa in ('Convalidada', 'Implementada'): return (etapa, 'ok')
+        if etapa in ('Elaborada', 'Aprobada'): return (etapa, 'parcial')
+        if etapa == 'No cuenta': return ('No cuenta', 'falta')
+        return ('Sin dato', 'na')
+    sic_plan = g('p40_plan')
+    estado = {
+        'instrumentos': simple('p4', 'Dispone', 'En elaboración', 'No dispone'),
+        'pgd': simple('p5', 'Aprobado y en ejecución', g('p5_estado') or 'Parcialmente', 'No cuenta'),
+        'pinar': simple('p6', 'Actualizado', 'Parcialmente', 'No actualizado o no cuenta'),
+        'trd': tabla('p25_trd'),
+        'tvd': tabla('p25_tvd'),
+        'inventarios': simple('p35', 'Los aplica', g('p35_situacion') or 'Parcialmente', 'No los aplica'),
+        'sic': simple('p40', 'Implementado', f'Solo {sic_plan}' if sic_plan else 'Parcialmente', 'No cuenta'),
+    }
+    pendientes = sum(1 for _, cat in estado.values() if cat in ('falta', 'parcial'))
+    return estado, pendientes
 
 
 def _estado_acompanamiento(lista):
