@@ -50,7 +50,7 @@
           <tbody>
           {% for i in items %}
             <tr>
-              <td><div class="fw-semibold">{{ i.titulo }}</div><div class="small text-secondary">{{ categorias[i.categoria].singular }}{% if i.archivo_nombre %} · PDF {{ i.archivo_tamano|tamano }}{% endif %}</div></td>
+              <td><div class="fw-semibold">{{ i.titulo }}</div><div class="small text-secondary">{% if i.categoria in categorias %}{{ categorias[i.categoria].singular }}{% else %}Otro documento · ya no se publica{% endif %}{% if i.archivo_nombre %} · PDF {{ i.archivo_tamano|tamano }}{% endif %}</div></td>
               <td class="small text-nowrap">{{ i.fecha.strftime('%d/%m/%Y') if i.fecha else '—' }}</td>
               <td>{% if i.publicado %}<span class="badge text-bg-success">Publicado</span>{% else %}<span class="badge text-bg-secondary">Borrador</span>{% endif %}</td>
               <td class="text-end text-nowrap"><div class="accion-grupo"><a class="accion" href="{{ url_for('admin_publicaciones', editar=i.id) }}">Editar</a>{% from '_admin_nav.html' import menu_acciones %}{% call menu_acciones('este registro') %}<li><form method="post" action="{{ url_for('admin_eliminar_publicacion', pub_id=i.id) }}" onsubmit="return confirm('¿Eliminar este documento?')"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-trash me-2" aria-hidden="true"></i>Eliminar</button></form></li>{% endcall %}</div></td>

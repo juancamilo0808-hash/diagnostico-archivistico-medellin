@@ -314,7 +314,7 @@ def index():
                'documentos': 0}
     try:
         conteos['documentos'] = PublicacionCDA.query.filter(PublicacionCDA.publicado.is_(True),
-                                                            PublicacionCDA.categoria != 'acta').count()
+                                                            PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta'])).count()
     except Exception:
         db.session.rollback()
     # La página de inicio es la del Consejo Distrital de Archivos (Sistema Distrital).
@@ -2182,8 +2182,9 @@ PUB_CATEGORIAS = {
     'plan_accion': {'nombre': 'Plan de acción anual', 'singular': 'Plan de acción', 'icono': 'bi-calendar2-check'},
     'informe_semestral': {'nombre': 'Informes semestrales al AGN', 'singular': 'Informe semestral', 'icono': 'bi-clipboard-data'},
     'reglamento': {'nombre': 'Reglamento interno y actos de creación', 'singular': 'Reglamento', 'icono': 'bi-bank'},
-    'otro': {'nombre': 'Otros documentos', 'singular': 'Documento', 'icono': 'bi-file-earmark-text'},
 }
+# La categoría «Otros documentos» se retiró: era demasiado amplia y no la exige la norma. Los registros
+# antiguos con esa categoría se conservan en la base de datos, pero ya no se publican.
 PUB_TIPOS_SESION = ['Ordinaria', 'Extraordinaria']
 PUB_MODALIDADES = ['Presencial', 'Virtual', 'Mixta']
 CONV_INSTRUMENTOS = {'TRD': 'Tabla de Retención Documental', 'TVD': 'Tabla de Valoración Documental'}
@@ -2386,7 +2387,7 @@ def transparencia():
     conteos = {
         'actas': _actas_publicadas().count(),
         'convalidaciones': _convalidaciones_publicadas().count(),
-        'documentos': PublicacionCDA.query.filter(PublicacionCDA.categoria != 'acta', PublicacionCDA.publicado.is_(True)).count(),
+        'documentos': PublicacionCDA.query.filter(PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta']), PublicacionCDA.publicado.is_(True)).count(),
     }
     return render_template('transparencia.html', conteos=conteos, ultima=max(ultima) if ultima else None)
 
@@ -2608,9 +2609,9 @@ def _documentos_de(categorias):
 
 @app.route('/transparencia/documentos')
 def documentos_publicos():
-    return render_template('documentos_cda.html', grupos=_documentos_de(['plan_accion', 'informe_semestral', 'otro']),
+    return render_template('documentos_cda.html', grupos=_documentos_de(['plan_accion', 'informe_semestral']),
                            categorias=PUB_CATEGORIAS, titulo='Planes e informes',
-                           descripcion='Plan de acción anual del Consejo, informes semestrales remitidos al Archivo General de la Nación y otros documentos.')
+                           descripcion='Plan de acción anual del Consejo e informes semestrales remitidos al Archivo General de la Nación.')
 
 
 @app.route('/transparencia/reglamento')
@@ -2623,7 +2624,7 @@ def reglamento_publico():
 @app.route('/transparencia/documento/<int:pub_id>')
 def documento_publicacion(pub_id):
     pub = PublicacionCDA.query.get_or_404(pub_id)
-    if not pub.publicado and not session.get('admin_authenticated'):
+    if (not pub.publicado or pub.categoria not in PUB_CATEGORIAS) and not session.get('admin_authenticated'):
         abort(404)
     return _enviar_pdf(pub)
 
