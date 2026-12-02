@@ -2532,15 +2532,29 @@ def convalidaciones_excel():
     cols = ['NIT', 'Entidad', 'TRD / TVD', 'Pública / Privada', 'Acuerdo / Acta']
     ultima_col = get_column_letter(len(cols) + 1)
     periodo = filtro['anio'] or (f'{anios[0]}–{anios[-1]}' if len(anios) > 1 else (anios[0] if anios else '—'))
-    encabezado = [('Consejo Distrital de Archivos de Medellín', Font(name='Arial', size=11, bold=True, color=azul), 18),
-                  (_titulo_listado_conv(filtro['anio'], corte, anios), Font(name='Arial', size=14, bold=True, color=azul), 24),
+    encabezado = [('Consejo Distrital de Archivos de Medellín', Font(name='Arial', size=11, bold=True, color=azul), 22),
+                  (_titulo_listado_conv(filtro['anio'], corte, anios), Font(name='Arial', size=14, bold=True, color=azul), 26),
                   (f'Periodo de referencia: {periodo} · Corte al {fecha_larga(corte)} · Autor: Consejo Distrital de Archivos de Medellín'
-                   f' · Generado el {hoy:%d/%m/%Y %H:%M}', Font(name='Arial', size=9, italic=True, color=gris), 28)]
+                   f' · Generado el {hoy:%d/%m/%Y %H:%M}', Font(name='Arial', size=9, italic=True, color=gris), 30)]
     for fila, (texto, fuente, alto) in enumerate(encabezado, start=2):
-        ws.merge_cells(f'B{fila}:{ultima_col}{fila}')
-        cel = ws.cell(row=fila, column=2, value=texto)
-        cel.font = fuente; cel.alignment = Alignment(vertical='center', wrap_text=True)
+        ws.merge_cells(f'C{fila}:{ultima_col}{fila}')
+        cel = ws.cell(row=fila, column=3, value=texto)
+        cel.font = fuente; cel.alignment = Alignment(vertical='center', wrap_text=True, indent=1)
         ws.row_dimensions[fila].height = alto
+    # Logo de la Alcaldía de Medellín (archivo oficial, escalado sin deformarlo)
+    ruta_logo = os.path.join(app.root_path, 'static', 'logo_alcaldia.png')
+    if os.path.exists(ruta_logo):
+        from openpyxl.drawing.image import Image as ImagenXL
+        from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+        from openpyxl.drawing.xdr import XDRPositiveSize2D
+        from openpyxl.utils.units import pixels_to_EMU
+        logo = ImagenXL(ruta_logo)
+        alto_logo = 84
+        logo.width, logo.height = round(logo.width * alto_logo / logo.height), alto_logo
+        # Centrado en la columna B (unos 140 px de ancho) y en las tres filas del encabezado
+        logo.anchor = OneCellAnchor(_from=AnchorMarker(col=1, colOff=pixels_to_EMU(10), row=1, rowOff=pixels_to_EMU(9)),
+                                    ext=XDRPositiveSize2D(pixels_to_EMU(logo.width), pixels_to_EMU(logo.height)))
+        ws.add_image(logo)
     fila0 = 6
     linea = Side(style='thin', color='C9D4E0'); caja = Border(left=linea, right=linea, top=linea, bottom=linea)
     for j, nombre in enumerate(cols, start=2):
@@ -2569,7 +2583,7 @@ def convalidaciones_excel():
     cel.font = Font(name='Arial', size=10, bold=True, color=azul)
     cel.fill = PatternFill('solid', fgColor='E8EEF5'); cel.alignment = Alignment(vertical='center')
     ws.row_dimensions[ultima + 1].height = 20
-    for j, a in enumerate([2, 16, 54, 11, 17, 38], start=1):
+    for j, a in enumerate([2, 19, 54, 11, 17, 38], start=1):
         ws.column_dimensions[get_column_letter(j)].width = a
     ws.freeze_panes = f'A{fila0 + 1}'
     # Impresión: vertical, ajustada al ancho de la página
