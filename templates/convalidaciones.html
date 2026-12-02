@@ -2,6 +2,9 @@
 {% block title %}TRD y TVD convalidadas | Consejo Distrital de Archivos{% endblock %}
 {% block description %}Registro de Tablas de Retención y Valoración Documental convalidadas por el Consejo Distrital de Archivos de Medellín.{% endblock %}
 {% block content %}
+<style>
+  .cv-barra { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem 1rem; }
+</style>
 {% from "_huella.html" import huella, ayuda_huella %}
 <section class="tp-hero"><div class="container">
   <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('transparencia') }}">Transparencia</a> › Convalidaciones</nav>
@@ -16,6 +19,19 @@
     <div><label for="f-est">Estado en el RUSD</label><select class="form-select" id="f-est" name="estado"><option value="">Todos</option>{% for e in estados %}<option {% if filtro.estado == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
     <div class="d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>{% if filtro.q or filtro.anio or filtro.instrumento or filtro.estado %}<a class="btn btn-outline-secondary" href="{{ url_for('convalidaciones_publicas') }}">Limpiar</a>{% endif %}</div>
   </form>
+  {% if total %}
+  <div class="cv-barra mb-3">
+    <p class="mb-0 small text-secondary">
+      <i class="bi bi-calendar-check" aria-hidden="true"></i>
+      Corte al <strong class="text-body">{{ corte|fecha_larga }}</strong> ·
+      {% if registros|length != total %}{{ registros|length }} de {{ total }} registros{% else %}{{ total }} registro{{ 's' if total != 1 }}{% endif %} ·
+      Fuente: Consejo Distrital de Archivos de Medellín
+    </p>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('convalidaciones_excel', **args_excel) }}">
+      <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Descargar listado en Excel{% if args_excel %} (con el filtro aplicado){% endif %}
+    </a>
+  </div>
+  {% endif %}
   <div class="tp-card p-0">
     {% if registros %}
     <div class="table-responsive">

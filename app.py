@@ -2410,13 +2410,13 @@ def actas_publicas():
                            filtro={'anio': anio, 'tipo': tipo, 'q': texto}, convalidadas=convalidadas)
 
 
-@app.route('/transparencia/convalidaciones')
-def convalidaciones_publicas():
+def _convalidaciones_filtradas(args):
+    """Convalidaciones publicadas con los filtros de la consulta pública (entidad o NIT, instrumento, año, RUSD)."""
     consulta = _convalidaciones_publicadas()
-    instrumento = request.args.get('instrumento', '')
-    estado = request.args.get('estado', '')
-    anio = _entero_form(request.args.get('anio'))
-    texto = request.args.get('q', '').strip()[:80]
+    instrumento = args.get('instrumento', '')
+    estado = args.get('estado', '')
+    anio = _entero_form(args.get('anio'))
+    texto = args.get('q', '').strip()[:80]
     if instrumento in CONV_INSTRUMENTOS:
         consulta = consulta.filter(ConvalidacionCDA.instrumento == instrumento)
     if estado in CONV_ESTADOS_RUSD:
@@ -2426,11 +2426,90 @@ def convalidaciones_publicas():
     if texto:
         patron = f'%{texto}%'
         consulta = consulta.filter(db.or_(ConvalidacionCDA.entidad.ilike(patron), ConvalidacionCDA.nit.ilike(patron)))
+    return consulta, {'instrumento': instrumento, 'estado': estado, 'anio': anio, 'q': texto}
+
+
+def _corte_convalidaciones():
+    """Fecha de la última actualización del registro público de convalidaciones."""
+    fechas = [c.actualizado or c.creado for c in _convalidaciones_publicadas().all() if (c.actualizado or c.creado)]
+    return (max(fechas) - timedelta(hours=5)) if fechas else None   # se guardan en UTC; se muestra en hora de Colombia
+
+
+@app.route('/transparencia/convalidaciones')
+def convalidaciones_publicas():
+    consulta, filtro = _convalidaciones_filtradas(request.args)
     registros = consulta.all()
     anios = sorted({c.fecha_convalidacion.year for c in _convalidaciones_publicadas().all() if c.fecha_convalidacion}, reverse=True)
+    total = _convalidaciones_publicadas().count()
     return render_template('convalidaciones.html', registros=registros, instrumentos=CONV_INSTRUMENTOS,
-                           estados=CONV_ESTADOS_RUSD, anios=anios,
-                           filtro={'instrumento': instrumento, 'estado': estado, 'anio': anio, 'q': texto})
+                           estados=CONV_ESTADOS_RUSD, anios=anios, filtro=filtro, total=total,
+                           corte=_corte_convalidaciones(), args_excel={k: v for k, v in filtro.items() if v})
+
+
+@app.route('/transparencia/convalidaciones/listado.xlsx')
+def convalidaciones_excel():
+    """Listado de TRD y TVD convalidadas en Excel, con los filtros activos y la fecha de corte."""
+    from openpyxl.styles import Border, Side
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+    consulta, filtro = _convalidaciones_filtradas(request.args)
+    registros = consulta.all()
+    hoy = datetime.now()
+    corte = _corte_convalidaciones() or hoy
+    wb = Workbook(); ws = wb.active; ws.title = 'TRD y TVD convalidadas'
+    azul = '0B2D50'
+    ws['B2'] = 'Listado de TRD y TVD convalidadas por el Consejo Distrital de Archivos de Medellín'
+    ws['B2'].font = Font(name='Arial', size=14, bold=True, color=azul)
+    partes = [f'Corte al {fecha_larga(corte)}', f'{len(registros)} registro(s)']
+    if filtro['anio']: partes.append(f"Periodo: {filtro['anio']}")
+    if filtro['instrumento']: partes.append(f"Instrumento: {filtro['instrumento']}")
+    if filtro['estado']: partes.append(f"Estado en el RUSD: {filtro['estado']}")
+    if filtro['q']: partes.append(f"Búsqueda: {filtro['q']}")
+    ws['B3'] = ' · '.join(partes) + f' · Generado el {hoy:%d/%m/%Y %H:%M}'
+    ws['B3'].font = Font(name='Arial', size=9, italic=True, color='56687A')
+    cols = ['N.º', 'Entidad', 'NIT', 'Instrumento', 'Trámite', 'Versión', 'Aprobación del Comité Institucional de Gestión y Desempeño',
+            'Fecha de convalidación', 'Acta de la sesión', 'Concepto técnico', 'Estado en el RUSD', 'Fecha del estado en el RUSD',
+            'Enlace al instrumento', 'Huella SHA-256 del documento publicado']
+    fila0 = 5
+    linea = Side(style='thin', color='C9D4E0'); caja = Border(left=linea, right=linea, top=linea, bottom=linea)
+    for j, nombre in enumerate(cols, start=2):
+        c = ws.cell(row=fila0, column=j, value=nombre)
+        c.font = Font(name='Arial', size=10, bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor=azul)
+        c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True); c.border = caja
+    ws.row_dimensions[fila0].height = 48
+    for i, c in enumerate(registros, start=1):
+        r = fila0 + i
+        valores = [i, c.entidad, c.nit, CONV_INSTRUMENTOS.get(c.instrumento, c.instrumento), c.tramite or '', c.version or '',
+                   c.fecha_aprobacion_comite, c.fecha_convalidacion, c.acta.nombre_acta if c.acta else '', c.numero_concepto or '',
+                   c.estado_rusd or '', c.fecha_rusd, c.enlace or '', c.archivo_hash or '']
+        for j, v in enumerate(valores, start=2):
+            cel = ws.cell(row=r, column=j, value=v)
+            cel.font = Font(name='Arial', size=10); cel.border = caja
+            cel.alignment = Alignment(vertical='center', wrap_text=j in (3, 10, 14, 15))
+            if hasattr(v, 'year'): cel.number_format = 'dd/mm/yyyy'; cel.alignment = Alignment(horizontal='center', vertical='center')
+    if registros:
+        ultima = fila0 + len(registros)
+        tabla = Table(displayName='Convalidaciones', ref=f'B{fila0}:{get_column_letter(len(cols) + 1)}{ultima}')
+        tabla.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
+        ws.add_table(tabla)
+    anchos = [2, 6, 42, 15, 28, 13, 10, 18, 16, 30, 16, 22, 16, 40, 34]
+    for j, a in enumerate(anchos, start=1):
+        ws.column_dimensions[get_column_letter(j)].width = a
+    ws.freeze_panes = f'D{fila0 + 1}'
+    for r in range(fila0 + 1, fila0 + len(registros) + 1):
+        ws.cell(row=r, column=2).alignment = Alignment(horizontal='center', vertical='center')
+    # Impresión: horizontal, ajustada al ancho de la página
+    ws.page_setup.orientation = 'landscape'
+    ws.page_setup.paperSize = ws.PAPERSIZE_LETTER
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.print_title_rows = f'{fila0}:{fila0}'
+    nota = fila0 + len(registros) + 2
+    ws.cell(row=nota, column=2, value='Fuente: registro de convalidaciones del Consejo Distrital de Archivos de Medellín. '
+            'La huella SHA-256 permite comprobar que el documento descargado del micrositio no ha sido modificado.').font = Font(name='Arial', size=9, italic=True, color='56687A')
+    salida = io.BytesIO(); wb.save(salida); salida.seek(0)
+    return send_file(salida, as_attachment=True, download_name=f'TRD_TVD_convalidadas_corte_{corte:%Y-%m-%d}.xlsx',
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
 
 def _documentos_de(categorias):
