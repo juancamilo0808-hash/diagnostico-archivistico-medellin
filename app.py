@@ -2188,6 +2188,7 @@ PUB_TIPOS_SESION = ['Ordinaria', 'Extraordinaria']
 PUB_MODALIDADES = ['Presencial', 'Virtual', 'Mixta']
 CONV_INSTRUMENTOS = {'TRD': 'Tabla de Retención Documental', 'TVD': 'Tabla de Valoración Documental'}
 CONV_TRAMITES = ['Primera vez', 'Actualización']
+CONV_NATURALEZAS = ['Pública', 'Privada']
 CONV_ESTADOS_RUSD = ['Pendiente de solicitud', 'Solicitada al AGN', 'Inscrita en el RUSD', 'Devuelta por el AGN']
 PDF_MAX_BYTES = 10 * 1024 * 1024
 
@@ -2226,6 +2227,7 @@ class ConvalidacionCDA(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     entidad = db.Column(db.String(250), nullable=False)
     nit = db.Column(db.String(30), nullable=False)
+    naturaleza = db.Column(db.String(20))               # Pública | Privada
     instrumento = db.Column(db.String(5), nullable=False)
     tramite = db.Column(db.String(30))
     version = db.Column(db.String(40))
@@ -2233,6 +2235,7 @@ class ConvalidacionCDA(db.Model):
     fecha_convalidacion = db.Column(db.Date, nullable=False)
     acta_id = db.Column(db.Integer, db.ForeignKey('publicacion_cda.id'))
     acta = db.relationship('PublicacionCDA')
+    acuerdo_acta = db.Column(db.String(150))            # acuerdo o acta de convalidación, como aparece en el listado
     numero_concepto = db.Column(db.String(60))
     radicado = db.Column(db.String(40))
     estado_rusd = db.Column(db.String(40), default='Pendiente de solicitud')
@@ -2441,6 +2444,37 @@ def _fecha_col(c):
     return (f - timedelta(hours=5)) if f else None
 
 
+def _naturalezas_por_nit():
+    """Pública o privada según la naturaleza jurídica declarada en el diagnóstico más reciente de cada NIT."""
+    equivalencias = {'Pública': 'Pública', 'Privada': 'Privada', 'Privada con función pública': 'Privada'}
+    mapa = {}
+    for r in Censo.query.order_by(Censo.fecha.asc()).all():
+        nit = ''
+        try:
+            nit = (json.loads(r.respuestas_json or '{}') or {}).get('nit_entidad') or ''
+        except (ValueError, TypeError):
+            pass
+        if not nit and '| NIT:' in (r.nombre_entidad or ''):
+            nit = r.nombre_entidad.split('| NIT:')[-1].strip()
+        valor = equivalencias.get((r.naturaleza or '').strip())
+        if nit_base(nit) and valor:
+            mapa[nit_base(nit)] = valor
+    return mapa
+
+
+def _acuerdo_acta_conv(c):
+    """Acuerdo o acta de convalidación: el registrado o, en su defecto, el acta de la sesión con su fecha."""
+    if c.acuerdo_acta:
+        return c.acuerdo_acta
+    if not c.acta:
+        return ''
+    if c.acta.fecha:
+        meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+                 'septiembre', 'octubre', 'noviembre', 'diciembre']
+        return f'{c.acta.nombre_acta} ({c.acta.fecha.day} de {meses[c.acta.fecha.month - 1]})'
+    return c.acta.nombre_acta
+
+
 def _titulo_listado_conv(anio, corte, todos_los_anios):
     """Título del listado según el periodo, al estilo de los listados históricos de convalidaciones."""
     if not anio:
@@ -2466,7 +2500,7 @@ def convalidaciones_publicas():
         fechas = [f for f in (_fecha_col(c) for c in todas) if f]
         listados.append({'anio': None, 'periodo': f'{min(anios)}–{max(anios)}', 'n': len(todas), 'publicado': max(fechas) if fechas else None,
                          'titulo': _titulo_listado_conv(None, None, anios),
-                         'descripcion': 'Consulte el registro histórico de las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín en todos los periodos. Incluye la entidad, la sesión y el acta en que consta cada convalidación, el concepto técnico y el estado de su inscripción en el RUSD.'})
+                         'descripcion': 'Consulte el registro histórico de las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín en todos los periodos. Incluye el NIT y el nombre de la entidad, el tipo de tabla (TRD o TVD), si la entidad es pública o privada y el acuerdo o acta de convalidación.'})
     for a in anios:
         if periodo and a != periodo:
             continue
@@ -2477,72 +2511,76 @@ def convalidaciones_publicas():
                          'titulo': _titulo_listado_conv(a, corte, anios),
                          'descripcion': (f'Consulte las Tablas de Retención Documental (TRD) y Tablas de Valoración Documental (TVD) convalidadas por el Consejo Distrital de Archivos de Medellín '
                                          + (f'en {a}. Listado actualizado hasta la última sesión registrada. ' if actual else f'durante {a}. ')
-                                         + 'Incluye la entidad, la sesión y el acta en que consta cada convalidación, el concepto técnico y el estado de su inscripción en el RUSD.')})
+                                         + 'Incluye el NIT y el nombre de la entidad, el tipo de tabla (TRD o TVD), si la entidad es pública o privada y el acuerdo o acta de convalidación.')})
     return render_template('convalidaciones.html', listados=listados, anios=anios, periodo=periodo, total=len(todas))
 
 
 @app.route('/transparencia/convalidaciones/listado.xlsx')
 def convalidaciones_excel():
-    """Listado de TRD y TVD convalidadas en Excel, con los filtros activos y la fecha de corte."""
+    """Listado de TRD y TVD convalidadas en Excel: NIT, entidad, TRD/TVD, pública o privada y acuerdo o acta."""
     from openpyxl.styles import Border, Side
     from openpyxl.worksheet.table import Table, TableStyleInfo
     consulta, filtro = _convalidaciones_filtradas(request.args)
-    registros = consulta.all()
+    registros = sorted(consulta.all(), key=lambda c: (c.fecha_convalidacion, (c.entidad or '').lower(), c.id))
     hoy = datetime.now()
     fechas = [f for f in (_fecha_col(c) for c in registros) if f]
     corte = max(fechas) if fechas else (_corte_convalidaciones() or hoy)
     anios = sorted({c.fecha_convalidacion.year for c in _convalidaciones_publicadas().all() if c.fecha_convalidacion})
+    naturalezas = _naturalezas_por_nit() if any(not c.naturaleza for c in registros) else {}
     wb = Workbook(); ws = wb.active; ws.title = 'TRD y TVD convalidadas'
-    azul = '0B2D50'
-    ws['B2'] = _titulo_listado_conv(filtro['anio'], corte, anios) + ' · Consejo Distrital de Archivos de Medellín'
-    ws['B2'].font = Font(name='Arial', size=14, bold=True, color=azul)
-    partes = [f"Periodo de referencia: {filtro['anio'] or (f'{anios[0]}–{anios[-1]}' if len(anios) > 1 else (anios[0] if anios else '—'))}",
-              f'Corte al {fecha_larga(corte)}', f'{len(registros)} convalidación(es)', 'Autor: Consejo Distrital de Archivos de Medellín']
-    if filtro['instrumento']: partes.append(f"Instrumento: {filtro['instrumento']}")
-    if filtro['estado']: partes.append(f"Estado en el RUSD: {filtro['estado']}")
-    if filtro['q']: partes.append(f"Búsqueda: {filtro['q']}")
-    ws['B3'] = ' · '.join(partes) + f' · Generado el {hoy:%d/%m/%Y %H:%M}'
-    ws['B3'].font = Font(name='Arial', size=9, italic=True, color='56687A')
-    cols = ['N.º', 'Entidad', 'NIT', 'Instrumento', 'Trámite', 'Versión', 'Aprobación del Comité Institucional de Gestión y Desempeño',
-            'Fecha de convalidación', 'Acta de la sesión', 'Concepto técnico', 'Estado en el RUSD', 'Fecha del estado en el RUSD']
-    fila0 = 5
+    azul = '0B2D50'; gris = '56687A'
+    cols = ['NIT', 'Entidad', 'TRD / TVD', 'Pública / Privada', 'Acuerdo / Acta']
+    ultima_col = get_column_letter(len(cols) + 1)
+    periodo = filtro['anio'] or (f'{anios[0]}–{anios[-1]}' if len(anios) > 1 else (anios[0] if anios else '—'))
+    encabezado = [('Consejo Distrital de Archivos de Medellín', Font(name='Arial', size=11, bold=True, color=azul), 18),
+                  (_titulo_listado_conv(filtro['anio'], corte, anios), Font(name='Arial', size=14, bold=True, color=azul), 24),
+                  (f'Periodo de referencia: {periodo} · Corte al {fecha_larga(corte)} · Autor: Consejo Distrital de Archivos de Medellín'
+                   f' · Generado el {hoy:%d/%m/%Y %H:%M}', Font(name='Arial', size=9, italic=True, color=gris), 28)]
+    for fila, (texto, fuente, alto) in enumerate(encabezado, start=2):
+        ws.merge_cells(f'B{fila}:{ultima_col}{fila}')
+        cel = ws.cell(row=fila, column=2, value=texto)
+        cel.font = fuente; cel.alignment = Alignment(vertical='center', wrap_text=True)
+        ws.row_dimensions[fila].height = alto
+    fila0 = 6
     linea = Side(style='thin', color='C9D4E0'); caja = Border(left=linea, right=linea, top=linea, bottom=linea)
     for j, nombre in enumerate(cols, start=2):
         c = ws.cell(row=fila0, column=j, value=nombre)
         c.font = Font(name='Arial', size=10, bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor=azul)
         c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True); c.border = caja
-    ws.row_dimensions[fila0].height = 48
+    ws.row_dimensions[fila0].height = 30
     for i, c in enumerate(registros, start=1):
         r = fila0 + i
-        valores = [i, c.entidad, c.nit, CONV_INSTRUMENTOS.get(c.instrumento, c.instrumento), c.tramite or '', c.version or '',
-                   c.fecha_aprobacion_comite, c.fecha_convalidacion, c.acta.nombre_acta if c.acta else '', c.numero_concepto or '',
-                   c.estado_rusd or '', c.fecha_rusd]
+        valores = [c.nit, c.entidad, c.instrumento, c.naturaleza or naturalezas.get(nit_base(c.nit), ''), _acuerdo_acta_conv(c)]
         for j, v in enumerate(valores, start=2):
             cel = ws.cell(row=r, column=j, value=v)
             cel.font = Font(name='Arial', size=10); cel.border = caja
-            cel.alignment = Alignment(vertical='center', wrap_text=j in (3, 10))
-            if hasattr(v, 'year'): cel.number_format = 'dd/mm/yyyy'; cel.alignment = Alignment(horizontal='center', vertical='center')
+            cel.alignment = Alignment(horizontal='left' if j in (3, 6) else 'center', vertical='center', wrap_text=j in (3, 6))
+    ultima = fila0 + len(registros)
     if registros:
-        ultima = fila0 + len(registros)
-        tabla = Table(displayName='Convalidaciones', ref=f'B{fila0}:{get_column_letter(len(cols) + 1)}{ultima}')
+        tabla = Table(displayName='Convalidaciones', ref=f'B{fila0}:{ultima_col}{ultima}')
         tabla.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
         ws.add_table(tabla)
-    anchos = [2, 6, 42, 15, 28, 13, 10, 18, 16, 30, 16, 22, 16]
-    for j, a in enumerate(anchos, start=1):
+        trd = sum(1 for c in registros if c.instrumento == 'TRD'); tvd = len(registros) - trd
+        total = f'Total de tablas convalidadas: {len(registros)} (TRD: {trd} · TVD: {tvd})'
+    else:
+        total = 'No hay TRD ni TVD convalidadas en este periodo.'
+    ws.merge_cells(f'B{ultima + 1}:{ultima_col}{ultima + 1}')
+    cel = ws.cell(row=ultima + 1, column=2, value=total)
+    cel.font = Font(name='Arial', size=10, bold=True, color=azul)
+    cel.fill = PatternFill('solid', fgColor='E8EEF5'); cel.alignment = Alignment(vertical='center')
+    ws.row_dimensions[ultima + 1].height = 20
+    for j, a in enumerate([2, 16, 54, 11, 17, 38], start=1):
         ws.column_dimensions[get_column_letter(j)].width = a
-    ws.freeze_panes = f'D{fila0 + 1}'
-    for r in range(fila0 + 1, fila0 + len(registros) + 1):
-        ws.cell(row=r, column=2).alignment = Alignment(horizontal='center', vertical='center')
-    # Impresión: horizontal, ajustada al ancho de la página
-    ws.page_setup.orientation = 'landscape'
+    ws.freeze_panes = f'A{fila0 + 1}'
+    # Impresión: vertical, ajustada al ancho de la página
+    ws.page_setup.orientation = 'portrait'
     ws.page_setup.paperSize = ws.PAPERSIZE_LETTER
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
     ws.print_title_rows = f'{fila0}:{fila0}'
-    nota = fila0 + len(registros) + 2
-    ws.cell(row=nota, column=2, value='Fuente: registro de convalidaciones del Consejo Distrital de Archivos de Medellín. '
-            'Las tablas no se publican en este listado; para consultarlas, diríjase a la entidad que las produjo.').font = Font(name='Arial', size=9, italic=True, color='56687A')
+    ws.cell(row=ultima + 3, column=2, value='Fuente: registro de convalidaciones del Consejo Distrital de Archivos de Medellín. '
+            'Las tablas no se publican en este listado; para consultarlas, diríjase a la entidad que las produjo.').font = Font(name='Arial', size=9, italic=True, color=gris)
     salida = io.BytesIO(); wb.save(salida); salida.seek(0)
     return send_file(salida, as_attachment=True, download_name=f"TRD_TVD_convalidadas_{filtro['anio'] or 'historico'}_corte_{corte:%Y-%m-%d}.xlsx",
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
@@ -2691,6 +2729,7 @@ def _formulario_convalidacion(conv):
     f = request.form
     conv.entidad = f.get('entidad', '').strip()[:250]
     conv.nit = f.get('nit', '').strip()[:30]
+    conv.naturaleza = f.get('naturaleza') if f.get('naturaleza') in CONV_NATURALEZAS else None
     conv.instrumento = f.get('instrumento') if f.get('instrumento') in CONV_INSTRUMENTOS else None
     conv.tramite = f.get('tramite') if f.get('tramite') in CONV_TRAMITES else None
     conv.version = f.get('version', '').strip()[:40]
@@ -2698,6 +2737,7 @@ def _formulario_convalidacion(conv):
     conv.fecha_convalidacion = _fecha_form(f.get('fecha_convalidacion'))
     acta_id = _entero_form(f.get('acta_id'))
     conv.acta_id = acta_id if acta_id and db.session.get(PublicacionCDA, acta_id) else None
+    conv.acuerdo_acta = ' '.join(f.get('acuerdo_acta', '').split())[:150] or None
     conv.numero_concepto = f.get('numero_concepto', '').strip()[:60]
     conv.radicado = f.get('radicado', '').strip().upper()[:40]
     conv.estado_rusd = f.get('estado_rusd') if f.get('estado_rusd') in CONV_ESTADOS_RUSD else CONV_ESTADOS_RUSD[0]
@@ -2707,6 +2747,8 @@ def _formulario_convalidacion(conv):
     conv.publicado = f.get('publicado') == '1'
     if not (conv.entidad and conv.nit and conv.instrumento and conv.fecha_convalidacion):
         return 'Indique entidad, NIT, instrumento y fecha de convalidación.'
+    if not conv.naturaleza:
+        return 'Indique si la entidad es pública o privada.'
     if not 6 <= len(nit_base(conv.nit)) <= 10:
         return 'Ingrese un NIT válido, por ejemplo 890905211-1.'
     datos, nombre, error = _leer_pdf()
@@ -2743,13 +2785,15 @@ def admin_convalidaciones():
         s = SolicitudSistema.query.filter_by(radicado=request.args.get('radicado', '').strip().upper()).first()
         if s:
             conv = ConvalidacionCDA(entidad=s.entidad, nit=s.nit, radicado=s.radicado,
+                                    naturaleza=_naturalezas_por_nit().get(nit_base(s.nit)),
                                     instrumento='TVD' if 'TVD' in (s.tema or '') else 'TRD',
                                     tramite='Actualización' if 'actualización' in (s.tema or '').lower() else 'Primera vez',
                                     publicado=True)
     items = ConvalidacionCDA.query.order_by(ConvalidacionCDA.fecha_convalidacion.desc(), ConvalidacionCDA.id.desc()).all()
     actas = PublicacionCDA.query.filter_by(categoria='acta').order_by(PublicacionCDA.anio.desc(), PublicacionCDA.numero.desc()).all()
     return render_template('admin_convalidaciones.html', items=items, conv=conv, actas=actas,
-                           instrumentos=CONV_INSTRUMENTOS, tramites=CONV_TRAMITES, estados=CONV_ESTADOS_RUSD)
+                           instrumentos=CONV_INSTRUMENTOS, tramites=CONV_TRAMITES, estados=CONV_ESTADOS_RUSD,
+                           naturalezas=CONV_NATURALEZAS)
 
 
 @app.route('/admin/convalidaciones/<int:conv_id>/eliminar', methods=['POST'])

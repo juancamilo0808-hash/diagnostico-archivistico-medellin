@@ -23,8 +23,9 @@
         <div class="mb-3"><label class="form-label" for="ent">Entidad</label><input class="form-control" id="ent" name="entidad" required maxlength="250" value="{{ c.entidad if c else '' }}"></div>
         <div class="row g-2 mb-3">
           <div class="col-6"><label class="form-label" for="nit">NIT</label><input class="form-control" id="nit" name="nit" required maxlength="30" value="{{ c.nit if c else '' }}" placeholder="890905211-1"></div>
-          <div class="col-6"><label class="form-label" for="rad">Número de la solicitud</label><input class="form-control" id="rad" name="radicado" maxlength="40" value="{{ c.radicado if c and c.radicado else '' }}" placeholder="CDA-EV-…"></div>
+          <div class="col-6"><label class="form-label" for="nat">Pública o privada</label><select class="form-select" id="nat" name="naturaleza" required><option value="">Seleccione</option>{% for n in naturalezas %}<option {% if c and c.naturaleza == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
         </div>
+        <div class="mb-3"><label class="form-label" for="rad">Número de la solicitud</label><input class="form-control" id="rad" name="radicado" maxlength="40" value="{{ c.radicado if c and c.radicado else '' }}" placeholder="CDA-EV-…"></div>
         <div class="row g-2 mb-3">
           <div class="col-4"><label class="form-label" for="ins">Instrumento</label><select class="form-select" id="ins" name="instrumento">{% for k in instrumentos %}<option {% if c and c.instrumento == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
           <div class="col-4"><label class="form-label" for="tra">Trámite</label><select class="form-select" id="tra" name="tramite">{% for t in tramites %}<option {% if c and c.tramite == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
@@ -38,6 +39,7 @@
           <div class="col-7"><label class="form-label" for="act">Acta de la sesión</label><select class="form-select" id="act" name="acta_id"><option value="">Sin asociar</option>{% for a in actas %}<option value="{{ a.id }}" {% if c and c.acta_id == a.id %}selected{% endif %}>{{ a.nombre_acta }}</option>{% endfor %}</select></div>
           <div class="col-5"><label class="form-label" for="con">N.º de concepto</label><input class="form-control" id="con" name="numero_concepto" maxlength="60" value="{{ c.numero_concepto if c and c.numero_concepto else '' }}"></div>
         </div>
+        <div class="mb-3"><label class="form-label" for="acu">Acuerdo o acta de convalidación</label><input class="form-control" id="acu" name="acuerdo_acta" maxlength="150" value="{{ c.acuerdo_acta if c and c.acuerdo_acta else '' }}" placeholder="Ej.: Acuerdo 02 de 2026 (9 de septiembre)"><div class="form-text">Así aparece en el listado público. Si lo deja vacío, se muestra el acta de la sesión con su fecha.</div></div>
         <div class="row g-2 mb-3">
           <div class="col-7"><label class="form-label" for="rus">Estado en el RUSD</label><select class="form-select" id="rus" name="estado_rusd">{% for e in estados %}<option {% if c and c.estado_rusd == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
           <div class="col-5"><label class="form-label" for="frus">Fecha del estado</label><input class="form-control" id="frus" name="fecha_rusd" type="date" value="{{ c.fecha_rusd.isoformat() if c and c.fecha_rusd else '' }}"></div>
@@ -57,9 +59,9 @@
         <tbody>
         {% for i in items %}
           <tr>
-            <td><div class="fw-semibold">{{ i.entidad }}</div><div class="small text-secondary">NIT {{ i.nit }}{% if i.radicado %} · {{ i.radicado }}{% endif %}{% if not i.publicado %} · <span class="badge text-bg-secondary">Sin publicar</span>{% endif %}</div></td>
+            <td><div class="fw-semibold">{{ i.entidad }}</div><div class="small text-secondary">NIT {{ i.nit }}{% if i.naturaleza %} · {{ i.naturaleza }}{% endif %}{% if i.radicado %} · {{ i.radicado }}{% endif %}{% if not i.publicado %} · <span class="badge text-bg-secondary">Sin publicar</span>{% endif %}</div></td>
             <td>{{ i.instrumento }}<div class="small text-secondary">{{ i.tramite or '' }}</div></td>
-            <td class="small text-nowrap">{{ i.fecha_convalidacion.strftime('%d/%m/%Y') }}<div class="text-secondary">{{ i.acta.nombre_acta if i.acta else 'Sin acta' }}</div></td>
+            <td class="small text-nowrap">{{ i.fecha_convalidacion.strftime('%d/%m/%Y') }}<div class="text-secondary">{{ i.acuerdo_acta or (i.acta.nombre_acta if i.acta else 'Sin acuerdo ni acta') }}</div></td>
             <td class="small">{{ i.estado_rusd }}</td>
             <td class="text-end text-nowrap"><div class="accion-grupo"><a class="accion" href="{{ url_for('admin_convalidaciones', editar=i.id) }}">Editar</a>{% from '_admin_nav.html' import menu_acciones %}{% call menu_acciones('este registro') %}<li><form method="post" action="{{ url_for('admin_eliminar_convalidacion', conv_id=i.id) }}" onsubmit="return confirm('¿Eliminar este registro?')"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-trash me-2" aria-hidden="true"></i>Eliminar</button></form></li>{% endcall %}</div></td>
           </tr>
