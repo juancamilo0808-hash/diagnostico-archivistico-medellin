@@ -1,18 +1,21 @@
 """Matriz de priorización en Excel.
 
 Genera un libro con el diagnóstico más reciente de cada entidad: resultado por
-componente, nivel de madurez, clasificación (mapa de calor) y prioridad de atención,
-más resúmenes que se recalculan con fórmulas (por sector, por naturaleza y por
-componente) y una ficha interactiva por entidad.
+componente, nivel de madurez, clasificación (mapa de calor), prioridad de atención,
+evolución frente al diagnóstico anterior, instrumentos archivísticos, revisión de
+evidencias, gestión con el Consejo y contacto; más resúmenes que se recalculan con
+fórmulas (por sector, por naturaleza, por componente, por subcomponente, por pregunta
+y por vigencia) y una ficha interactiva por entidad.
 
 La función principal recibe datos ya calculados (lista de diccionarios), así que no
 depende de la base de datos y se puede probar por separado.
 """
+from copy import copy
 from datetime import datetime
 from io import BytesIO
 
 from openpyxl import Workbook
-from openpyxl.chart import BarChart, DoughnutChart, Reference
+from openpyxl.chart import BarChart, DoughnutChart, LineChart, Reference
 from openpyxl.chart.label import DataLabelList
 from openpyxl.chart.series import DataPoint
 from openpyxl.chart.text import RichText, Text
@@ -40,9 +43,16 @@ FUENTE = 'Arial'
 LINEA = Side(style='thin', color=BORDE)
 CAJA = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
 INSTR = '35546E'   # encabezado del bloque de instrumentos archivísticos
+EVOL = '1F5F8B'    # evolución frente al diagnóstico anterior
+EVID = '2D6A5A'    # revisión de evidencias
+GESTION = '7A5C14' # gestión con el Consejo
+GRIS_NA = 'EEF2F6'
+# Respuestas guardadas como número (para promediar) y mostradas como texto.
+FORMATO_RESPUESTA = '[=1]"Sí";[=0]"No";"Parcial"'
+FORMATO_VARIACION = '+0.0;-0.0;0.0'
 COLOR_INSTR = {'falta': (BAJO, BAJO_TXT), 'parcial': (MEDIO, MEDIO_TXT), 'ok': (ALTO, ALTO_TXT)}
 
-PRIMERA_FILA = 6  # encabezado de la tabla de la matriz
+PRIMERA_FILA = 7  # encabezado de la tabla de la matriz (la fila 6 lleva los bloques)
 
 
 def _f(size=11, bold=False, color='1F2937', italic=False):
@@ -154,15 +164,91 @@ def _mas_debil(valores, componentes):
     return 'Todos los componentes' if len(emp) == len(validos) else ' · '.join(emp)
 
 
-def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_medio=75, instrumentos=None):
+
+
+def _bandas(ws, fila, grupos):
+    """Fila de bloques sobre un encabezado: grupos = [(primera_col, última_col, título, color, alinear)]."""
+    for a, b, titulo, color, alinear in grupos:
+        if b > a:
+            ws.merge_cells(start_row=fila, start_column=a, end_row=fila, end_column=b)
+        for j in range(a, b + 1):
+            _encabezado(ws.cell(row=fila, column=j), color)
+        c = ws.cell(row=fila, column=a, value=titulo)
+        c.alignment = Alignment(horizontal=alinear, vertical='center', wrap_text=False, indent=1 if alinear == 'left' else 0)
+
+
+def _formato(cel, negrita=False, fondo=None, izquierda=False, ajustar=False):
+    """Borde, letra y alineación de una celda de datos. El estilo se registra una sola vez por combinación
+    y luego se copia, porque asignarlo celda por celda es muy lento en libros con miles de filas.
+    Conserva el formato de número que ya tenga la celda."""
+    cache = getattr(cel.parent.parent, '_estilos_datos', None)
+    if cache is None:
+        cache = {}
+        cel.parent.parent._estilos_datos = cache
+    clave = (negrita, fondo, izquierda, ajustar)
+    numero = cel._style.numFmtId if cel._style is not None else 0
+    base = cache.get(clave)
+    if base is None:
+        cel.border = CAJA
+        cel.font = _f(10, negrita)
+        cel.alignment = Alignment(horizontal='left' if izquierda else 'center', vertical='center', wrap_text=ajustar)
+        if fondo:
+            cel.fill = _relleno(fondo)
+        base = copy(cel._style)
+        cache[clave] = base
+    else:
+        cel._style = copy(base)
+    cel._style.numFmtId = numero
+
+
+def _celdas(ws, fila, col_ini, col_fin, negrita=False, fondo=None, izquierda=(), ajustar=()):
+    for j in range(col_ini, col_fin + 1):
+        _formato(ws.cell(row=fila, column=j), negrita, fondo, j in izquierda, j in ajustar)
+
+
+def _seguro(celda):
+    """Texto escrito por las entidades: si empieza por «=», se guarda como texto y no como fórmula."""
+    if isinstance(celda.value, str) and celda.data_type == 'f':
+        celda.data_type = 's'
+    return celda
+
+
+def _reglas_respuesta(ws, rango, primera):
+    """Sí verde, Parcial amarillo, No rojo, N/A gris (las celdas vacías no se colorean)."""
+    c = primera
+    for cond, fondo, tinta in ((f'AND(ISNUMBER({c}),{c}=1)', ALTO, ALTO_TXT), (f'AND(ISNUMBER({c}),{c}=0.5)', MEDIO, MEDIO_TXT),
+                               (f'AND(ISNUMBER({c}),{c}=0)', BAJO, BAJO_TXT), (f'{c}="N/A"', GRIS_NA, GRIS)):
+        ws.conditional_formatting.add(rango, FormulaRule(formula=[cond], fill=_relleno(fondo), font=Font(color=tinta)))
+
+
+def _reglas_variacion(ws, rango, primera):
+    c = primera
+    ws.conditional_formatting.add(rango, FormulaRule(formula=[f'AND(ISNUMBER({c}),{c}>0)'], font=Font(color=ALTO_TXT, bold=True)))
+    ws.conditional_formatting.add(rango, FormulaRule(formula=[f'AND(ISNUMBER({c}),{c}<0)'], font=Font(color=BAJO_TXT, bold=True)))
+
+
+def _reglas_tendencia(ws, rango):
+    for texto, tinta in (('Mejoró', ALTO_TXT), ('Disminuyó', BAJO_TXT)):
+        ws.conditional_formatting.add(rango, CellIsRule(operator='equal', formula=[f'"{texto}"'], font=Font(color=tinta, bold=True)))
+
+
+def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_medio=75, instrumentos=None, estructura=None,
+                                textos=None):
     """Devuelve un BytesIO con el libro Excel.
 
     entidades: lista de dicts con nombre, nit, codigo, sector, naturaleza, fecha (datetime),
-      version, ima (0-100), componentes {clave: 0..1 o None} y, si existen, conteos
-      {clave: {'si','parcial','no','na'}}.
+      version, ima (0-100), componentes {clave: 0..1 o None} y, si existen: conteos
+      {clave: {'si','parcial','no','na'}}, instrumentos, instrumentos_pendientes, anterior
+      (0-100), fecha_anterior, diagnosticos, vigencias {año: 0-100}, evidencias
+      {'total','aprobadas','no_aprobadas','pendientes'}, convalidaciones, solicitudes,
+      contacto {'responsable','cargo','correo','telefono','direccion'}, preguntas
+      {n: 1 | 0.5 | 0 | 'N/A' | None} y subcomponentes {(clave, nombre): 0..1 o None}.
     componentes: lista de (clave, nombre) en orden.
+    estructura: [(clave, nombre, [(subcomponente, [(n, tema), ...]), ...]), ...] del cuestionario vigente.
+    textos: {n: texto completo de la pregunta} para la hoja «Detalle de respuestas».
     """
     ub, um = umbral_bajo / 100, umbral_medio / 100
+
     def _orden(e):
         """Nivel de madurez de menor a mayor. Desempate: más componentes en nivel bajo;
         si persiste, el componente más débil más bajo; por último, el nombre."""
@@ -172,134 +258,562 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
                 min(valores) if valores else 999, e['nombre'])
 
     ordenadas = sorted(entidades, key=_orden)
+    puesto = {id(e): i + 1 for i, e in enumerate(ordenadas)}
     n = len(ordenadas)
     nc = len(componentes)
     hoy = datetime.now()
+    instrumentos = instrumentos or []
+    estructura = estructura or []
+    textos = textos or {}
+    lista_sub = [(cc, cn, sn) for cc, cn, subs in estructura for sn, _ in subs]
+    lista_preg = [(cc, cn, sn, np_, tema) for cc, cn, subs in estructura for sn, pregs in subs for np_, tema in pregs]
 
     wb = Workbook()
-    resumen = wb.active
-    resumen.title = 'Resumen'
+    contenido = wb.active
+    contenido.title = 'Contenido'
+    resumen = wb.create_sheet('Resumen')
     matriz = wb.create_sheet('Matriz de priorización')
     ficha = wb.create_sheet('Ficha por entidad')
     sector = wb.create_sheet('Por sector y naturaleza')
+    hoja_vig = wb.create_sheet('Comparativo por vigencia')
+    hoja_sub = wb.create_sheet('Resultados por subcomponente')
+    hoja_cumpl = wb.create_sheet('Cumplimiento por pregunta')
+    hoja_preg = wb.create_sheet('Respuestas por pregunta')
+    hoja_det = wb.create_sheet('Detalle de respuestas')
     respuestas = wb.create_sheet('Respuestas por componente')
     metodo = wb.create_sheet('Metodología')
 
     # ------------------------------------------------------------------ Matriz
     m = matriz
-    cols = ['Prioridad', 'Entidad', 'NIT', 'Sector', 'Naturaleza jurídica', 'Fecha del diagnóstico', 'Formulario']
-    for _, nombre in componentes:
-        cols += [f'{nombre} (%)', f'{nombre} · nivel']
-    cols += ['Nivel de madurez (%)', 'Clasificación', 'Prioridad de atención', 'Componente más débil',
-             'Componentes en nivel bajo', 'Acompañamiento']
-    instrumentos = instrumentos or []
-    col_instr0 = len(cols) + 2            # primera columna del bloque de instrumentos
-    cols += [nombre for _, nombre in instrumentos]
+    columnas = []   # (clave, título, bloque, ancho)
+
+    def col(clave, titulo, bloque, ancho=15):
+        columnas.append((clave, titulo, bloque, ancho))
+
+    col('prioridad', 'Prioridad', 'ident', 10)
+    col('entidad', 'Entidad', 'ident', 42)
+    col('nit', 'NIT', 'ident', 14)
+    col('sector', 'Sector', 'ident', 24)
+    col('naturaleza', 'Naturaleza jurídica', 'ident', 22)
+    col('fecha', 'Fecha del diagnóstico', 'ident', 13)
+    col('vigencia', 'Vigencia', 'ident', 10)
+    col('formulario', 'Formulario', 'ident', 12)
+    for clave, nombre in componentes:
+        col(('pct', clave), f'{nombre} (%)', 'comp')
+        col(('niv', clave), f'{nombre} · nivel', 'comp')
+    col('ima', 'Nivel de madurez (%)', 'general')
+    col('clas', 'Clasificación', 'general')
+    col('prio', 'Prioridad de atención', 'general')
+    col('debil', 'Componente más débil', 'general', 34)
+    col('en_bajo', 'Componentes en nivel bajo', 'general')
+    col('fecha_ant', 'Diagnóstico anterior', 'evol', 13)
+    col('ant', 'Resultado anterior (%)', 'evol', 13)
+    col('var', 'Variación (puntos)', 'evol', 12)
+    col('tend', 'Tendencia', 'evol', 18)
+    for clave_i, nombre_i in instrumentos:
+        col(('instr', clave_i), nombre_i, 'instr', 21)
     if instrumentos:
-        cols += [f'Instrumentos pendientes (de {len(instrumentos)})']
-    total_cols = len(cols)
+        col('pend', f'Instrumentos pendientes (de {len(instrumentos)})', 'instr', 21)
+    col('conv', 'TRD / TVD convalidadas (registro del Consejo)', 'instr', 22)
+    col('ev_total', 'Evidencias reportadas', 'evid', 12)
+    col('ev_ok', 'Aprobadas', 'evid', 11)
+    col('ev_no', 'No aprobadas', 'evid', 11)
+    col('ev_pend', 'Sin revisar', 'evid', 11)
+    col('ev_estado', 'Estado de la revisión', 'evid', 14)
+    col('acomp', 'Acompañamiento', 'gestion', 17)
+    col('solic', 'Solicitudes abiertas', 'gestion', 38)
+    col('resp', 'Responsable de gestión documental', 'contacto', 28)
+    col('cargo', 'Cargo', 'contacto', 24)
+    col('correo', 'Correo', 'contacto', 30)
+    col('tel', 'Teléfono', 'contacto', 18)
+    col('dir', 'Dirección de la sede principal', 'contacto', 32)
+    J = {c[0]: 2 + i for i, c in enumerate(columnas)}
+    L = {k: get_column_letter(v) for k, v in J.items()}
+    total_cols = len(columnas)
+    IZQ = {'entidad', 'sector', 'naturaleza', 'solic', 'resp', 'cargo', 'correo', 'tel', 'dir'}
+    DE_LA_ENTIDAD = IZQ | {'nit'}
+    AJUSTE = IZQ | {'debil', 'pend', 'conv', 'tend'}
+    BLOQUES = [('ident', 'Identificación', AZUL), ('comp', 'Resultado por componente', AZUL_MEDIO),
+               ('general', 'Resultado general', AZUL), ('evol', 'Evolución frente al diagnóstico anterior', EVOL),
+               ('instr', 'Instrumentos archivísticos', INSTR), ('evid', 'Revisión de evidencias', EVID),
+               ('gestion', 'Gestión con el Consejo', GESTION), ('contacto', 'Contacto de la entidad', GRIS)]
+    color_bloque = {b: c for b, _, c in BLOQUES}
+
     _titulo(m, 'Matriz de priorización de entidades',
             f'Consejo Distrital de Archivos de Medellín · Diagnóstico Territorial Archivístico · '
             f'Diagnóstico más reciente de cada entidad · Generada el {hoy:%d/%m/%Y %H:%M}', total_cols)
-    m['B5'] = 'Ordenada de menor a mayor nivel de madurez: las primeras filas son las entidades que requieren atención prioritaria. Use los filtros del encabezado para ver un sector, una clasificación o una prioridad.'
+    m['B5'] = ('Ordenada de menor a mayor nivel de madurez: las primeras filas son las entidades que requieren atención prioritaria. '
+               'Use los filtros del encabezado para ver un sector, una clasificación, una prioridad o una vigencia.')
     m['B5'].font = _f(9, italic=True, color=GRIS)
     fila0 = PRIMERA_FILA
-    for j, nombre in enumerate(cols, start=2):
-        color = AZUL if 'nivel' not in nombre.lower() or nombre.startswith('Nivel de madurez') else AZUL_MEDIO
-        if j >= col_instr0: color = INSTR
-        _encabezado(m.cell(row=fila0, column=j, value=nombre), color)
+    grupos = []
+    for bloque, titulo, color in BLOQUES:
+        js = [J[c[0]] for c in columnas if c[2] == bloque]
+        if js:
+            grupos.append((min(js), max(js), titulo, color, 'left' if bloque == 'ident' else 'center'))
+    _bandas(m, fila0 - 1, grupos)
+    m.row_dimensions[fila0 - 1].height = 22
+    for clave, titulo, bloque, _ in columnas:
+        if bloque in ('ident', 'comp', 'general'):
+            color = AZUL if 'nivel' not in titulo.lower() or titulo.startswith('Nivel de madurez') else AZUL_MEDIO
+        else:
+            color = color_bloque[bloque]
+        _encabezado(m.cell(row=fila0, column=J[clave], value=titulo), color)
     m.row_dimensions[fila0].height = 62
 
-    # clave -> (letra %, letra nivel); se calcula aquí para que el libro se genere aunque no haya entidades
-    col_comp = {clave: (get_column_letter(9 + 2 * i), get_column_letter(10 + 2 * i)) for i, (clave, _) in enumerate(componentes)}
+    col_comp = {clave: (L[('pct', clave)], L[('niv', clave)]) for clave, _ in componentes}
+    letras_pct = [col_comp[k][0] for k, _ in componentes]
     for i, e in enumerate(ordenadas):
         r = fila0 + 1 + i
-        m.cell(row=r, column=2, value=i + 1)
-        m.cell(row=r, column=3, value=e['nombre'])
-        m.cell(row=r, column=4, value=e.get('nit') or '')
-        m.cell(row=r, column=5, value=_normalizar_texto(e.get('sector')) or 'Sin sector')
-        m.cell(row=r, column=6, value=e.get('naturaleza') or 'Sin dato')
-        c = m.cell(row=r, column=7, value=e['fecha'].replace(tzinfo=None) if e.get('fecha') else None)
-        c.number_format = 'dd/mm/yyyy'
-        m.cell(row=r, column=8, value='Anterior' if e.get('version') == 'Anterior' else 'Actual')
-        col = 9
+
+        def poner(clave, valor, formato=None):
+            c = m.cell(row=r, column=J[clave], value=valor)
+            if formato:
+                c.number_format = formato
+            if clave in DE_LA_ENTIDAD:
+                _seguro(c)
+            return c
+
+        fecha = e['fecha'].replace(tzinfo=None) if e.get('fecha') else None
+        poner('prioridad', i + 1)
+        poner('entidad', e['nombre'])
+        poner('nit', e.get('nit') or '')
+        poner('sector', _normalizar_texto(e.get('sector')) or 'Sin sector')
+        poner('naturaleza', e.get('naturaleza') or 'Sin dato')
+        poner('fecha', fecha, 'dd/mm/yyyy')
+        poner('vigencia', fecha.year if fecha else None)
+        poner('formulario', 'Anterior' if e.get('version') == 'Anterior' else 'Actual')
         for clave, _ in componentes:
             v = e['componentes'].get(clave)
-            pc = m.cell(row=r, column=col, value=round(v, 4) if v is not None else None)
-            pc.number_format = '0.0%'
-            letra = get_column_letter(col)
-            m.cell(row=r, column=col + 1, value=_nivel_formula(f'{letra}{r}', ub, um))
-            col_comp[clave] = (letra, get_column_letter(col + 1))
-            col += 2
-        letra_ima = get_column_letter(col)
-        ic = m.cell(row=r, column=col, value=round((e['ima'] or 0) / 100, 4))
-        ic.number_format = '0.0%'
-        m.cell(row=r, column=col + 1, value=_nivel_formula(f'{letra_ima}{r}', ub, um))
-        letra_clas = get_column_letter(col + 1)
-        m.cell(row=r, column=col + 2, value=f'=IF({letra_clas}{r}="Bajo","Alta",IF({letra_clas}{r}="Medio","Media","Baja"))')
-        letras_pct = [col_comp[k][0] for k, _ in componentes]
+            pct = col_comp[clave][0]
+            poner(('pct', clave), round(v, 4) if v is not None else None, '0.0%')
+            poner(('niv', clave), _nivel_formula(f'{pct}{r}', ub, um))
+        poner('ima', round((e['ima'] or 0) / 100, 4), '0.0%')
+        poner('clas', _nivel_formula(f"{L['ima']}{r}", ub, um))
+        poner('prio', f'=IF({L["clas"]}{r}="Bajo","Alta",IF({L["clas"]}{r}="Medio","Media","Baja"))')
         # Componente más débil: el de menor porcentaje; si varios empatan, se nombran todos.
-        m.cell(row=r, column=col + 3, value=e.get('componente_debil') or _mas_debil(e['componentes'], componentes))
-        m.cell(row=r, column=col + 4, value='=' + '+'.join(f'({l}{r}<={ub})*ISNUMBER({l}{r})' for l in letras_pct))
-        m.cell(row=r, column=col + 5, value=e.get('acompanamiento') or 'Sin iniciar')
-        for j in range(2, total_cols + 2):
-            cel = m.cell(row=r, column=j)
-            cel.border = CAJA
-            cel.font = _f(10)
-            cel.alignment = Alignment(vertical='center', horizontal='left' if j in (3, 5, 6) else 'center', wrap_text=j in (3, 5, 6) or j >= col_instr0)
-        m.cell(row=r, column=3).font = _f(10, True, AZUL)
+        poner('debil', e.get('componente_debil') or _mas_debil(e['componentes'], componentes))
+        poner('en_bajo', '=' + '+'.join(f'({l}{r}<={ub})*ISNUMBER({l}{r})' for l in letras_pct))
+        # Evolución frente al diagnóstico anterior comparable
+        ant, fecha_ant = e.get('anterior'), e.get('fecha_anterior')
+        poner('fecha_ant', fecha_ant.replace(tzinfo=None) if fecha_ant else None, 'dd/mm/yyyy')
+        poner('ant', round(ant / 100, 4) if ant is not None else None, '0.0%')
+        la, lv = L['ant'], L['var']
+        poner('var', f'=IF(ISNUMBER({la}{r}),ROUND(({L["ima"]}{r}-{la}{r})*100,1),"")', FORMATO_VARIACION)
+        sin_anterior = 'Sin diagnóstico comparable' if (e.get('diagnosticos') or 1) > 1 else 'Primer diagnóstico'
+        poner('tend', f'=IF(ISNUMBER({la}{r}),IF({lv}{r}>0,"Mejoró",IF({lv}{r}<0,"Disminuyó","Se mantuvo")),"{sin_anterior}")')
+        poner('conv', e.get('convalidaciones') or 'Sin registro')
+        ev = e.get('evidencias') or {}
+        poner('ev_total', ev.get('total', 0))
+        poner('ev_ok', ev.get('aprobadas', 0))
+        poner('ev_no', ev.get('no_aprobadas', 0))
+        poner('ev_pend', ev.get('pendientes', 0))
+        lt, lp = L['ev_total'], L['ev_pend']
+        poner('ev_estado', f'=IF({lt}{r}=0,"Sin evidencias",IF({lp}{r}=0,"Terminada",IF({lp}{r}={lt}{r},"Sin iniciar","En curso")))')
+        poner('acomp', e.get('acompanamiento') or 'Sin iniciar')
+        poner('solic', e.get('solicitudes') or 'Ninguna')
+        ct = e.get('contacto') or {}
+        poner('resp', ct.get('responsable') or '')
+        poner('cargo', ct.get('cargo') or '')
+        poner('correo', ct.get('correo') or '')
+        poner('tel', ct.get('telefono') or '')
+        poner('dir', ct.get('direccion') or '')
+        for clave, _, bloque, _ in columnas:
+            _formato(m.cell(row=r, column=J[clave]), izquierda=clave in IZQ, ajustar=clave in AJUSTE or bloque == 'instr')
+        m.cell(row=r, column=J['entidad']).font = _f(10, True, AZUL)
         # Instrumentos archivísticos: estado de cada uno y número de pendientes
         estados = e.get('instrumentos') or {}
-        for k, (clave_i, _) in enumerate(instrumentos):
+        for clave_i, _ in instrumentos:
             texto, cat = estados.get(clave_i, ('Sin dato', 'na'))
-            ci = m.cell(row=r, column=col_instr0 + k, value=texto)
+            ci = poner(('instr', clave_i), texto)
             if cat in COLOR_INSTR:
                 fondo, tinta = COLOR_INSTR[cat]
-                ci.fill = _relleno(fondo); ci.font = _f(10, cat != 'ok', tinta)
+                ci.fill = _relleno(fondo)
+                ci.font = _f(10, cat != 'ok', tinta)
         if instrumentos:
-            pend = e.get('instrumentos_pendientes')
-            cp = m.cell(row=r, column=col_instr0 + len(instrumentos), value=pend)
-            cp.font = _f(10, True, AZUL)
+            poner('pend', e.get('instrumentos_pendientes')).font = _f(10, True, AZUL)
 
     ultima = fila0 + max(n, 1)
     letra_fin = get_column_letter(total_cols + 1)
-    col_ima = get_column_letter(9 + 2 * nc)
-    col_clas = get_column_letter(10 + 2 * nc)
-    col_prio = get_column_letter(11 + 2 * nc)
-    col_debil = get_column_letter(12 + 2 * nc)
+    col_ima, col_clas, col_prio, col_debil = L['ima'], L['clas'], L['prio'], L['debil']
     if n:
         tabla = Table(displayName='TablaPriorizacion', ref=f'B{fila0}:{letra_fin}{ultima}')
         tabla.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
         m.add_table(tabla)
+        rango = lambda k: f'{L[k]}{fila0 + 1}:{L[k]}{ultima}'
         for k, _ in componentes:
             pct, niv = col_comp[k]
             _reglas_porcentaje(m, f'{pct}{fila0 + 1}:{pct}{ultima}', f'{pct}{fila0 + 1}', ub, um)
             _reglas_nivel(m, f'{niv}{fila0 + 1}:{niv}{ultima}')
-        _reglas_nivel(m, f'{col_clas}{fila0 + 1}:{col_clas}{ultima}')
-        m.conditional_formatting.add(f'{col_ima}{fila0 + 1}:{col_ima}{ultima}',
-                                     DataBarRule(start_type='num', start_value=0, end_type='num', end_value=1, color='4F81BD', showValue=True))
+        _reglas_nivel(m, rango('clas'))
+        m.conditional_formatting.add(rango('ima'), DataBarRule(start_type='num', start_value=0, end_type='num', end_value=1, color='4F81BD', showValue=True))
         for texto, fondo, tinta in (('Alta', BAJO, BAJO_TXT), ('Media', MEDIO, MEDIO_TXT), ('Baja', ALTO, ALTO_TXT)):
-            m.conditional_formatting.add(f'{col_prio}{fila0 + 1}:{col_prio}{ultima}',
-                                         CellIsRule(operator='equal', formula=[f'"{texto}"'], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
-    anchos = {2: 10, 3: 42, 4: 14, 5: 24, 6: 22, 7: 13, 8: 12}
-    for j in range(2, total_cols + 2):
-        m.column_dimensions[get_column_letter(j)].width = anchos.get(j, 15)
-    m.column_dimensions[col_debil].width = 34
-    for j in range(col_instr0, total_cols + 2):
-        m.column_dimensions[get_column_letter(j)].width = 21
-    if instrumentos and n:
-        col_pend = get_column_letter(col_instr0 + len(instrumentos))
-        rango_pend = f'{col_pend}{fila0 + 1}:{col_pend}{ultima}'
-        m.conditional_formatting.add(rango_pend, CellIsRule(operator='greaterThanOrEqual', formula=['4'], fill=_relleno(BAJO), font=Font(color=BAJO_TXT, bold=True)))
-        m.conditional_formatting.add(rango_pend, CellIsRule(operator='between', formula=['1', '3'], fill=_relleno(MEDIO), font=Font(color=MEDIO_TXT, bold=True)))
-        m.conditional_formatting.add(rango_pend, CellIsRule(operator='equal', formula=['0'], fill=_relleno(ALTO), font=Font(color=ALTO_TXT, bold=True)))
-    m.column_dimensions[get_column_letter(col_instr0 - 1)].width = 17   # Acompañamiento
+            m.conditional_formatting.add(rango('prio'), CellIsRule(operator='equal', formula=[f'"{texto}"'], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
+        _reglas_porcentaje(m, rango('ant'), f"{L['ant']}{fila0 + 1}", ub, um)
+        _reglas_variacion(m, rango('var'), f"{L['var']}{fila0 + 1}")
+        _reglas_tendencia(m, rango('tend'))
+        if instrumentos:
+            rango_pend = rango('pend')
+            m.conditional_formatting.add(rango_pend, CellIsRule(operator='greaterThanOrEqual', formula=['4'], fill=_relleno(BAJO), font=Font(color=BAJO_TXT, bold=True)))
+            m.conditional_formatting.add(rango_pend, CellIsRule(operator='between', formula=['1', '3'], fill=_relleno(MEDIO), font=Font(color=MEDIO_TXT, bold=True)))
+            m.conditional_formatting.add(rango_pend, CellIsRule(operator='equal', formula=['0'], fill=_relleno(ALTO), font=Font(color=ALTO_TXT, bold=True)))
+        m.conditional_formatting.add(rango('conv'), CellIsRule(operator='equal', formula=['"Sin registro"'], font=Font(color=GRIS, italic=True)))
+        m.conditional_formatting.add(rango('ev_ok'), CellIsRule(operator='greaterThan', formula=['0'], font=Font(color=ALTO_TXT, bold=True)))
+        m.conditional_formatting.add(rango('ev_no'), CellIsRule(operator='greaterThan', formula=['0'], fill=_relleno(BAJO), font=Font(color=BAJO_TXT, bold=True)))
+        for texto, fondo, tinta in (('Terminada', ALTO, ALTO_TXT), ('En curso', MEDIO, MEDIO_TXT), ('Sin iniciar', BAJO, BAJO_TXT)):
+            m.conditional_formatting.add(rango('ev_estado'), CellIsRule(operator='equal', formula=[f'"{texto}"'], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
+        m.conditional_formatting.add(rango('solic'), CellIsRule(operator='equal', formula=['"Ninguna"'], font=Font(color=GRIS, italic=True)))
+    for clave, _, _, ancho in columnas:
+        m.column_dimensions[L[clave]].width = ancho
     m.column_dimensions['A'].width = 2
     m.freeze_panes = f'D{fila0 + 1}'
     m.sheet_properties.tabColor = AZUL
 
     ref = lambda letra: f"'Matriz de priorización'!${letra}${fila0 + 1}:${letra}${ultima}"
-    R_IMA, R_CLAS, R_SECT, R_NAT, R_ENT = ref(col_ima), ref(col_clas), ref('E'), ref('F'), ref('C')
+    R_IMA, R_CLAS, R_SECT, R_NAT, R_ENT = ref(col_ima), ref(col_clas), ref(L['sector']), ref(L['naturaleza']), ref(L['entidad'])
+
+    # ------------------------------------------- Resultados por subcomponente
+    con_detalle = [e for e in ordenadas if e.get('subcomponentes') or e.get('preguntas')]
+    sc = hoja_sub
+    ns = len(lista_sub)
+    _titulo(sc, 'Resultados por subcomponente',
+            'Promedio de las preguntas de cada subcomponente del MGDA · Diagnósticos hechos con el cuestionario vigente', 3 + ns)
+    sc['B5'] = 'Mismo orden de la matriz de priorización. Sí = 1; Parcialmente = 0,5; No = 0; N/A no se cuenta.'
+    sc['B5'].font = _f(9, italic=True, color=GRIS)
+    _bandas(sc, 6, [(2, 4, 'Entidad', AZUL, 'left')])
+    for c0, titulo in ((2, 'Prioridad'), (3, 'Entidad'), (4, 'Sector')):
+        _encabezado(sc.cell(row=7, column=c0, value=titulo))
+    col_sub = {}
+    j = 5
+    for k, (cc, cn, subs) in enumerate(estructura):
+        color = AZUL_MEDIO if k % 2 == 0 else AZUL
+        _bandas(sc, 6, [(j, j + len(subs) - 1, cn, color, 'center')])
+        for sn, _ in subs:
+            _encabezado(sc.cell(row=7, column=j, value=sn), color)
+            col_sub[(cc, sn)] = get_column_letter(j)
+            sc.column_dimensions[get_column_letter(j)].width = 14
+            j += 1
+    sc.row_dimensions[6].height = 22
+    sc.row_dimensions[7].height = 76
+    filas_sub = [e for e in con_detalle if e.get('subcomponentes')]
+    for i, e in enumerate(filas_sub):
+        r = 8 + i
+        sc.cell(row=r, column=2, value=puesto[id(e)])
+        _seguro(sc.cell(row=r, column=3, value=e['nombre']))
+        _seguro(sc.cell(row=r, column=4, value=_normalizar_texto(e.get('sector')) or 'Sin sector'))
+        for (cc, cn, sn) in lista_sub:
+            v = e['subcomponentes'].get((cc, sn))
+            c = sc[f'{col_sub[(cc, sn)]}{r}']
+            c.value = round(v, 4) if v is not None else None
+            c.number_format = '0.0%'
+        _celdas(sc, r, 2, 4 + ns, izquierda=(3, 4), ajustar=(3, 4))
+        sc.cell(row=r, column=3).font = _f(10, True, AZUL)
+    ult_sub = 7 + max(len(filas_sub), 1)
+    fila_prom_sub = ult_sub + 1
+    fin_sub = get_column_letter(4 + ns)
+    if filas_sub:
+        sc.cell(row=fila_prom_sub, column=3, value='Promedio de las entidades')
+        for (cc, cn, sn) in lista_sub:
+            letra = col_sub[(cc, sn)]
+            c = sc[f'{letra}{fila_prom_sub}']
+            c.value = f'=IFERROR(AVERAGE({letra}8:{letra}{ult_sub}),"")'
+            c.number_format = '0.0%'
+        _celdas(sc, fila_prom_sub, 2, 4 + ns, negrita=True, fondo=FONDO, izquierda=(3,))
+        if ns:
+            _reglas_porcentaje(sc, f'E8:{fin_sub}{fila_prom_sub}', 'E8', ub, um)
+            sc.auto_filter.ref = f'B7:{fin_sub}{ult_sub}'
+    else:
+        sc.cell(row=8, column=3, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
+    sc.column_dimensions['A'].width = 2
+    sc.column_dimensions['B'].width = 10
+    sc.column_dimensions['C'].width = 42
+    sc.column_dimensions['D'].width = 22
+    sc.freeze_panes = 'D8'
+    sc.sheet_properties.tabColor = AZUL_MEDIO
+
+    # ------------------------------------------------- Respuestas por pregunta
+    pp = hoja_preg
+    npg = len(lista_preg)
+    _titulo(pp, 'Respuestas por pregunta',
+            'Respuesta de cada entidad a cada pregunta · Diagnósticos hechos con el cuestionario vigente', 3 + npg)
+    pp['B5'] = 'Sí = 1; Parcial = 0,5; No = 0; N/A: no aplica (no se cuenta); celda vacía: sin respuesta. El tema de cada pregunta está en el encabezado.'
+    pp['B5'].font = _f(9, italic=True, color=GRIS)
+    pp.merge_cells('B6:D7')
+    for rr in (6, 7):
+        for cc_ in (2, 3, 4):
+            _encabezado(pp.cell(row=rr, column=cc_), AZUL)
+    pp['B6'] = 'Entidad'
+    pp['B6'].alignment = Alignment(horizontal='left', vertical='bottom', indent=1)
+    for c0, titulo in ((2, 'Prioridad'), (3, 'Entidad'), (4, 'Sector')):
+        _encabezado(pp.cell(row=8, column=c0, value=titulo))
+    col_preg = {}
+    j = 5
+    for k, (cc, cn, subs) in enumerate(estructura):
+        color = AZUL_MEDIO if k % 2 == 0 else AZUL
+        pregs = [x for _, ps in subs for x in ps]
+        _bandas(pp, 6, [(j, j + len(pregs) - 1, cn, color, 'center')])
+        for np_, tema in pregs:
+            letra = get_column_letter(j)
+            t = pp.cell(row=7, column=j, value=tema)
+            t.font = _f(8, color='1F2937')
+            t.fill = _relleno(FONDO)
+            t.border = CAJA
+            t.alignment = Alignment(textRotation=90, horizontal='center', vertical='bottom', wrap_text=True)
+            _encabezado(pp.cell(row=8, column=j, value=f'P{np_}'), color)
+            col_preg[np_] = letra
+            pp.column_dimensions[letra].width = 7
+            j += 1
+    pp.row_dimensions[6].height = 22
+    pp.row_dimensions[7].height = 128
+    filas_preg = [e for e in con_detalle if e.get('preguntas')]
+    for i, e in enumerate(filas_preg):
+        r = 9 + i
+        pp.cell(row=r, column=2, value=puesto[id(e)])
+        _seguro(pp.cell(row=r, column=3, value=e['nombre']))
+        _seguro(pp.cell(row=r, column=4, value=_normalizar_texto(e.get('sector')) or 'Sin sector'))
+        for (_, _, _, np_, _) in lista_preg:
+            v = e['preguntas'].get(np_)
+            c = pp[f'{col_preg[np_]}{r}']
+            c.value = v
+            if isinstance(v, (int, float)):
+                c.number_format = FORMATO_RESPUESTA
+        _celdas(pp, r, 2, 4 + npg, izquierda=(3, 4))
+        pp.cell(row=r, column=3).font = _f(10, True, AZUL)
+    ult_preg = 8 + max(len(filas_preg), 1)
+    fila_prom_preg = ult_preg + 1
+    if filas_preg and npg:
+        pp.cell(row=fila_prom_preg, column=3, value='Cumplimiento promedio')
+        for (_, _, _, np_, _) in lista_preg:
+            letra = col_preg[np_]
+            c = pp[f'{letra}{fila_prom_preg}']
+            c.value = f'=IFERROR(AVERAGE({letra}9:{letra}{ult_preg}),"")'
+            c.number_format = '0%'
+        _celdas(pp, fila_prom_preg, 2, 4 + npg, negrita=True, fondo=FONDO, izquierda=(3,))
+        fin = get_column_letter(4 + npg)
+        _reglas_respuesta(pp, f'E9:{fin}{ult_preg}', 'E9')
+        _reglas_porcentaje(pp, f'E{fila_prom_preg}:{fin}{fila_prom_preg}', f'E{fila_prom_preg}', ub, um)
+        pp.auto_filter.ref = f'B8:{fin}{ult_preg}'
+    else:
+        pp.cell(row=9, column=3, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
+    pp.column_dimensions['A'].width = 2
+    pp.column_dimensions['B'].width = 10
+    pp.column_dimensions['C'].width = 42
+    pp.column_dimensions['D'].width = 22
+    pp.freeze_panes = 'D9'
+    pp.sheet_properties.tabColor = AZUL_MEDIO
+
+    # ----------------------------------------------- Cumplimiento por pregunta
+    cu = hoja_cumpl
+    _titulo(cu, 'Cumplimiento por pregunta',
+            'Respuestas de las entidades a cada pregunta y cumplimiento promedio · Cuestionario vigente', 10)
+    cu['B5'] = 'Ordene o filtre la tabla para ver los temas con menor cumplimiento. Sí = 1; Parcialmente = 0,5; No = 0; N/A no se cuenta.'
+    cu['B5'].font = _f(9, italic=True, color=GRIS)
+    enc = ['N.º', 'Componente', 'Subcomponente', 'Tema', 'Sí', 'Parcial', 'No', 'N/A', 'Cumplimiento promedio', 'Clasificación']
+    for jj, h in enumerate(enc, start=2):
+        _encabezado(cu.cell(row=6, column=jj, value=h))
+    cu.row_dimensions[6].height = 36
+    hp = "'Respuestas por pregunta'"
+    for i, (cc, cn, sn, np_, tema) in enumerate(lista_preg):
+        r = 7 + i
+        letra = col_preg[np_]
+        rng = f'{hp}!${letra}$9:${letra}${ult_preg}'
+        cu.cell(row=r, column=2, value=np_)
+        cu.cell(row=r, column=3, value=cn)
+        cu.cell(row=r, column=4, value=sn)
+        cu.cell(row=r, column=5, value=tema)
+        cu.cell(row=r, column=6, value=f'=COUNTIF({rng},1)')
+        cu.cell(row=r, column=7, value=f'=COUNTIF({rng},0.5)')
+        cu.cell(row=r, column=8, value=f'=COUNTIF({rng},0)')
+        cu.cell(row=r, column=9, value=f'=COUNTIF({rng},"N/A")')
+        c = cu.cell(row=r, column=10, value=f'=IFERROR(AVERAGE({rng}),"")')
+        c.number_format = '0.0%'
+        cu.cell(row=r, column=11, value=_nivel_formula(f'J{r}', ub, um))
+        _celdas(cu, r, 2, 11, izquierda=(3, 4, 5), ajustar=(3, 4, 5))
+    fin_cu = 6 + max(npg, 1)
+    if npg:
+        tabla_p = Table(displayName='TablaPreguntas', ref=f'B6:K{fin_cu}')
+        tabla_p.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
+        cu.add_table(tabla_p)
+        _reglas_porcentaje(cu, f'J7:J{fin_cu}', 'J7', ub, um)
+        _reglas_nivel(cu, f'K7:K{fin_cu}')
+        cu.conditional_formatting.add(f'H7:H{fin_cu}', DataBarRule(start_type='num', start_value=0, end_type='max', color=BAJO_TXT, showValue=True))
+        cu.conditional_formatting.add(f'F7:F{fin_cu}', DataBarRule(start_type='num', start_value=0, end_type='max', color=ALTO_TXT, showValue=True))
+    for letra, w in {'A': 2, 'B': 7, 'C': 24, 'D': 30, 'E': 52, 'F': 9, 'G': 9, 'H': 9, 'I': 9, 'J': 14, 'K': 14}.items():
+        cu.column_dimensions[letra].width = w
+    cu.freeze_panes = 'B7'
+    cu.sheet_properties.tabColor = AZUL_MEDIO
+
+    # --------------------------------------------------- Detalle de respuestas
+    dt = hoja_det
+    enc = ['Prioridad', 'Entidad', 'NIT', 'Sector', 'Componente', 'Subcomponente', 'N.º', 'Tema', 'Pregunta', 'Respuesta',
+           'Puntaje', 'Información complementaria', 'Evidencia', 'Revisión de la evidencia', 'Fecha de revisión']
+    _titulo(dt, 'Detalle de respuestas',
+            'Respuesta, información complementaria y evidencia de cada entidad en cada pregunta · Cuestionario vigente', len(enc))
+    dt['B5'] = ('Filtre por entidad para ver su diagnóstico completo o por pregunta para comparar a las entidades. '
+                'Los enlaces de evidencia se abren con un clic; la revisión es la que registra el equipo del Consejo en la ficha del diagnóstico.')
+    dt['B5'].font = _f(9, italic=True, color=GRIS)
+    for jj, h in enumerate(enc, start=2):
+        _encabezado(dt.cell(row=6, column=jj, value=h))
+    dt.row_dimensions[6].height = 34
+    filas_det = [e for e in con_detalle if e.get('detalle')]
+    vinculo = _f(10, color='1D4ED8')
+    vinculo.underline = 'single'
+    r = 7
+    for e in filas_det:
+        sector_e = _normalizar_texto(e.get('sector')) or 'Sin sector'
+        for (cc, cn, sn, np_, tema) in lista_preg:
+            d = e['detalle'].get(np_) or {}
+            punt = (e.get('preguntas') or {}).get(np_)
+            fecha_rev = d.get('fecha_revision')
+            valores = [puesto[id(e)], e['nombre'], e.get('nit') or '', sector_e, cn, sn, np_, tema, textos.get(np_, ''),
+                       d.get('respuesta') or '', punt, d.get('complemento') or '', d.get('evidencia') or '',
+                       d.get('revision') or '', fecha_rev.replace(tzinfo=None) if fecha_rev else None]
+            for jj, v in enumerate(valores, start=2):
+                c = dt.cell(row=r, column=jj, value=v)
+                if jj in (3, 4, 5, 13, 14):
+                    _seguro(c)
+            dt.cell(row=r, column=12).number_format = '0.0'
+            dt.cell(row=r, column=16).number_format = 'dd/mm/yyyy'
+            _celdas(dt, r, 2, 16, izquierda=(3, 5, 6, 7, 9, 10, 13, 14), ajustar=(3, 5, 6, 7, 9, 10, 11, 13, 14))
+            enlace = (d.get('evidencia') or '').split('\n')[0].strip()
+            if enlace.lower().startswith(('http://', 'https://')):
+                ce = dt.cell(row=r, column=14)
+                ce.hyperlink = enlace
+                ce.font = vinculo
+            r += 1
+    fin_det = max(r - 1, 7)
+    if filas_det:
+        tabla_d = Table(displayName='TablaDetalle', ref=f'B6:P{fin_det}')
+        tabla_d.tableStyleInfo = TableStyleInfo(name='TableStyleLight1', showRowStripes=True)
+        dt.add_table(tabla_d)
+        for cond, fondo, tinta in (('AND(ISNUMBER($L7),$L7=1)', ALTO, ALTO_TXT), ('AND(ISNUMBER($L7),$L7=0.5)', MEDIO, MEDIO_TXT),
+                                   ('AND(ISNUMBER($L7),$L7=0)', BAJO, BAJO_TXT), ('$L7="N/A"', GRIS_NA, GRIS)):
+            dt.conditional_formatting.add(f'K7:L{fin_det}', FormulaRule(formula=[cond], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
+        for texto, fondo, tinta in (('Aprobada', ALTO, ALTO_TXT), ('No aprobada', BAJO, BAJO_TXT), ('Sin revisar', MEDIO, MEDIO_TXT)):
+            dt.conditional_formatting.add(f'O7:O{fin_det}', CellIsRule(operator='equal', formula=[f'"{texto}"'], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
+    else:
+        dt.cell(row=7, column=3, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
+    for jj, w in enumerate([9, 34, 13, 20, 20, 24, 6, 30, 52, 17, 9, 44, 40, 14, 12], start=2):
+        dt.column_dimensions[get_column_letter(jj)].width = w
+    dt.column_dimensions['A'].width = 2
+    dt.freeze_panes = 'D7'
+    dt.sheet_properties.tabColor = AZUL_MEDIO
+
+    # -------------------------------------------------- Comparativo por vigencia
+    cv = hoja_vig
+    anios = sorted({a for e in ordenadas for a in (e.get('vigencias') or {})})
+    filas_v = [e for e in ordenadas if e.get('vigencias')]
+    na = len(anios)
+    _titulo(cv, 'Comparativo por vigencia',
+            'Nivel de madurez de cada entidad y de cada sector por año · Diagnósticos hechos con el cuestionario vigente', 5 + na)
+    cv['B5'] = ('Para cada año se toma el diagnóstico más reciente de la entidad. Los diagnósticos del formulario anterior '
+                'no se incluyen porque sus resultados no son comparables.')
+    cv['B5'].font = _f(9, italic=True, color=GRIS)
+    enc = ['Prioridad', 'Entidad', 'Sector'] + [str(a) for a in anios] + ['Variación entre la primera y la última vigencia (puntos)', 'Tendencia']
+    for jj, h in enumerate(enc, start=2):
+        _encabezado(cv.cell(row=6, column=jj, value=h))
+    cv.row_dimensions[6].height = 48
+    col_anio = {a: get_column_letter(5 + k) for k, a in enumerate(anios)}
+    c_var, c_tend = 5 + na, 6 + na
+    l_var = get_column_letter(c_var)
+    for i, e in enumerate(filas_v):
+        r = 7 + i
+        cv.cell(row=r, column=2, value=puesto[id(e)])
+        _seguro(cv.cell(row=r, column=3, value=e['nombre']))
+        _seguro(cv.cell(row=r, column=4, value=_normalizar_texto(e.get('sector')) or 'Sin sector'))
+        vig = e['vigencias']
+        for a in anios:
+            if a in vig:
+                c = cv[f'{col_anio[a]}{r}']
+                c.value = round(vig[a] / 100, 4)
+                c.number_format = '0.0%'
+        con_valor = [a for a in anios if a in vig]
+        if len(con_valor) >= 2:
+            primero, ultimo = col_anio[con_valor[0]], col_anio[con_valor[-1]]
+            cv.cell(row=r, column=c_var, value=f'=ROUND(({ultimo}{r}-{primero}{r})*100,1)').number_format = FORMATO_VARIACION
+            cv.cell(row=r, column=c_tend, value=f'=IF({l_var}{r}>0,"Mejoró",IF({l_var}{r}<0,"Disminuyó","Se mantuvo"))')
+        else:
+            cv.cell(row=r, column=c_tend, value='Una sola vigencia')
+        _celdas(cv, r, 2, c_tend, izquierda=(3, 4), ajustar=(3, 4))
+        cv.cell(row=r, column=3).font = _f(10, True, AZUL)
+    ult_v = 6 + max(len(filas_v), 1)
+    if filas_v:
+        for fila_res, etiqueta, plantilla, formato in (
+                (ult_v + 1, 'Promedio de las entidades diagnosticadas', 'IFERROR(AVERAGE({l}7:{l}{u}),"")', '0.0%'),
+                (ult_v + 2, 'Entidades diagnosticadas', 'COUNT({l}7:{l}{u})', '0')):
+            cv.cell(row=fila_res, column=3, value=etiqueta)
+            for a in anios:
+                l = col_anio[a]
+                c = cv[f'{l}{fila_res}']
+                c.value = '=' + plantilla.format(l=l, u=ult_v)
+                c.number_format = formato
+            _celdas(cv, fila_res, 2, c_tend, negrita=True, fondo=FONDO, izquierda=(3,))
+        if na:
+            fin = get_column_letter(4 + na)
+            _reglas_porcentaje(cv, f'E7:{fin}{ult_v + 1}', 'E7', ub, um)
+        _reglas_variacion(cv, f'{l_var}7:{l_var}{ult_v}', f'{l_var}7')
+        _reglas_tendencia(cv, f'{get_column_letter(c_tend)}7:{get_column_letter(c_tend)}{ult_v}')
+        if na >= 2:
+            g4 = LineChart()
+            g4.add_data(Reference(cv, min_col=5, max_col=4 + na, min_row=ult_v + 1), from_rows=True, titles_from_data=False)
+            g4.set_categories(Reference(cv, min_col=5, max_col=4 + na, min_row=6))
+            g4.legend = None
+            g4.y_axis.number_format = '0%'
+            g4.y_axis.scaling.min = 0
+            g4.y_axis.scaling.max = 1
+            g4.y_axis.delete = False
+            g4.x_axis.delete = False
+            g4.series[0].graphicalProperties.line.solidFill = AZUL_MEDIO
+            g4.series[0].graphicalProperties.line.width = 28575
+            g4.dataLabels = _etiquetas('0.0%')
+            g4.dataLabels.position = 't'
+            g4.height, g4.width = 7.5, 16
+            _pulir_grafico(g4, 'Nivel de madurez promedio por vigencia')
+            cv.add_chart(g4, f'C{ult_v + 6}')
+        # Promedio por sector en cada vigencia
+        bs = ult_v + 5 + (19 if na >= 2 else 0)
+        cv.cell(row=bs, column=3, value='Promedio por sector en cada vigencia').font = _f(13, True, AZUL)
+        cv.cell(row=bs + 1, column=3, value='Promedio del nivel de madurez de las entidades de cada sector diagnosticadas en el año.').font = _f(9, italic=True, color=GRIS)
+        enc_s = ['Sector', 'Entidades'] + [str(a) for a in anios] + ['Variación entre la primera y la última vigencia (puntos)', 'Tendencia']
+        for jj, h in enumerate(enc_s, start=3):
+            _encabezado(cv.cell(row=bs + 2, column=jj, value=h))
+        cv.row_dimensions[bs + 2].height = 48
+        sectores_v = sorted({_normalizar_texto(e.get('sector')) or 'Sin sector' for e in filas_v})
+        rango_sector = f'$D$7:$D${ult_v}'
+        for i, sec in enumerate(sectores_v):
+            r = bs + 3 + i
+            _seguro(cv.cell(row=r, column=3, value=sec))
+            cv.cell(row=r, column=4, value=f'=COUNTIF({rango_sector},$C{r})')
+            for a in anios:
+                l = col_anio[a]
+                c = cv[f'{l}{r}']
+                c.value = f'=IFERROR(AVERAGEIFS({l}$7:{l}${ult_v},{rango_sector},$C{r}),"")'
+                c.number_format = '0.0%'
+            con_dato = [a for a in anios if any(a in (e.get('vigencias') or {}) for e in filas_v
+                                                  if (_normalizar_texto(e.get('sector')) or 'Sin sector') == sec)]
+            if len(con_dato) >= 2:
+                primero, ultimo = col_anio[con_dato[0]], col_anio[con_dato[-1]]
+                cv.cell(row=r, column=c_var, value=f'=ROUND(({ultimo}{r}-{primero}{r})*100,1)').number_format = FORMATO_VARIACION
+                cv.cell(row=r, column=c_tend, value=f'=IF({l_var}{r}>0,"Mejoró",IF({l_var}{r}<0,"Disminuyó","Se mantuvo"))')
+            else:
+                cv.cell(row=r, column=c_tend, value='Una sola vigencia')
+            _celdas(cv, r, 3, c_tend, izquierda=(3,), ajustar=(3,))
+            cv.cell(row=r, column=3).font = _f(10, True, AZUL)
+        fin_s = bs + 2 + len(sectores_v)
+        if na and sectores_v:
+            _reglas_porcentaje(cv, f'E{bs + 3}:{get_column_letter(4 + na)}{fin_s}', f'E{bs + 3}', ub, um)
+            _reglas_variacion(cv, f'{l_var}{bs + 3}:{l_var}{fin_s}', f'{l_var}{bs + 3}')
+            _reglas_tendencia(cv, f'{get_column_letter(c_tend)}{bs + 3}:{get_column_letter(c_tend)}{fin_s}')
+    else:
+        cv.cell(row=7, column=3, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
+    for letra, w in {'A': 2, 'B': 10, 'C': 42, 'D': 24}.items():
+        cv.column_dimensions[letra].width = w
+    for a in anios:
+        cv.column_dimensions[col_anio[a]].width = 11
+    cv.column_dimensions[l_var].width = 20
+    cv.column_dimensions[get_column_letter(c_tend)].width = 18
+    cv.freeze_panes = 'D7'
+    cv.sheet_properties.tabColor = AZUL_MEDIO
 
     # ----------------------------------------------------------------- Resumen
     s = resumen
@@ -333,8 +847,8 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     # Resultado por componente
     s['B10'] = 'Resultado por componente'
     s['B10'].font = _f(13, True, AZUL)
-    for j, h in enumerate(['Componente', 'Promedio', 'Clasificación', 'Entidades en nivel bajo', '% en nivel bajo'], start=2):
-        _encabezado(s.cell(row=11, column=j, value=h))
+    for jj, h in enumerate(['Componente', 'Promedio', 'Clasificación', 'Entidades en nivel bajo', '% en nivel bajo'], start=2):
+        _encabezado(s.cell(row=11, column=jj, value=h))
     for i, (clave, nombre) in enumerate(componentes):
         r = 12 + i
         pct = col_comp[clave][0]
@@ -355,11 +869,11 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     p = s.cell(row=tr, column=6, value=f'=IFERROR(E{tr}/COUNTA({R_ENT}),0)')
     p.number_format = '0.0%'
     for r in range(12, tr + 1):
-        for j in range(2, 7):
-            cel = s.cell(row=r, column=j)
+        for jj in range(2, 7):
+            cel = s.cell(row=r, column=jj)
             cel.border = CAJA
             cel.font = _f(10, r == tr)
-            cel.alignment = Alignment(horizontal='left' if j == 2 else 'center', vertical='center')
+            cel.alignment = Alignment(horizontal='left' if jj == 2 else 'center', vertical='center')
             if r == tr:
                 cel.fill = _relleno(FONDO)
     _reglas_nivel(s, f'D12:D{tr}')
@@ -368,20 +882,20 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     # Distribución por clasificación
     s['H10'] = 'Distribución por nivel de madurez'
     s['H10'].font = _f(13, True, AZUL)
-    for j, h in enumerate(['Nivel', 'Rango', 'Entidades', '%'], start=8):
-        _encabezado(s.cell(row=11, column=j, value=h))
+    for jj, h in enumerate(['Nivel', 'Rango', 'Entidades', '%'], start=8):
+        _encabezado(s.cell(row=11, column=jj, value=h))
     rangos = [('Bajo', f'0 – {umbral_bajo} %'), ('Medio', f'más de {umbral_bajo} – {umbral_medio} %'), ('Alto', f'más de {umbral_medio} – 100 %')]
-    for i, (niv, rango) in enumerate(rangos):
+    for i, (niv, rango_txt) in enumerate(rangos):
         r = 12 + i
         s.cell(row=r, column=8, value=niv)
-        s.cell(row=r, column=9, value=rango)
+        s.cell(row=r, column=9, value=rango_txt)
         s.cell(row=r, column=10, value=f'=COUNTIF({R_CLAS},"{niv}")')
         p = s.cell(row=r, column=11, value=f'=IFERROR(J{r}/SUM($J$12:$J$14),0)')
         p.number_format = '0.0%'
-        for j in range(8, 12):
-            s.cell(row=r, column=j).border = CAJA
-            s.cell(row=r, column=j).font = _f(10)
-            s.cell(row=r, column=j).alignment = Alignment(horizontal='center')
+        for jj in range(8, 12):
+            s.cell(row=r, column=jj).border = CAJA
+            s.cell(row=r, column=jj).font = _f(10)
+            s.cell(row=r, column=jj).alignment = Alignment(horizontal='center')
     _reglas_nivel(s, 'H12:H14')
 
     # Entidades con prioridad (las 10 primeras de la matriz)
@@ -391,24 +905,25 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     s.cell(row=base_top, column=2).font = _f(13, True, AZUL)
     s.cell(row=base_top + 1, column=2, value='Las diez entidades con menor nivel de madurez, tomadas de la matriz.').font = _f(9, italic=True, color=GRIS)
     enc = ['Prioridad', 'Entidad', 'Sector', 'Nivel de madurez', 'Clasificación', 'Componente más débil']
-    for j, h in enumerate(enc, start=2):
-        _encabezado(s.cell(row=base_top + 2, column=j, value=h))
+    for jj, h in enumerate(enc, start=2):
+        _encabezado(s.cell(row=base_top + 2, column=jj, value=h))
     hoja = "'Matriz de priorización'"
     for i in range(top):
         r = base_top + 3 + i
         fm = fila0 + 1 + i
-        vals = [f'={hoja}!B{fm}', f'={hoja}!C{fm}', f'={hoja}!E{fm}', f'={hoja}!{col_ima}{fm}', f'={hoja}!{col_clas}{fm}', f'={hoja}!{col_debil}{fm}']
-        for j, v in enumerate(vals, start=2):
-            cel = s.cell(row=r, column=j, value=v)
+        vals = [f'={hoja}!{L["prioridad"]}{fm}', f'={hoja}!{L["entidad"]}{fm}', f'={hoja}!{L["sector"]}{fm}',
+                f'={hoja}!{col_ima}{fm}', f'={hoja}!{col_clas}{fm}', f'={hoja}!{col_debil}{fm}']
+        for jj, v in enumerate(vals, start=2):
+            cel = s.cell(row=r, column=jj, value=v)
             cel.border = CAJA
-            cel.font = _f(10, j == 3, AZUL if j == 3 else '1F2937')
-            cel.alignment = Alignment(horizontal='left' if j in (3, 4, 7) else 'center', vertical='center', wrap_text=j == 3)
+            cel.font = _f(10, jj == 3, AZUL if jj == 3 else '1F2937')
+            cel.alignment = Alignment(horizontal='left' if jj in (3, 4, 7) else 'center', vertical='center', wrap_text=jj == 3)
         s.cell(row=r, column=5).number_format = '0.0%'
     if top:
         _reglas_nivel(s, f'F{base_top + 3}:F{base_top + 2 + top}')
 
-    for col, w in {'A': 2, 'B': 30, 'C': 44, 'D': 26, 'E': 16, 'F': 16, 'G': 30, 'H': 12, 'I': 18, 'J': 12, 'K': 10, 'L': 4}.items():
-        s.column_dimensions[col].width = w
+    for letra, w in {'A': 2, 'B': 30, 'C': 44, 'D': 26, 'E': 16, 'F': 16, 'G': 30, 'H': 12, 'I': 18, 'J': 12, 'K': 10, 'L': 4}.items():
+        s.column_dimensions[letra].width = w
 
     # Gráficos del resumen
     g1 = BarChart()
@@ -433,7 +948,8 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     g1.dataLabels = _etiquetas('0.0%')
     g1.height, g1.width = 7.5, 15
     _pulir_grafico(g1, 'Promedio por componente')
-    s.add_chart(g1, f'B{base_top + 5 + top}')
+    fila_graficos = base_top + 5 + top
+    s.add_chart(g1, f'B{fila_graficos}')
 
     g2 = DoughnutChart()
     g2.roundedCorners = False
@@ -448,7 +964,37 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     g2.holeSize = 55
     g2.height, g2.width = 7.5, 11
     _pulir_grafico(g2, 'Entidades por nivel de madurez')
-    s.add_chart(g2, f'E{base_top + 5 + top}')
+    s.add_chart(g2, f'E{fila_graficos}')
+
+    # Preguntas con menor cumplimiento (cuestionario vigente)
+    promedios = []
+    for (cc, cn, sn, np_, tema) in lista_preg:
+        valores = [e['preguntas'].get(np_) for e in filas_preg]
+        num = [v for v in valores if isinstance(v, (int, float))]
+        if num:
+            promedios.append((sum(num) / len(num), np_, tema, cn, sum(1 for v in num if v == 0), len(num)))
+    promedios.sort(key=lambda x: (x[0], x[1]))
+    if promedios:
+        bp = fila_graficos + 17
+        s.cell(row=bp, column=2, value='Preguntas con menor cumplimiento').font = _f(13, True, AZUL)
+        s.cell(row=bp + 1, column=2, value=('Las diez preguntas con menor cumplimiento promedio entre las entidades diagnosticadas '
+                                            'con el cuestionario vigente. Todas las preguntas están en la hoja «Cumplimiento por pregunta».')).font = _f(9, italic=True, color=GRIS)
+        enc = ['Pregunta', 'Tema', 'Componente', 'Cumplimiento promedio', 'Clasificación', 'Entidades que respondieron No']
+        for jj, h in enumerate(enc, start=2):
+            _encabezado(s.cell(row=bp + 2, column=jj, value=h))
+        s.row_dimensions[bp + 2].height = 30
+        for i, (prom, np_, tema, cn, n_no, _) in enumerate(promedios[:10]):
+            r = bp + 3 + i
+            s.cell(row=r, column=2, value=f'P{np_}')
+            s.cell(row=r, column=3, value=tema)
+            s.cell(row=r, column=4, value=cn)
+            s.cell(row=r, column=5, value=round(prom, 4)).number_format = '0.0%'
+            s.cell(row=r, column=6, value=_nivel_formula(f'E{r}', ub, um))
+            s.cell(row=r, column=7, value=n_no)
+            _celdas(s, r, 2, 7, izquierda=(3, 4), ajustar=(3, 4))
+        fin_p = bp + 2 + min(10, len(promedios))
+        _reglas_porcentaje(s, f'E{bp + 3}:E{fin_p}', f'E{bp + 3}', ub, um)
+        _reglas_nivel(s, f'F{bp + 3}:F{fin_p}')
     s.sheet_properties.tabColor = DORADO
 
     # -------------------------------------------------------- Ficha por entidad
@@ -458,23 +1004,27 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     f['B6'].font = _f(11, True, AZUL)
     f.merge_cells('C6:G6')
     f['C6'] = ordenadas[0]['nombre'] if n else ''
+    _seguro(f['C6'])
     f['C6'].fill = _relleno('FFF7D6')
     f['C6'].font = _f(12, True, AZUL)
     f['C6'].border = Border(bottom=Side(style='medium', color=DORADO))
+    rango_ent = f"'Matriz de priorización'!${L['entidad']}${fila0 + 1}:${L['entidad']}${ultima}"
     if n:
-        dv = DataValidation(type='list', formula1=f"='Matriz de priorización'!$C${fila0 + 1}:$C${ultima}", allow_blank=False)
+        dv = DataValidation(type='list', formula1=f'={rango_ent}', allow_blank=False)
         dv.error, dv.errorTitle = 'Elija una entidad de la lista.', 'Entidad no válida'
         dv.prompt, dv.promptTitle = 'Despliegue la lista y elija la entidad.', 'Ficha por entidad'
         f.add_data_validation(dv)
         dv.add('C6')
-    fila_ent = f"MATCH($C$6,'Matriz de priorización'!$C${fila0 + 1}:$C${ultima},0)"
+    fila_ent = f'MATCH($C$6,{rango_ent},0)'
 
     def dato(letra):
-        return f"=IFERROR(INDEX('Matriz de priorización'!${letra}${fila0 + 1}:${letra}${ultima},{fila_ent}),\"\")"
+        """Valor de la matriz para la entidad elegida; vacío si la celda no tiene dato (INDEX devolvería 0)."""
+        celda = f"INDEX('Matriz de priorización'!${letra}${fila0 + 1}:${letra}${ultima},{fila_ent})"
+        return f'=IFERROR(IF({celda}="","",{celda}),"")'
 
-    datos = [('NIT', 'D', None), ('Sector', 'E', None), ('Naturaleza jurídica', 'F', None),
-             ('Fecha del diagnóstico', 'G', 'dd/mm/yyyy'), ('Prioridad en la matriz', 'B', '0'),
-             ('Prioridad de atención', col_prio, None)]
+    datos = [('NIT', L['nit'], None), ('Sector', L['sector'], None), ('Naturaleza jurídica', L['naturaleza'], None),
+             ('Fecha del diagnóstico', L['fecha'], 'dd/mm/yyyy'), ('Prioridad en la matriz', L['prioridad'], '0'),
+             ('Prioridad de atención', col_prio, None), ('Responsable de gestión documental', L['resp'], None)]
     for i, (etq, letra, fmt) in enumerate(datos):
         r = 8 + i
         f.cell(row=r, column=2, value=etq).font = _f(10, True, GRIS)
@@ -483,14 +1033,27 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         c.alignment = Alignment(horizontal='left')
         if fmt:
             c.number_format = fmt
-    _reglas_nivel(f, 'C13')
     for texto, fondo, tinta in (('Alta', BAJO, BAJO_TXT), ('Media', MEDIO, MEDIO_TXT), ('Baja', ALTO, ALTO_TXT)):
         f.conditional_formatting.add('C13', CellIsRule(operator='equal', formula=[f'"{texto}"'], fill=_relleno(fondo), font=Font(color=tinta, bold=True)))
+    seguimiento = [('Resultado anterior', L['ant'], '0.0%'), ('Variación (puntos)', L['var'], FORMATO_VARIACION),
+                   ('Tendencia', L['tend'], None), ('Revisión de evidencias', L['ev_estado'], None),
+                   ('TRD / TVD convalidadas', L['conv'], None), ('Acompañamiento', L['acomp'], None),
+                   ('Solicitudes abiertas', L['solic'], None)]
+    for i, (etq, letra, fmt) in enumerate(seguimiento):
+        r = 8 + i
+        f.cell(row=r, column=5, value=etq).font = _f(10, True, GRIS)
+        f.merge_cells(start_row=r, start_column=6, end_row=r, end_column=7)
+        c = f.cell(row=r, column=6, value=dato(letra))
+        c.font = _f(10)
+        c.alignment = Alignment(horizontal='left')
+        if fmt:
+            c.number_format = fmt
+    _reglas_variacion(f, 'F9', 'F9')
+    _reglas_tendencia(f, 'F10')
 
     base = 16
-    for j, h in enumerate(['Componente', 'Resultado de la entidad', 'Clasificación', 'Promedio de las entidades', 'Frente al promedio', 'Puesto entre las entidades'], start=2):
-        _encabezado(f.cell(row=base, column=j, value=h))
-        f.cell(row=base, column=j).alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for jj, h in enumerate(['Componente', 'Resultado de la entidad', 'Clasificación', 'Promedio de las entidades', 'Frente al promedio', 'Puesto entre las entidades'], start=2):
+        _encabezado(f.cell(row=base, column=jj, value=h))
     f.row_dimensions[base].height = 44
     for i, (clave, nombre) in enumerate(componentes):
         r = base + 1 + i
@@ -509,11 +1072,11 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     f.cell(row=rt, column=6, value=_frente_al_promedio(rt))
     f.cell(row=rt, column=7, value=_puesto(rt, R_IMA))
     for r in range(base + 1, rt + 1):
-        for j in range(2, 8):
-            cel = f.cell(row=r, column=j)
+        for jj in range(2, 8):
+            cel = f.cell(row=r, column=jj)
             cel.border = CAJA
             cel.font = _f(10, r == rt)
-            cel.alignment = Alignment(horizontal='left' if j == 2 else 'center')
+            cel.alignment = Alignment(horizontal='left' if jj == 2 else 'center')
             if r == rt:
                 cel.fill = _relleno(FONDO)
     _reglas_nivel(f, f'D{base + 1}:D{rt}')
@@ -545,24 +1108,62 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     g3.legend.position = 'b'
     _pulir_grafico(g3, 'Resultado por componente frente al promedio')
     f.add_chart(g3, f'B{rt + 3}')
-    for col, w in {'A': 2, 'B': 30, 'C': 15, 'D': 14, 'E': 15, 'F': 26, 'G': 16}.items():
-        f.column_dimensions[col].width = w
+
+    # Resultado por subcomponente de la entidad elegida (solo cuestionario vigente)
+    fin_ficha = rt + 24
+    if lista_sub:
+        bs = rt + 25
+        f.cell(row=bs, column=2, value='Resultado por subcomponente').font = _f(13, True, AZUL)
+        f.cell(row=bs + 1, column=2, value='Solo para diagnósticos hechos con el cuestionario vigente.').font = _f(9, italic=True, color=GRIS)
+        for jj, h in enumerate(['Subcomponente', 'Resultado de la entidad', 'Clasificación', 'Promedio de las entidades', 'Frente al promedio', 'Puesto entre las entidades'], start=2):
+            _encabezado(f.cell(row=bs + 2, column=jj, value=h))
+        f.row_dimensions[bs + 2].height = 44
+        hs = "'Resultados por subcomponente'"
+        fila_sub = f'MATCH($C$6,{hs}!$C$8:$C${ult_sub},0)'
+        r = bs + 3
+        primera_sub = r
+        for cc, cn, subs in estructura:
+            f.cell(row=r, column=2, value=cn)
+            _celdas(f, r, 2, 7, negrita=True, fondo=FONDO, izquierda=(2,))
+            f.cell(row=r, column=2).font = _f(10, True, AZUL)
+            r += 1
+            for sn, _ in subs:
+                letra = col_sub[(cc, sn)]
+                celda = f'INDEX({hs}!${letra}$8:${letra}${ult_sub},{fila_sub})'
+                f.cell(row=r, column=2, value=sn)
+                f.cell(row=r, column=3, value=f'=IFERROR(IF({celda}="","",{celda}),"")').number_format = '0.0%'
+                f.cell(row=r, column=4, value=_nivel_formula(f'C{r}', ub, um))
+                f.cell(row=r, column=5, value=f'={hs}!{letra}{fila_prom_sub}' if filas_sub else '').number_format = '0.0%'
+                f.cell(row=r, column=6, value=_frente_al_promedio(r))
+                f.cell(row=r, column=7, value=_puesto(r, f'{hs}!${letra}$8:${letra}${ult_sub}'))
+                _celdas(f, r, 2, 7, izquierda=(2,), ajustar=(2,))
+                f.cell(row=r, column=2).alignment = Alignment(horizontal='left', vertical='center', wrap_text=True, indent=1)
+                r += 1
+        fin_ficha = r - 1
+        _reglas_porcentaje(f, f'C{primera_sub}:C{fin_ficha}', f'C{primera_sub}', ub, um)
+        _reglas_nivel(f, f'D{primera_sub}:D{fin_ficha}')
+        f.conditional_formatting.add(f'F{primera_sub}:F{fin_ficha}', FormulaRule(formula=[f'ISNUMBER(SEARCH("debajo",F{primera_sub}))'], font=Font(color=BAJO_TXT, bold=True)))
+        f.conditional_formatting.add(f'F{primera_sub}:F{fin_ficha}', FormulaRule(formula=[f'ISNUMBER(SEARCH("encima",F{primera_sub}))'], font=Font(color=ALTO_TXT, bold=True)))
+    for letra, w in {'A': 2, 'B': 34, 'C': 16, 'D': 14, 'E': 22, 'F': 26, 'G': 16}.items():
+        f.column_dimensions[letra].width = w
     f.sheet_properties.tabColor = AZUL_MEDIO
 
     # ---------------------------------------------------- Por sector y naturaleza
     p = sector
     _titulo(p, 'Resultados por sector y por naturaleza jurídica',
-            'Resúmenes calculados con fórmulas a partir de la matriz (equivalen a una tabla dinámica).', 6 + nc)
+            'Resúmenes calculados con fórmulas a partir de la matriz (equivalen a una tabla dinámica).', 7 + nc)
 
-    def bloque(fila, titulo, rango_grupo, grupos):
+    def bloque(fila, titulo, rango_grupo, grupos_):
         p.cell(row=fila, column=2, value=titulo).font = _f(13, True, AZUL)
-        enc = ['Grupo', 'Entidades', 'Nivel de madurez promedio'] + [nm for _, nm in componentes] + ['Nivel bajo', 'Nivel medio', 'Nivel alto']
-        for j, h in enumerate(enc, start=2):
-            _encabezado(p.cell(row=fila + 1, column=j, value=h))
+        enc_ = (['Grupo', 'Entidades', 'Nivel de madurez promedio'] + [nm for _, nm in componentes]
+                + ['Nivel bajo', 'Nivel medio', 'Nivel alto', 'Puesto (1 = mayor nivel de madurez)'])
+        for jj, h in enumerate(enc_, start=2):
+            _encabezado(p.cell(row=fila + 1, column=jj, value=h))
         p.row_dimensions[fila + 1].height = 42
-        for i, g in enumerate(grupos):
+        fin = fila + 1 + len(grupos_)
+        for i, g in enumerate(grupos_):
             r = fila + 2 + i
-            p.cell(row=r, column=2, value=g)
+            _seguro(p.cell(row=r, column=2, value=g))
             p.cell(row=r, column=3, value=f'=COUNTIF({rango_grupo},B{r})')
             c = p.cell(row=r, column=4, value=f'=IFERROR(AVERAGEIFS({R_IMA},{rango_grupo},B{r}),"")'); c.number_format = '0.0%'
             for k, (clave, _) in enumerate(componentes):
@@ -570,24 +1171,24 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
                 c.number_format = '0.0%'
             for k, niv in enumerate(('Bajo', 'Medio', 'Alto')):
                 p.cell(row=r, column=5 + nc + k, value=f'=COUNTIFS({rango_grupo},B{r},{R_CLAS},"{niv}")')
-            for j in range(2, 8 + nc):
-                cel = p.cell(row=r, column=j)
+            p.cell(row=r, column=8 + nc, value=f'=IF(ISNUMBER(D{r}),RANK(D{r},$D${fila + 2}:$D${fin},0),"")')
+            for jj in range(2, 9 + nc):
+                cel = p.cell(row=r, column=jj)
                 cel.border = CAJA
                 cel.font = _f(10)
-                cel.alignment = Alignment(horizontal='left' if j == 2 else 'center', wrap_text=j == 2)
-        fin = fila + 1 + len(grupos)
-        if grupos:
+                cel.alignment = Alignment(horizontal='left' if jj == 2 else 'center', wrap_text=jj == 2)
+        if grupos_:
             _reglas_porcentaje(p, f'D{fila + 2}:{get_column_letter(4 + nc)}{fin}', f'D{fila + 2}', ub, um)
         return fin
 
-    sectores = sorted({e.get('sector') or 'Sin sector' for e in ordenadas})
+    sectores = sorted({_normalizar_texto(e.get('sector')) or 'Sin sector' for e in ordenadas})
     naturalezas = sorted({e.get('naturaleza') or 'Sin dato' for e in ordenadas})
     fin1 = bloque(6, 'Por sector', R_SECT, sectores)
     bloque(fin1 + 3, 'Por naturaleza jurídica', R_NAT, naturalezas)
     p.column_dimensions['A'].width = 2
     p.column_dimensions['B'].width = 40
-    for j in range(3, 8 + nc):
-        p.column_dimensions[get_column_letter(j)].width = 15
+    for jj in range(3, 9 + nc):
+        p.column_dimensions[get_column_letter(jj)].width = 15
     p.sheet_properties.tabColor = AZUL_MEDIO
 
     # ----------------------------------------------- Respuestas por componente
@@ -601,31 +1202,31 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         c0 = 3 + k * 4
         q.merge_cells(start_row=6, start_column=c0, end_row=6, end_column=c0 + 3)
         _encabezado(q.cell(row=6, column=c0, value=nombre), AZUL if k % 2 == 0 else AZUL_MEDIO)
-        for j, h in enumerate(('Sí', 'Parcial', 'No', 'N/A')):
-            _encabezado(q.cell(row=7, column=c0 + j, value=h), AZUL if k % 2 == 0 else AZUL_MEDIO)
-            q.column_dimensions[get_column_letter(c0 + j)].width = 8
+        for jj, h in enumerate(('Sí', 'Parcial', 'No', 'N/A')):
+            _encabezado(q.cell(row=7, column=c0 + jj, value=h), AZUL if k % 2 == 0 else AZUL_MEDIO)
+            q.column_dimensions[get_column_letter(c0 + jj)].width = 8
     fila_q = 8
     for e in ordenadas:
         conteos = e.get('conteos') or {}
         if not conteos:
             continue
-        q.cell(row=fila_q, column=2, value=e['nombre']).font = _f(10, True, AZUL)
+        _seguro(q.cell(row=fila_q, column=2, value=e['nombre'])).font = _f(10, True, AZUL)
         for k, (clave, _) in enumerate(componentes):
-            cc = conteos.get(clave, {})
-            for j, llave in enumerate(('si', 'parcial', 'no', 'na')):
-                cel = q.cell(row=fila_q, column=3 + k * 4 + j, value=cc.get(llave, 0))
+            cc_ = conteos.get(clave, {})
+            for jj, llave in enumerate(('si', 'parcial', 'no', 'na')):
+                cel = q.cell(row=fila_q, column=3 + k * 4 + jj, value=cc_.get(llave, 0))
                 cel.alignment = Alignment(horizontal='center')
                 cel.font = _f(10)
-        for j in range(2, 3 + 4 * nc):
-            q.cell(row=fila_q, column=j).border = CAJA
+        for jj in range(2, 3 + 4 * nc):
+            q.cell(row=fila_q, column=jj).border = CAJA
         fila_q += 1
     if fila_q == 8:
         q.cell(row=8, column=2, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
     else:
         for k in range(nc):
             c0 = 3 + k * 4
-            for j, color in ((0, ALTO_TXT), (2, BAJO_TXT)):
-                letra = get_column_letter(c0 + j)
+            for jj, color in ((0, ALTO_TXT), (2, BAJO_TXT)):
+                letra = get_column_letter(c0 + jj)
                 q.conditional_formatting.add(f'{letra}8:{letra}{fila_q - 1}', DataBarRule(start_type='num', start_value=0, end_type='max', color=color, showValue=True))
     q.column_dimensions['A'].width = 2
     q.column_dimensions['B'].width = 42
@@ -642,17 +1243,30 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         ('Puntaje de cada respuesta', 'Sí = 1; Parcialmente = 0,5; No = 0. «N/A – No aplica» no se cuenta. Las preguntas de caracterización (C1 a C9) y las preguntas complementarias no suman puntaje.'),
         ('Resultado por componente', 'Suma de los puntos del componente dividida entre las preguntas que cuentan, expresada en porcentaje.'),
         ('Nivel de madurez', 'Promedio de los cinco componentes del Modelo de Gestión Documental y Administración de Archivos (MGDA): estratégico, administración de archivos, procesos de la gestión documental, tecnológico y cultural. Cada componente pesa 20 %.'),
-        ('Clasificación (mapa de calor)', f'Bajo: 0 a {umbral_bajo} %. Medio: más de {umbral_bajo} hasta {umbral_medio} %. Alto: más de {umbral_medio} hasta 100 %. Se aplica igual a cada componente y al nivel de madurez.'),
+        ('Clasificación (mapa de calor)', f'Bajo: 0 a {umbral_bajo} %. Medio: más de {umbral_bajo} hasta {umbral_medio} %. Alto: más de {umbral_medio} hasta 100 %. Se aplica igual a cada componente, a cada subcomponente, a cada pregunta y al nivel de madurez.'),
         ('Prioridad de atención', 'Alta para las entidades en nivel bajo, media para las de nivel medio y baja para las de nivel alto. La columna «Prioridad» ordena a las entidades de menor a mayor nivel de madurez.'),
-        ('Ficha por entidad', 'Compara cada componente de la entidad elegida con el promedio de todas las entidades de la matriz. «Frente al promedio» dice cuántos puntos está por encima o por debajo; «Puesto» indica su lugar entre las entidades (1 = mejor resultado).'),
-        ('Acompañamiento', 'Estado del acompañamiento técnico registrado en la herramienta: sin iniciar, en curso o cerrado.'),
         ('Desempate', 'Si dos entidades tienen el mismo nivel de madurez, va primero la que tenga más componentes en nivel bajo; si siguen empatadas, la que tenga el componente más débil con menor porcentaje.'),
         ('Componente más débil', 'El componente con menor porcentaje en la entidad. Si varios empatan en el mínimo, se nombran todos; si empatan los cinco, se indica «Todos los componentes».'),
         ('Componentes en nivel bajo', f'Cuántos componentes de la entidad están en {umbral_bajo} % o menos.'),
+        ('Vigencia', 'Año en que la entidad presentó el diagnóstico.'),
+        ('Evolución frente al diagnóstico anterior', 'Compara el nivel de madurez con el diagnóstico anterior de la misma entidad hecho con el mismo cuestionario. «Variación» está en puntos porcentuales: positiva si el nivel subió y negativa si bajó. «Primer diagnóstico»: la entidad no tiene diagnósticos anteriores. «Sin diagnóstico comparable»: el anterior se hizo con el formulario anterior.'),
         ('Instrumentos archivísticos', 'Estado de cada instrumento según las respuestas del diagnóstico: instrumentos archivísticos en general (pregunta 4), PGD (pregunta 5), PINAR (pregunta 6), TRD y TVD con su etapa (pregunta 25), inventarios documentales en FUID (pregunta 35) y SIC (pregunta 40). Verde: el instrumento existe y se aplica (en TRD y TVD, convalidada o implementada). Amarillo: está en elaboración, desactualizado, aprobado sin convalidar o se aplica parcialmente. Rojo: la entidad no cuenta con él o no lo aplica.'),
         ('Instrumentos pendientes', 'Número de instrumentos en amarillo o rojo. Sirve para dar prelación a las entidades donde los instrumentos faltan, están desactualizados o no se aplican. «No aplica» y «Sin dato» no se cuentan. La TVD se cuenta cuando la entidad indica que no cuenta con ella; si no la requiere, el equipo del Consejo lo verifica en la revisión técnica. Los diagnósticos del formulario anterior no tienen este dato.'),
+        ('TRD / TVD convalidadas (registro del Consejo)', 'Tablas registradas en el listado de TRD y TVD convalidadas de la herramienta, cruzadas por NIT, con el año de la convalidación más reciente de cada una. Permite contrastar lo que la entidad respondió en la pregunta 25 con el registro del Consejo. «Sin registro»: no hay convalidaciones registradas con ese NIT.'),
+        ('Revisión de evidencias', 'Enlaces de evidencia (o «Enlace no disponible») que la entidad reportó en el diagnóstico y su revisión por el equipo del Consejo en la ficha del diagnóstico: aprobadas, no aprobadas y sin revisar. Estado: «Terminada» cuando todas están revisadas, «En curso» cuando hay algunas revisadas, «Sin iniciar» cuando no se ha revisado ninguna y «Sin evidencias» cuando la entidad no reportó enlaces.'),
+        ('Acompañamiento', 'Estado del acompañamiento técnico registrado en la herramienta: sin iniciar, en curso o cerrado.'),
+        ('Solicitudes abiertas', 'Solicitudes de Servicios en línea hechas con el NIT de la entidad que no están cerradas, con su tipo, tema y estado.'),
+        ('Contacto de la entidad', 'Datos de la caracterización del diagnóstico (C4, C5 y C8): responsable de gestión documental y archivos, cargo, correo, teléfono y dirección de la sede principal. Si no hay teléfono del responsable, se muestra el teléfono institucional.'),
         ('Formulario', '«Actual»: diagnóstico hecho con el cuestionario vigente. «Anterior»: formulario de 10 preguntas usado antes; sus resultados no son comparables con los actuales.'),
-        ('Tablas dinámicas', 'La matriz está en formato de tabla de Excel («TablaPriorizacion»): para crear una tabla dinámica propia, ubíquese en la matriz y use Insertar > Tabla dinámica. Las hojas «Resumen», «Ficha por entidad» y «Por sector y naturaleza» se recalculan solas con fórmulas.'),
+        ('Ficha por entidad', 'Compara cada componente y cada subcomponente de la entidad elegida con el promedio de todas las entidades. «Frente al promedio» dice cuántos puntos está por encima o por debajo; «Puesto» indica su lugar entre las entidades (1 = mejor resultado). También reúne la evolución, la revisión de evidencias, las convalidaciones, el acompañamiento y las solicitudes abiertas de la entidad.'),
+        ('Resultados por subcomponente', 'Promedio de las preguntas de cada subcomponente del MGDA, con el mismo puntaje de las respuestas. Solo incluye diagnósticos hechos con el cuestionario vigente.'),
+        ('Respuestas por pregunta', 'Respuesta de cada entidad a cada pregunta: Sí, Parcial, No o N/A; la celda vacía indica que la pregunta no se respondió. La última fila muestra el cumplimiento promedio de cada pregunta.'),
+        ('Detalle de respuestas', 'Una fila por entidad y pregunta: respuesta, puntaje, información complementaria (las preguntas que dependen de la principal), enlace de evidencia y su revisión por el equipo del Consejo, con la fecha. Filtre por entidad para ver un diagnóstico completo o por pregunta para comparar a las entidades.'),
+        ('Cumplimiento por pregunta', 'Cuántas entidades respondieron Sí, Parcialmente, No o N/A en cada pregunta y su cumplimiento promedio. Permite ver los temas en los que más entidades presentan dificultades. El Resumen muestra las diez preguntas con menor cumplimiento.'),
+        ('Comparativo por vigencia', 'Nivel de madurez de cada entidad en cada año (el diagnóstico más reciente del año), la variación entre la primera y la última vigencia y el promedio de las entidades diagnosticadas en cada año. Incluye el promedio de cada sector por año con su variación y su tendencia.'),
+        ('Puesto del sector o grupo', 'En «Por sector y naturaleza», lugar de cada grupo según su nivel de madurez promedio (1 = mayor nivel).'),
+        ('Tablas dinámicas', 'La matriz («TablaPriorizacion»), el cumplimiento por pregunta («TablaPreguntas») y el detalle de respuestas («TablaDetalle») están en formato de tabla de Excel: para crear una tabla dinámica propia, ubíquese en la tabla y use Insertar > Tabla dinámica. Las hojas «Resumen», «Ficha por entidad», «Por sector y naturaleza» y «Comparativo por vigencia» se recalculan solas con fórmulas.'),
+        ('Datos personales', 'El libro contiene datos de contacto de los responsables en las entidades. Es de uso interno del Consejo y su tratamiento se rige por la Ley 1581 de 2012; no debe publicarse.'),
         ('Alcance', 'Los resultados se calculan con las respuestas de las entidades y no constituyen una certificación de cumplimiento normativo; deben validarse con las evidencias en la revisión técnica.'),
     ]
     for i, (a, b) in enumerate(filas):
@@ -664,14 +1278,76 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
         for c in (ca, cb):
             c.alignment = Alignment(vertical='top', wrap_text=True)
             c.border = CAJA
-        t.row_dimensions[r].height = 15 * max(1, -(-len(b) // 115)) + 8   # alto según el largo del texto
+        t.row_dimensions[r].height = 15 * max(1, -(-len(b) // 115), -(-len(a) // 28)) + 8   # alto según el largo del texto
 
-    for hoja in wb.worksheets:
-        hoja.sheet_view.zoomScale = 90
-        hoja.page_setup.orientation = 'landscape'
-        hoja.page_setup.fitToWidth = 1
-        hoja.page_setup.fitToHeight = 0
-        hoja.sheet_properties.pageSetUpPr.fitToPage = True
+    # ---------------------------------------------------------------- Contenido
+    co = contenido
+    _titulo(co, 'Matriz de priorización · Diagnóstico Territorial Archivístico',
+            f'Consejo Distrital de Archivos de Medellín · {n} entidades · Generada el {hoy:%d/%m/%Y %H:%M}', 3)
+    co['B5'] = 'Haga clic en el nombre de una hoja para abrirla.'
+    co['B5'].font = _f(9, italic=True, color=GRIS)
+    for jj, h in enumerate(['Hoja', 'Qué contiene'], start=2):
+        _encabezado(co.cell(row=6, column=jj, value=h))
+    hojas = [
+        ('Resumen', 'Indicadores generales, resultado por componente, distribución por nivel de madurez, entidades que requieren atención prioritaria y preguntas con menor cumplimiento.'),
+        ('Matriz de priorización', 'Una fila por entidad, de menor a mayor nivel de madurez: resultado por componente, evolución frente al diagnóstico anterior, instrumentos archivísticos, TRD y TVD convalidadas, revisión de evidencias, gestión con el Consejo y contacto.'),
+        ('Ficha por entidad', 'Elija una entidad y vea sus resultados por componente y por subcomponente frente al promedio, con su evolución y su seguimiento.'),
+        ('Por sector y naturaleza', 'Promedios y niveles por sector administrativo y por naturaleza jurídica, con el puesto de cada grupo.'),
+        ('Comparativo por vigencia', 'Nivel de madurez de cada entidad y de cada sector por año, con su variación y su tendencia.'),
+        ('Resultados por subcomponente', 'Resultado de cada entidad en los subcomponentes del MGDA, con mapa de calor y promedio.'),
+        ('Cumplimiento por pregunta', 'Cuántas entidades respondieron Sí, Parcialmente, No o N/A en cada pregunta, y su cumplimiento promedio.'),
+        ('Respuestas por pregunta', 'Mapa de calor con la respuesta de cada entidad a cada pregunta.'),
+        ('Detalle de respuestas', 'Una fila por entidad y pregunta: respuesta, información complementaria, enlace de evidencia y su revisión.'),
+        ('Respuestas por componente', 'Cuántas respuestas Sí, Parcialmente, No y N/A dio cada entidad en cada componente.'),
+        ('Metodología', 'Cómo se calcula cada resultado y qué significa cada columna.'),
+    ]
+    vinculo_hoja = _f(11, True, '1D4ED8')
+    vinculo_hoja.underline = 'single'
+    for i, (nombre_h, desc) in enumerate(hojas):
+        r = 7 + i
+        c = co.cell(row=r, column=2, value=nombre_h)
+        c.hyperlink = f"#'{nombre_h}'!A1"
+        d = co.cell(row=r, column=3, value=desc)
+        _celdas(co, r, 2, 3, izquierda=(2, 3), ajustar=(3,))
+        c.font = vinculo_hoja
+    rc = 7 + len(hojas) + 1
+    co.cell(row=rc, column=2, value='Convenciones de color').font = _f(13, True, AZUL)
+    convenciones = [
+        ('Bajo', BAJO, BAJO_TXT, f'Nivel bajo: 0 a {umbral_bajo} %. Prioridad de atención alta.'),
+        ('Medio', MEDIO, MEDIO_TXT, f'Nivel medio: más de {umbral_bajo} hasta {umbral_medio} %. Prioridad media.'),
+        ('Alto', ALTO, ALTO_TXT, f'Nivel alto: más de {umbral_medio} hasta 100 %. Prioridad baja.'),
+        ('Sí · Parcial · No', None, None, 'En las respuestas: verde Sí, amarillo Parcialmente, rojo No y gris N/A (no aplica).'),
+        ('Instrumentos', None, None, 'Verde: existe y se aplica. Amarillo: en elaboración, desactualizado o aplicado parcialmente. Rojo: no se tiene o no se aplica.'),
+    ]
+    for i, (etq, fondo, tinta, desc) in enumerate(convenciones):
+        r = rc + 1 + i
+        a = co.cell(row=r, column=2, value=etq)
+        co.cell(row=r, column=3, value=desc)
+        _celdas(co, r, 2, 3, izquierda=(3,), ajustar=(3,))
+        if fondo:
+            a.fill = _relleno(fondo)
+            a.font = _f(10, True, tinta)
+        else:
+            a.font = _f(10, True, AZUL)
+    ru = rc + len(convenciones) + 2
+    co.merge_cells(start_row=ru, start_column=2, end_row=ru, end_column=3)
+    aviso = co.cell(row=ru, column=2, value=('Uso interno del Consejo Distrital de Archivos de Medellín. Este libro contiene datos personales de contacto '
+                                             'de los responsables en las entidades (Ley 1581 de 2012): no debe publicarse ni compartirse fuera del Consejo.'))
+    aviso.font = _f(10, True, BAJO_TXT)
+    aviso.fill = _relleno(BAJO)
+    aviso.alignment = Alignment(wrap_text=True, vertical='center', indent=1)
+    co.row_dimensions[ru].height = 36
+    co.column_dimensions['A'].width = 2
+    co.column_dimensions['B'].width = 32
+    co.column_dimensions['C'].width = 110
+    co.sheet_properties.tabColor = DORADO
+
+    for hoja_ in wb.worksheets:
+        hoja_.sheet_view.zoomScale = 90
+        hoja_.page_setup.orientation = 'landscape'
+        hoja_.page_setup.fitToWidth = 1
+        hoja_.page_setup.fitToHeight = 0
+        hoja_.sheet_properties.pageSetUpPr.fitToPage = True
     wb.active = 0
     # Que Excel calcule todas las fórmulas al abrir el archivo, aunque esté en cálculo manual.
     wb.calculation.calcMode = 'auto'
@@ -679,7 +1355,7 @@ def generar_matriz_priorizacion(entidades, componentes, umbral_bajo=40, umbral_m
     wb.calculation.forceFullCalc = True
 
     # Imprimir la ficha solo con la entidad elegida: área de impresión de la ficha.
-    ficha.print_area = f'B2:G{rt + 24}'
+    ficha.print_area = f'B2:G{fin_ficha + 1}'
 
     salida = BytesIO()
     wb.save(salida)

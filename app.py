@@ -1182,40 +1182,159 @@ def eliminar_diagnostico(censo_id):
     return redirect(url_for('admin'))
 
 
+def _campos_evidencia(respuestas):
+    """Campos con enlace de evidencia (o «Enlace no disponible») que la administración revisa en la ficha."""
+    if cq.es_v04(respuestas):
+        return [h['campo'] for p in cq.PREGUNTAS for h in p['hijas']
+                if h['tipo'] == 'url' and cq.hija_visible(h, respuestas, p) and _valor_hija(h, respuestas)]
+    return [c for c, v in respuestas.items() if c.startswith('evidencia_') and v]
+
+
+def _detalle_puntajes(respuestas):
+    """Puntaje por pregunta (1, 0,5, 0, «N/A» o None si no se respondió) y por subcomponente (0 a 1)."""
+    preguntas, subcomponentes = {}, {}
+    for comp in cq.COMPONENTES:
+        for sub in comp['subcomponentes']:
+            valores = []
+            for p in sub['preguntas']:
+                v = cq.puntaje_pregunta(p, respuestas)
+                if v is None:
+                    preguntas[p['n']] = 'N/A' if respuestas.get(p['campo']) else None
+                else:
+                    preguntas[p['n']] = v
+                    valores.append(v)
+            subcomponentes[(comp['clave'], sub['nombre'])] = (sum(valores) / len(valores)) if valores else None
+    return preguntas, subcomponentes
+
+
+def _detalle_respuestas(respuestas, revision):
+    """Por pregunta del cuestionario vigente: respuesta, información complementaria, evidencia y su revisión.
+    revision: {campo: (verificada, fecha)} de VerificacionEvidencia."""
+    filas = {}
+    for p in cq.PREGUNTAS:
+        codigo = respuestas.get(p['campo'], '')
+        complementos, enlaces, estados, fechas = [], [], [], []
+        for h in p['hijas']:
+            if not cq.hija_visible(h, respuestas, p):
+                continue
+            v = _valor_hija(h, respuestas)
+            if not v:
+                continue
+            if h['tipo'] == 'url':
+                enlaces.append(str(v))
+                verificada, fecha = revision.get(h['campo'], (None, None))
+                estados.append('Aprobada' if verificada is True else 'No aprobada' if verificada is False else 'Sin revisar')
+                if fecha:
+                    fechas.append(fecha)
+            else:
+                texto = '; '.join(v) if isinstance(v, list) else str(v)
+                complementos.append(f"{h['etiqueta']}: {' '.join(texto.split()) if h['tipo'] != 'matriz' else texto}")
+        filas[p['n']] = {'respuesta': cq.etiqueta_opcion(p, codigo) if codigo else '',
+                         'complemento': '\n'.join(complementos), 'evidencia': '\n'.join(enlaces),
+                         'revision': ' · '.join(estados), 'fecha_revision': max(fechas) if fechas else None}
+    return filas
+
+
+def _solicitudes_abiertas_por_nit():
+    """Solicitudes de Servicios en línea que no están cerradas, por NIT: «Asistencia técnica: tema · estado»."""
+    mapa = {}
+    for s in SolicitudSistema.query.filter(SolicitudSistema.estado != 'Cerrada').order_by(SolicitudSistema.creado_en).all():
+        tipo = 'Asistencia técnica' if s.tipo == 'asistencia' else 'Evaluación de instrumentos'
+        mapa.setdefault(nit_base(s.nit), []).append(f'{tipo}: {s.tema} · {s.estado}')
+    return {k: '; '.join(v) for k, v in mapa.items() if k}
+
+
+def _convalidaciones_por_nit():
+    """TRD y TVD convalidadas registradas por el Consejo, por NIT, con el año de la más reciente de cada una."""
+    mapa = {}
+    for c in ConvalidacionCDA.query.order_by(ConvalidacionCDA.fecha_convalidacion.desc(), ConvalidacionCDA.id.desc()).all():
+        instr = mapa.setdefault(nit_base(c.nit), {})
+        if c.instrumento not in instr and c.fecha_convalidacion:
+            instr[c.instrumento] = f'{c.instrumento} {c.fecha_convalidacion.year}'
+    return {k: ' · '.join(v[i] for i in ('TRD', 'TVD') if i in v) for k, v in mapa.items() if k and v}
+
+
 @app.route('/admin/exportar-priorizacion')
 @admin_required
 def exportar_priorizacion():
-    """Matriz de priorización: diagnóstico más reciente de cada entidad, por componente."""
-    vistos, entidades = set(), []
+    """Matriz de priorización: diagnóstico más reciente de cada entidad, por componente, con su evolución,
+    revisión de evidencias, convalidaciones, solicitudes abiertas y datos de contacto para la visita."""
     acomp = _acompanamientos_por_entidad()
+    solicitudes = _solicitudes_abiertas_por_nit()
+    convalidaciones = _convalidaciones_por_nit()
+    revisiones = {}
+    for v in VerificacionEvidencia.query.all():
+        revisiones.setdefault(v.censo_id, {})[v.campo] = (v.verificada, v.actualizado)
+    grupos, orden = {}, []
     for r in Censo.query.order_by(Censo.fecha.desc(), Censo.id.desc()).all():
         clave = (r.codigo_entidad or '').strip() or clave_entidad(_sda_nombre(r))
-        if clave in vistos:
-            continue
-        vistos.add(clave)
+        if clave not in grupos:
+            orden.append(clave)
+        grupos.setdefault(clave, []).append(r)
+    entidades = []
+    for clave in orden:
+        historial = grupos[clave]
+        r = historial[0]
         respuestas, actual, componentes = _puntajes_de(r)
         if not actual:
             continue  # registros muy antiguos sin respuestas por componente
+        es_actual = cq.es_v04(respuestas)
         conteos = {}
-        if cq.es_v04(respuestas):
+        if es_actual:
             for fila, (clave_c, _) in zip(tabla_componentes(respuestas, componentes), SDA_COMPONENTES):
                 conteos[clave_c] = {'si': fila['si'], 'parcial': fila['parcial'], 'no': fila['no'], 'na': fila['na']}
         nit = respuestas.get('nit_entidad') or ''
         if not nit and '| NIT:' in (r.nombre_entidad or ''):
             nit = r.nombre_entidad.split('| NIT:')[-1].strip()
-        entidades.append({
+        # Diagnóstico anterior comparable: el más reciente anterior hecho con el mismo cuestionario.
+        anterior = None
+        for x in historial[1:]:
+            resp_x, actual_x, _ = _puntajes_de(x)
+            if actual_x and cq.es_v04(resp_x) == es_actual:
+                anterior = x
+                break
+        # Serie por vigencia: el diagnóstico más reciente de cada año, solo con el cuestionario vigente.
+        vigencias = {}
+        for x in historial:
+            if x.fecha and x.fecha.year not in vigencias and cq.es_v04(_puntajes_de(x)[0]):
+                vigencias[x.fecha.year] = x.ima or 0
+        campos_ev = _campos_evidencia(respuestas)
+        rev = revisiones.get(r.id, {})
+        aprobadas = sum(1 for c in campos_ev if rev.get(c, (None,))[0] is True)
+        no_aprobadas = sum(1 for c in campos_ev if rev.get(c, (None,))[0] is False)
+        def dato(campo):
+            return ' '.join(str(respuestas.get(campo) or '').split())
+        entidad = {
             'nombre': _sda_nombre(r), 'nit': nit, 'codigo': r.codigo_entidad or '',
             'sector': (r.sector or '').strip() or 'Sin sector',
             'naturaleza': (r.naturaleza or '').strip() or 'Sin dato',
-            'fecha': r.fecha, 'version': cq.VERSION if cq.es_v04(respuestas) else 'Anterior',
+            'fecha': r.fecha, 'version': cq.VERSION if es_actual else 'Anterior',
             'ima': r.ima or 0, 'componentes': componentes, 'conteos': conteos,
             'acompanamiento': _estado_acompanamiento(acomp.get(clave)),
             'componente_debil': texto_mas_debil([(n, componentes.get(c)) for c, n in SDA_COMPONENTES]),
-        })
-        if cq.es_v04(respuestas):
-            entidades[-1]['instrumentos'], entidades[-1]['instrumentos_pendientes'] = _estado_instrumentos(respuestas)
+            'anterior': (anterior.ima or 0) if anterior else None,
+            'fecha_anterior': anterior.fecha if anterior else None,
+            'vigencias': vigencias,
+            'evidencias': {'total': len(campos_ev), 'aprobadas': aprobadas, 'no_aprobadas': no_aprobadas,
+                           'pendientes': len(campos_ev) - aprobadas - no_aprobadas},
+            'solicitudes': solicitudes.get(nit_base(nit), '') if nit_base(nit) else '',
+            'convalidaciones': convalidaciones.get(nit_base(nit), '') if nit_base(nit) else '',
+            'diagnosticos': len(historial),
+            'contacto': {'responsable': dato('responsable_nombre') or (r.responsable or '').strip(),
+                         'cargo': dato('responsable_cargo'), 'correo': dato('responsable_correo'),
+                         'telefono': dato('telefono_responsable') or dato('telefono_entidad'),
+                         'direccion': dato('direccion_entidad')},
+        }
+        if es_actual:
+            entidad['instrumentos'], entidad['instrumentos_pendientes'] = _estado_instrumentos(respuestas)
+            entidad['preguntas'], entidad['subcomponentes'] = _detalle_puntajes(respuestas)
+            entidad['detalle'] = _detalle_respuestas(respuestas, rev)
+        entidades.append(entidad)
+    estructura = [(c['clave'], c['nombre'], [(s['nombre'], [(p['n'], p['tema']) for p in s['preguntas']])
+                                             for s in c['subcomponentes']]) for c in cq.COMPONENTES]
+    textos = {p['n']: p['texto'] for p in cq.PREGUNTAS}
     salida = generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO,
-                                         instrumentos=INSTRUMENTOS_MATRIZ)
+                                         instrumentos=INSTRUMENTOS_MATRIZ, estructura=estructura, textos=textos)
     nombre = f"Matriz_priorizacion_CDA_{datetime.now():%Y-%m-%d}.xlsx"
     return send_file(salida, as_attachment=True, download_name=nombre,
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
