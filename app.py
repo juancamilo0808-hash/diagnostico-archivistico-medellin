@@ -3129,6 +3129,22 @@ def archivo_muy_grande(_error):
 # PROTECCIÓN DE LA INFORMACIÓN
 # ============================================================
 
+@app.before_request
+def redirigir_a_direccion_nueva():
+    """Cambio de dirección del micrositio. En el servicio que conserva la dirección anterior se configura la variable
+    REDIRIGIR_A con la dirección nueva (por ejemplo, https://consejo-distrital-archivos-medellin.onrender.com) y cada
+    visita pasa a la misma página en la dirección nueva. En el servicio nuevo la variable no se configura."""
+    destino = (os.environ.get('REDIRIGIR_A') or '').strip().rstrip('/')
+    if not destino:
+        return None
+    from urllib.parse import urlparse
+    host_destino = urlparse(destino).netloc
+    if not host_destino or request.host == host_destino:
+        return None
+    ruta = request.full_path if request.query_string else request.path
+    return redirect(destino + ruta, code=301 if request.method in ('GET', 'HEAD') else 308)
+
+
 @app.after_request
 def cabeceras_seguridad(respuesta):
     respuesta.headers.setdefault('X-Content-Type-Options', 'nosniff')
@@ -3409,10 +3425,10 @@ def acceso_entidad():
             db.session.add(CodigoAcceso(correo=correo, codigo_hash=_hash_codigo(correo, codigo), ip=ip,
                                         expira=datetime.utcnow() + timedelta(minutes=CODIGO_VIGENCIA_MIN)))
             db.session.commit()
-            texto = (f'Su código de acceso al Diagnóstico Territorial Archivístico es {codigo}.\n\n'
+            texto = (f'Su código para ingresar al micrositio del Consejo Distrital de Archivos de Medellín es {codigo}.\n\n'
                      f'Vence en {CODIGO_VIGENCIA_MIN} minutos. Si usted no lo solicitó, ignore este mensaje.\n\n'
                      'Consejo Distrital de Archivos de Medellín')
-            html = (f'<p>Su código de acceso al <strong>Diagnóstico Territorial Archivístico</strong> es:</p>'
+            html = (f'<p>Su código para ingresar al micrositio del <strong>Consejo Distrital de Archivos de Medellín</strong> es:</p>'
                     f'<p style="font-size:28px;font-weight:bold;letter-spacing:6px">{codigo}</p>'
                     f'<p>Vence en {CODIGO_VIGENCIA_MIN} minutos. Si usted no lo solicitó, ignore este mensaje.</p>'
                     '<p>Consejo Distrital de Archivos de Medellín</p>')
@@ -3420,7 +3436,7 @@ def acceso_entidad():
                 flash(f'MODO DE PRUEBA · Su código es {codigo}. En producción este código llega por correo.', 'warning')
             else:
               try:
-                enviar_correo(correo, f'Código de acceso: {codigo}', texto, html)
+                enviar_correo(correo, f'Código de acceso {codigo} · Consejo Distrital de Archivos de Medellín', texto, html)
               except Exception:
                 app.logger.exception('No se pudo enviar el código de acceso')
                 flash('No fue posible enviar el correo en este momento. Intente de nuevo más tarde.', 'danger')
