@@ -53,8 +53,22 @@ else:
             _db_path = _legacy_db
     _database_uri = "sqlite:///" + _db_path.as_posix()
 
+def _clave_sesiones():
+    """Clave con la que se firman las sesiones. Si SECRET_KEY no está configurada, en el servidor se deriva de
+    valores que solo existen en la configuración privada (base de datos y contraseña de administración), para no
+    usar nunca una clave conocida; así es estable entre reinicios y entre servicios que comparten la configuración."""
+    clave = os.environ.get("SECRET_KEY", "").strip()
+    if clave:
+        return clave
+    privados = os.environ.get("DATABASE_URL", "") + "|" + os.environ.get("ADMIN_PASSWORD", "")
+    if privados.strip("|"):
+        import hashlib
+        return hashlib.sha256(("cda-sesiones|" + privados).encode("utf-8")).hexdigest()
+    return "solo-desarrollo-cambiar-SECRET_KEY"
+
+
 app.config.update(
-    SECRET_KEY=os.environ.get("SECRET_KEY", "solo-desarrollo-cambiar-SECRET_KEY"),
+    SECRET_KEY=_clave_sesiones(),
     SQLALCHEMY_DATABASE_URI=_database_uri,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     SESSION_COOKIE_HTTPONLY=True,
@@ -78,8 +92,8 @@ if os.environ.get("RENDER", "").lower() == "true" and not _database_url and not 
 
 if os.environ.get("RENDER", "").lower() == "true" and not os.environ.get("SECRET_KEY"):
     app.logger.error(
-        "SECRET_KEY no está configurada en Render: las sesiones usan una clave de desarrollo. "
-        "Defina SECRET_KEY en Environment con un valor aleatorio largo."
+        "SECRET_KEY no está configurada en Render: las sesiones usan una clave derivada de la configuración privada. "
+        "Se recomienda definir SECRET_KEY en Environment con un valor aleatorio largo."
     )
 
 app.logger.info("Almacén de datos configurado: %s", "DATABASE_URL" if _database_url else _db_path)
