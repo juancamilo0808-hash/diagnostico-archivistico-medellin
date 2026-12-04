@@ -35,7 +35,8 @@ GRUPOS_CARACTERIZACION = [
     ('C9. Fechas extremas de la documentación', [('fecha_inicial', 'Fecha inicial', 12), ('fecha_final', 'Fecha final', 12),
                                                  ('fechas_desconocidas', 'Fecha desconocida', 11),
                                                  ('fechas_observaciones', 'Observaciones', 28)]),
-    ('Directorio', [('correcciones_directorio', 'Datos corregidos frente al directorio', 30)]),
+    ('Directorio', [('correcciones_directorio', 'Datos corregidos frente al directorio', 30),
+                    ('nombre_reportado', 'Nombre que reporta la entidad', 30), ('nit_reportado', 'NIT que reporta la entidad', 16)]),
 ]
 
 

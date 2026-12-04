@@ -98,8 +98,16 @@ ESTADOS_INSTRUMENTO_TRD = ['No cuenta', 'Elaborada', 'Aprobada', 'Convalidada', 
 
 # ----- Caracterización (C1–C9): informativa, sin puntaje -----------------------------
 NATURALEZAS = ['Pública', 'Privada con función pública', 'Mixta', 'Privada']
-SECTORES = ['Sector central', 'Sector descentralizado',
-            'Entidades indirectas (sociedades, asociaciones, cooperativas y fundaciones públicas y mixtas)',
+SECTORES = ['Administración Central y Órganos de Control',
+            'Servicios Públicos Domiciliarios',
+            'Movilidad, Transporte e Infraestructura',
+            'Educación Superior, Ciencia y Tecnología',
+            'Salud y Protección Social',
+            'Hábitat, Urbanismo, Vivienda y Valorización',
+            'Cultura, Recreación, Deporte y Medio Ambiente',
+            'Económico, Inversión, Ferias y Medios',
+            'Seguridad, Justicia y Gestión del Riesgo',
+            'Notarías y Curadurías Urbanas',
             'Otro']
 NOTA_CARACTERIZACION = (
     'Estas preguntas recopilan información general sobre la naturaleza jurídica, la estructura '

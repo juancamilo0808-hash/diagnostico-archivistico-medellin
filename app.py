@@ -470,7 +470,8 @@ CAMPOS_DIRECTORIO_PUBLICOS = {'Código', 'Entidad', 'Sigla', 'NIT', 'Grupo / rel
 CAMPOS_CORREGIBLES = {'grupo_relacion': 'Grupo / relación', 'clasificacion_preliminar': 'Clasificación preliminar',
                       'ambito': 'Ámbito', 'responsable_nombre': 'Responsable', 'responsable_cargo': 'Cargo',
                       'responsable_correo': 'Correo', 'telefono_responsable': 'Teléfono',
-                      'sitio_web': 'Sitio web', 'direccion_entidad': 'Dirección'}
+                      'sitio_web': 'Sitio web', 'direccion_entidad': 'Dirección',
+                      'nombre_entidad': 'Nombre de la entidad', 'nit_entidad': 'NIT'}
 
 
 @app.route('/api/buscar-entidades')
@@ -621,6 +622,9 @@ def censo():
         if sin_justificar:
             flash(f'Falta la justificación en las preguntas: {", ".join(sin_justificar)}.', 'danger')
             return render_template('diagnostico.html')
+        if request.form.get('sector') == 'Otro' and not request.form.get('sector_otro', '').strip():
+            flash('Escriba cuál es el sector de la entidad (C3).', 'danger')
+            return render_template('diagnostico.html')
         if not request.form.get('autoriza_datos'):
             flash('Debe autorizar el tratamiento de los datos personales para guardar el diagnóstico.', 'danger')
             return render_template('diagnostico.html')
@@ -633,6 +637,7 @@ def censo():
         # seleccionado. Si se escribió el nombre manualmente, busca una coincidencia
         # exacta en el directorio; nunca conserva un código obsoleto de otra entidad.
         nombre = request.form.get('nombre_entidad', '').strip()
+        nombre_form, nit_form = nombre, request.form.get('nit_entidad', '').strip()
         codigo_enviado = request.form.get('codigo_entidad', '').strip()
         if entidad:
             # Con ingreso por código, la entidad la define la sesión y no el formulario.
@@ -675,6 +680,12 @@ def censo():
                                                  if c in CAMPOS_CORREGIBLES),
             'responsable_correo': correo,
         })
+        # Con ingreso por NIT, el diagnóstico queda asociado a la entidad de la sesión; si la entidad corrigió
+        # con el lápiz su nombre o su NIT, la corrección se guarda aparte para actualizar el directorio.
+        if entidad and nombre_form and clave_entidad(nombre_form) != clave_entidad(nombre):
+            respuestas['nombre_reportado'] = nombre_form[:250]
+        if entidad and nit_form and re.sub(r'\D', '', nit_form) != re.sub(r'\D', '', nit_entidad):
+            respuestas['nit_reportado'] = nit_form[:40]
         total, aplicables, ima, nivel = calcular_diagnostico_nuevo(respuestas)
         nombre_y_nit = f"{nombre} | NIT: {nit_entidad}"
         responsable = ' | '.join([request.form.get('responsable_nombre','').strip(),
@@ -2006,7 +2017,7 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
     caracterizacion = [
         ('C1. Naturaleza jurídica', _ficha_valor(r, 'naturaleza'), []),
         ('C2. Nombre de la entidad', _ficha_valor(r, 'nombre_entidad'), [('NIT', _ficha_valor(r, 'nit_entidad'))]),
-        ('C3. Sector administrativo', _ficha_valor(r, 'sector'), [('¿Cuál?', _ficha_valor(r, 'sector_otro'))]),
+        ('C3. Sector', _ficha_valor(r, 'sector'), [('¿Cuál?', _ficha_valor(r, 'sector_otro'))]),
         ('C4. Dirección de la sede principal', _ficha_valor(r, 'direccion_entidad'), []),
         ('C5. Teléfono institucional', _ficha_valor(r, 'telefono_entidad'), []),
         ('C6. Sitio web institucional', _ficha_valor(r, 'sitio_web'), []),
@@ -2019,7 +2030,8 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
          [('Observaciones', _ficha_valor(r, 'fechas_observaciones')),
           ('Alerta', 'Documentos anteriores a 1911: revisar posible interés patrimonial (BIC-CDA).'
            if anio and int(anio.group(1)) < 1911 else '')]),
-        ('Datos corregidos frente al directorio', _ficha_valor(r, 'correcciones_directorio'), []),
+        ('Datos corregidos frente al directorio', _ficha_valor(r, 'correcciones_directorio'),
+         [('Nombre que reporta la entidad', _ficha_valor(r, 'nombre_reportado')), ('NIT que reporta la entidad', _ficha_valor(r, 'nit_reportado'))]),
     ]
     secciones = [{'clave': 'identificacion', 'letra': 'C', 'nombre': 'Identificación y caracterización institucional',
              'componente': None, 'puntaje': None, 'anterior': None, 'cambio': None, 'extra': None,

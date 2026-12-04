@@ -32,6 +32,12 @@
   .wizard-bar { height: 6px; background: #e5edf4; border-radius: 30px; overflow: hidden; }
   .wizard-bar > span { display: block; height: 100%; width: 16.66%; background: var(--cda-gold, #d6a62c); transition: width .25s ease; }
 
+  .dq-campo { position: relative; display: block; }
+  .dq-campo .form-control { padding-right: 2.6rem; }
+  .dq-bloq, .dq-bloq:focus { background: #f3f6f9; color: #334155; }
+  .dq-lapiz { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--cda-blue-dark, #0b2d50);
+              width: 2rem; height: 2rem; border-radius: 8px; display: grid; place-items: center; }
+  .dq-lapiz:hover, .dq-lapiz:focus-visible { background: #e2ebf4; }
   .autosave-status { display: flex; align-items: center; gap: .5rem; padding: .45rem .75rem; margin-bottom: 1rem; font-size: .85rem; border-radius: 10px; border: 1px solid var(--cda-border, #dce4ec); background: #fff; color: var(--cda-muted, #56687a); }
   .autosave-status::before { content: ""; flex: 0 0 9px; height: 9px; border-radius: 50%; background: #9aa9b8; }
   .autosave-status[data-state="saving"]::before { background: #3d8bfd; }
@@ -168,8 +174,8 @@
       <p class="dq-nota"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ cuestionario.NOTA_CARACTERIZACION }}</p>
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label dq-c" for="naturaleza"><b>C1.</b> Naturaleza jurídica de la entidad *</label><select id="naturaleza" class="form-select" name="naturaleza" required><option value="">Seleccione</option>{% for o in cuestionario.NATURALEZAS %}<option>{{ o }}</option>{% endfor %}</select></div>
-        <div class="col-md-6"><label class="form-label dq-c" for="sector"><b>C3.</b> Sector administrativo al que pertenece, cuando aplique *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option>{{ o }}</option>{% endfor %}</select>
-          <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150"></div></div>
+        <div class="col-md-6"><label class="form-label dq-c" for="sector"><b>C3.</b> Sector al que pertenece la entidad *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option>{{ o }}</option>{% endfor %}</select>
+          <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150" data-req="1" placeholder="Escriba el sector"></div></div>
         <div class="col-md-8"><label class="form-label dq-c" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
         <div class="col-md-4"><label class="form-label dq-c" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
         <input type="hidden" id="codigo_entidad" name="codigo_entidad"><input type="hidden" id="sigla_entidad" name="sigla_entidad"><input type="hidden" id="campos_corregidos" name="campos_corregidos">
@@ -205,7 +211,7 @@
         <div class="col-12"><label class="form-label" for="fechas_observaciones">Observaciones</label><textarea class="form-control" id="fechas_observaciones" name="fechas_observaciones" rows="2" maxlength="500"></textarea></div>
       </div>
       <div id="alerta1911" class="alert alert-info small mt-3 mb-0" role="status" hidden><i class="bi bi-bank me-1" aria-hidden="true"></i>La entidad conserva documentos anteriores a 1911. Quedan marcados para revisar su posible interés patrimonial (BIC-CDA). La antigüedad por sí sola no determina la declaratoria. <a href="{{ url_for('patrimonio_documental') }}" target="_blank" rel="noopener">¿Qué es un BIC-CDA?</a></div>
-      <small class="text-muted d-block mt-3">Escriba el nombre de la entidad y selecciónela de la lista para cargar sus datos del directorio. Verifíquelos y corrija los que estén desactualizados.</small>
+      <small class="text-muted d-block mt-3">{% if entidad_directorio %}Los datos con <i class="bi bi-pencil" aria-label="lápiz"></i> vienen del directorio del Consejo. Si alguno está mal o desactualizado, haga clic en el lápiz y corríjalo: el Consejo actualizará el directorio.{% else %}Escriba el nombre de la entidad y selecciónela de la lista para cargar sus datos del directorio. Los datos cargados quedan con un lápiz: si alguno está mal o desactualizado, haga clic en él y corríjalo.{% endif %}</small>
     </div></section>
     </div>
 
@@ -270,7 +276,25 @@
  /* Datos precargados del directorio: si la entidad los cambia, la corrección queda
     registrada (sin mostrarse en el formulario) para que el Consejo actualice el directorio. */
  const DIR_CORREGIBLES=['grupo_relacion','clasificacion_preliminar','ambito','responsable_nombre','responsable_cargo',
-   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad'];
+   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad','nombre_entidad','nit_entidad'];
+ /* Los datos que vienen del directorio quedan bloqueados, con un lápiz para corregirlos si alguno está mal. */
+ const PRECARGADOS=['nit_entidad','direccion_entidad','sitio_web','responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable'];
+ function etiquetaDe(el){const l=form.querySelector(`label[for="${el.id}"]`);const t=l?l.textContent.replace(/^C\d+\.\s*/,'').replace(/\s*\*\s*$/,'').trim():'';
+   const sub=el.closest('.row')&&el.closest('.row').previousElementSibling;return (t||'el dato')+(sub&&sub.tagName==='H3'&&!/^C[24]/.test(t)?' ('+sub.textContent.replace(/^C\d+\.\s*/,'').trim()+')':'');}
+ function bloquearPrecargado(el){
+   if(!el||!el.value.trim()||el.dataset.bloq)return;
+   el.dataset.bloq='1';el.readOnly=true;el.classList.add('dq-bloq');
+   const caja=document.createElement('span');caja.className='dq-campo';el.parentNode.insertBefore(caja,el);caja.appendChild(el);
+   const b=document.createElement('button');b.type='button';b.className='dq-lapiz';b.innerHTML='<i class="bi bi-pencil" aria-hidden="true"></i>';
+   b.title='Corregir este dato';b.setAttribute('aria-label','Corregir '+etiquetaDe(el));
+   b.addEventListener('click',()=>{desbloquear(el);el.focus();if(el.select)el.select();});
+   caja.appendChild(b);
+ }
+ function desbloquear(el){
+   if(!el||!el.dataset.bloq)return;
+   delete el.dataset.bloq;el.readOnly=false;el.classList.remove('dq-bloq');
+   const b=el.parentNode.querySelector('.dq-lapiz');if(b)b.remove();
+ }
  function actualizarCorregidos(){
    document.getElementById('campos_corregidos').value=DIR_CORREGIBLES.filter(id=>{const el=document.getElementById(id);
      return el&&el.dataset.dir!==undefined&&el.value.trim()!==el.dataset.dir.trim();}).join(',');
@@ -279,13 +303,16 @@
  function aplicarEntidad(item){name.value=item.nombre;const d=item.datos||{};const map={'Código':'codigo_entidad','Sigla':'sigla_entidad','NIT':'nit_entidad','Grupo / relación con el Distrito':'grupo_relacion','Clasificación preliminar':'clasificacion_preliminar','Ámbito':'ambito','Responsable de gestión documental':'responsable_nombre','Cargo Responsable GD':'responsable_cargo','Correo Responsable GD':'responsable_correo','Teléfono Responsable GD':'telefono_responsable','Sitio web / fuente':'sitio_web','Dirección':'direccion_entidad'};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d[k]){
   /* Si el directorio trae varios correos, se usa el primero; los saltos de línea se vuelven espacios. */
   let v=String(d[k]).trim(); v=id==='responsable_correo'?(v.split(/[\s,;]+/).find(s=>s.includes('@'))||v):v.replace(/\s*\n\s*/g,' · ');
-  el.value=v;if(DIR_CORREGIBLES.includes(id)){el.dataset.dir=el.value;}}});box.innerHTML='';actualizarCorregidos()}
+  el.value=v;if(DIR_CORREGIBLES.includes(id)){el.dataset.dir=el.value;}}});box.innerHTML='';
+  PRECARGADOS.forEach(id=>bloquearPrecargado(document.getElementById(id)));actualizarCorregidos()}
  name.addEventListener('input',()=>{
+  // Con ingreso por NIT el nombre se corrige con el lápiz: no se busca en el directorio ni se borran los demás datos.
+  if(ENTIDAD_SESION){actualizarCorregidos();return;}
   // Si cambia el nombre después de seleccionar una entidad, limpia los datos
   // vinculados anteriores para evitar asociar por error el diagnóstico equivocado.
   ['codigo_entidad','sigla_entidad','nit_entidad','grupo_relacion','clasificacion_preliminar','ambito',
    'responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable','sitio_web','direccion_entidad']
-   .forEach(id=>{const el=document.getElementById(id);if(el){el.value='';delete el.dataset.dir;}});
+   .forEach(id=>{const el=document.getElementById(id);if(el){desbloquear(el);el.value='';delete el.dataset.dir;}});
   actualizarCorregidos();
   clearTimeout(timer);const q=name.value.trim();if(q.length<2){box.innerHTML='';return}
   timer=setTimeout(async()=>{try{const res=await fetch(`/api/buscar-entidades?q=${encodeURIComponent(q)}`);const items=await res.json();box.innerHTML='';items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='list-group-item list-group-item-action';b.textContent=item.nombre+(item.sigla?' ('+item.sigla+')':'');b.addEventListener('click',()=>aplicarEntidad(item));box.appendChild(b)})}catch(e){console.error('No se pudo consultar el directorio',e)}},220)});
@@ -294,10 +321,12 @@
  const ENTIDAD_SESION={{ entidad_directorio|tojson if entidad_directorio else 'null' }};
  if(ENTIDAD_SESION){
   if(!name.value.trim()) aplicarEntidad({nombre:ENTIDAD_SESION['Entidad'],datos:ENTIDAD_SESION});
-  name.readOnly=true; name.setAttribute('aria-describedby','entidadSesionAyuda');
-  const nitCampo=document.getElementById('nit_entidad'); if(nitCampo&&ENTIDAD_SESION['NIT']){nitCampo.value=ENTIDAD_SESION['NIT'];nitCampo.readOnly=true;}
+  name.setAttribute('aria-describedby','entidadSesionAyuda');
+  if(!name.dataset.dir)name.dataset.dir=ENTIDAD_SESION['Entidad']||name.value;
+  const nitCampo=document.getElementById('nit_entidad'); if(nitCampo&&ENTIDAD_SESION['NIT']){if(!nitCampo.value.trim())nitCampo.value=ENTIDAD_SESION['NIT'];nitCampo.dataset.dir=ENTIDAD_SESION['NIT'];}
+  bloquearPrecargado(name); bloquearPrecargado(nitCampo);
   const ayuda=document.createElement('div'); ayuda.id='entidadSesionAyuda'; ayuda.className='form-text';
-  ayuda.textContent='Entidad y NIT de la sesión iniciada. Los demás datos se pueden corregir.'; name.after(ayuda);
+  ayuda.textContent='Datos de su entidad según el directorio. Si alguno está mal, use el lápiz para corregirlo.'; name.parentNode.after(ayuda);
  }
 
  /* ===== 2. Navegación por secciones =====
