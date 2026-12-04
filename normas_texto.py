@@ -212,6 +212,7 @@ def dividir_articulos(texto):
     """Lista de artículos [{numero, titulo, texto}] en el orden del documento. Si un número aparece varias
     veces, se conserva la primera aparición con texto completo: las siguientes suelen ser el texto anterior
     de un artículo modificado; si la primera es solo una entrada de índice, se reemplaza."""
+    texto = texto.replace('\xa0', ' ').replace('\u202f', ' ')     # espacios duros de las páginas web
     # Líneas que se repiten muchas veces (membretes y pies de página que quedaron en el texto).
     from collections import Counter
     veces = Counter(l.strip() for l in texto.split('\n') if len(l.strip()) >= 8)
@@ -362,3 +363,22 @@ def menciona_norma(texto, ref):
     tipo = {'resolucion': 'resoluci[oó]n'}.get(ref['tipo'], ref['tipo'])
     anio = rf'\s+de\s+{ref["anio"]}' if ref['anio'] else ''
     return re.search(rf'\b{tipo}\s+(?:n[uú]mero\s+|No\.?\s*)?0*{ref["numero"]}\b{anio}', texto or '', re.I) is not None
+
+
+# Acuerdos del AGN derogados por el artículo 10.1 del Acuerdo 001 de 2024 (Acuerdo Único de la Función Archivística).
+DEROGADOS_ACUERDO_001_2024 = [
+    ('007', '1994'), ('011', '1996'), ('047', '2000'), ('049', '2000'), ('056', '2000'), ('060', '2001'), ('038', '2002'),
+    ('042', '2002'), ('002', '2004'), ('027', '2006'), ('006', '2011'), ('007', '2012'), ('005', '2013'), ('002', '2014'),
+    ('006', '2014'), ('007', '2014'), ('008', '2014'), ('003', '2015'), ('004', '2015'), ('006', '2015'), ('003', '2018'),
+    ('005', '2018'), ('008', '2018'), ('009', '2018'), ('010', '2018'), ('001', '2019'), ('002', '2019'), ('004', '2019'),
+    ('006', '2019'), ('001', '2020'), ('002', '2021'),
+]
+
+
+def acuerdos_derogados(ref):
+    """Acuerdos del AGN derogados por el Acuerdo 001 de 2024 que corresponden a la consulta («Acuerdo 004 de 2019»,
+    «acuerdo 42»). Devuelve los nombres («Acuerdo 004 de 2019»)."""
+    if not ref or ref['tipo'] != 'acuerdo':
+        return []
+    return [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024
+            if int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)]
