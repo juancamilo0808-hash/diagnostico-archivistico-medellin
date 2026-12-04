@@ -14,7 +14,7 @@ from io import BytesIO
 
 # Encabezado de artículo al comienzo de una línea. El número puede llevar puntos (2.8.2.5.8), «°», «o» o «bis».
 PATRON_ARTICULO = re.compile(
-    r'(?m)^[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]*:?[ \t]*(\d+(?:\.\d+)*)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
+    r'(?m)^[ \t]*[.·]?[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]*:?[ \t]*(\d+(?:\.\d+)*)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
 # Líneas que son encabezados o pies de página del PDF y no hacen parte del texto.
 RUIDO = [
     re.compile(r'^\s*(p[áa]g(ina)?\.?\s*)?\d+\s*(de\s*\d+)?\s*$', re.I),
@@ -35,6 +35,7 @@ RUIDO = [
 # tal como aparece en la página de Normatividad.
 _FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
 _AGN = 'https://normativa.archivogeneral.gov.co/'
+_MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
 # Función Pública y SUIN-Juriscol no envían completa su cadena de certificados, por lo que la conexión segura
 # falla desde un servidor; van de últimas, por si lo corrigen.
 FUENTES_OFICIALES = {
@@ -59,12 +60,78 @@ FUENTES_OFICIALES = {
     'Resolución MinTIC 1519 de 2020': [
         ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm'),
     ],
+    'Ley 1409 de 2010': [('Archivo General de la Nación', _AGN + 'ley-1409-de-2010/')],
+    'Ley 527 de 1999': [('Archivo General de la Nación', _AGN + 'ley-527-de-1999/'), ('Ministerio TIC', _MT + 'ley_0527_1999.htm')],
+    'Ley 1437 de 2011': [('Ministerio TIC', _MT + 'ley_1437_2011.htm'), ('Archivo General de la Nación', _AGN + 'ley-1437-de-2011/')],
+    'Ley 1755 de 2015': [('Ministerio TIC', _MT + 'ley_1755_2015.htm')],
+    'Ley 397 de 1997': [('Ministerio TIC', _MT + 'ley_0397_1997.htm'), ('Archivo General de la Nación', _AGN + 'ley-397-de-1997/')],
+    'Ley 1185 de 2008': [('Ministerio TIC', _MT + 'ley_1185_2008.htm'), ('Archivo General de la Nación', _AGN + 'ley-1185-de-2008/')],
+    'Ley 1448 de 2011': [('Ministerio TIC', _MT + 'ley_1448_2011.htm')],
+    'Ley 80 de 1989': [('Ministerio TIC', _MT + 'ley_0080_1989.htm'), ('Archivo General de la Nación', _AGN + 'ley-80-de-1989/')],
+    'Decreto 1081 de 2015': [('Ministerio TIC', _MT + 'decreto_1081_2015.htm')],
+    'Decreto 1083 de 2015': [('Ministerio TIC', _MT + 'decreto_1083_2015.htm')],
+    'Decreto 1074 de 2015': [('Ministerio TIC', _MT + 'decreto_1074_2015.htm')],
+    'Decreto 1078 de 2015': [('Ministerio TIC', _MT + 'decreto_1078_2015.htm')],
+    'Decreto 2106 de 2019': [('Ministerio TIC', _MT + 'decreto_2106_2019.htm'), ('Archivo General de la Nación', _AGN + 'decreto-2106-de-2019/')],
+    'Circular Externa 007 de 2025 de Colombia Compra Eficiente': [('Ministerio TIC', _MT + 'circular_ancp_0007_2025.htm')],
     'Ley 1581 de 2012': [
         ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1581_2012.htm'),
         ('Secretaría General del Senado', 'http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html'),
         ('Función Pública', _FP + 'norma.php?i=49981'),
     ],
 }
+# Circulares del AGN (no tienen artículos: se guardan como un solo texto con su asunto).
+for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circular 012 de 2004', 'circular-012-de-2004-2/'),
+                       ('Circular Externa 001 de 2006', 'circular-externa-001-de-2006/'), ('Circular Externa 003 de 2010', 'circular-externa-0003-de-2010/'),
+                       ('Circular Externa 002 de 2012', 'circular-externa-002-de-2012/'), ('Circular Externa 005 de 2012', 'circular-externa-005-de-2012/'),
+                       ('Circular Externa 001 de 2015', 'circular-externa-001-de-2015/'), ('Circular Externa 003 de 2015', 'circular-externa-003-de-2015/'),
+                       ('Circular Externa 001 de 2018', 'circular-externa-001/'), ('Circular Externa 001 de 2019', 'circular-externa-001-de-2019/'),
+                       ('Circular Externa 001 de 2020', 'circular-externa-001-de-2020-1/'), ('Circular Externa 002 de 2020', 'circular-externa-002-de-2020-2/'),
+                       ('Circular Externa 001 de 2021', 'circular-externa-001-de-2021-1/')]:
+    FUENTES_OFICIALES[_nombre] = [('Archivo General de la Nación', _AGN + _ruta)]
+
+# De los decretos únicos reglamentarios solo se toma la parte que tiene que ver con archivos y gestión de la información.
+FILTROS = {
+    'Decreto 1081 de 2015': ('2.1.1.',),
+    'Decreto 1083 de 2015': ('2.2.22.',),
+    'Decreto 1074 de 2015': ('2.2.2.25.', '2.2.2.26.'),
+    'Decreto 1078 de 2015': ('2.2.9.', '2.2.17.'),
+}
+ALCANCES = {
+    'Decreto 1081 de 2015': 'Se incluye el título que reglamenta la Ley 1712 de 2014: transparencia y acceso a la información pública (artículos 2.1.1).',
+    'Decreto 1083 de 2015': 'Se incluye el título del Modelo Integrado de Planeación y Gestión, MIPG (artículos 2.2.22).',
+    'Decreto 1074 de 2015': 'Se incluyen los capítulos que reglamentan la protección de datos personales (artículos 2.2.2.25 y 2.2.2.26).',
+    'Decreto 1078 de 2015': 'Se incluyen los títulos de Gobierno Digital y de servicios ciudadanos digitales (artículos 2.2.9 y 2.2.17).',
+}
+
+
+def filtrar(norma, articulos):
+    prefijos = FILTROS.get(norma)
+    return [a for a in articulos if a['numero'].startswith(prefijos)] if prefijos else articulos
+
+
+def es_documento_unico(norma):
+    return norma.lower().startswith('circular')
+
+
+def documento_completo(texto):
+    """Documento sin artículos (una circular): un solo bloque con el asunto como título, sin encabezado ni firmas."""
+    texto = texto.replace('\xa0', ' ')
+    m = re.search(r'(?im)^\s*ASUNTO\s*:?\s*(.+)$', texto)
+    titulo = ' '.join(m.group(1).split()).rstrip('.') if m else ''
+    cuerpo = texto[m.end():] if m else texto
+    cuerpo = re.sub(r'(?im)^\s*(FECHA|DE|PARA)\s*:.*$', '', cuerpo)
+    for patron in (PIE_PAGINA, re.compile(r'(?im)^\s*(Cordialmente|Atentamente|Cordial saludo,?\s*$|PUBL[ÍI]QUESE|COMUN[ÍI]QUESE)'),
+                   re.compile(r'(?m)^\s*(Director|Directora|DIRECTOR|DIRECTORA)( General| GENERAL)?\s*$')):
+        cierre = patron.search(cuerpo)
+        if cierre:
+            cuerpo = cuerpo[:cierre.start()]
+    cuerpo = _limpiar(cuerpo)
+    if titulo and titulo.isupper():
+        titulo = titulo.capitalize()
+    return [{'numero': 'texto', 'titulo': titulo[:200], 'texto': cuerpo}] if len(cuerpo) > 200 else []
+
+
 # Repositorios oficiales para consultar las normas que no están en el micrositio.
 REPOSITORIOS = [
     ('Repositorio Normativo del Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/'),
@@ -84,6 +151,10 @@ ALIAS = {
 CIERRE = re.compile(r'PUBL[ÍI]QUESE[,]? (Y )?C[ÚU]MPLASE|COMUN[ÍI]QUESE[,]? (PUBL[ÍI]QUESE )?Y C[ÚU]MPLASE|Publ[íi]quese y c[úu]mplase|'
                     r'Comun[íi]quese,? publ[íi]quese y c[úu]mplase|El Presidente del honorable Senado|Dad[oa] en Bogot[áa]|'
                     r'(?m:^\s*(EL|LA) (SECRETARI[OA]|PRESIDENT[EA]) (GENERAL )?DE(L)? (LA )?(H\. |HONORABLE )?(SENADO|C[ÁA]MARA))')
+
+# Pie de las páginas web de donde se toma el texto (contacto, accesibilidad, mapa del sitio).
+PIE_PAGINA = re.compile(r'(?im)^\s*(Contacto|Tel[eé]fono conmutador|Horario de atenci[oó]n|Mapa del sitio|Modo oscuro|Centro de relevo|'
+                        r'Pol[ií]tica de privacidad|Copyright|©|Volver arriba|Ocultar anotaciones|Ir al contenido|Compilaci[oó]n Jur[ií]dica)\b')
 
 # Notas editoriales que algunas compilaciones ponen después del texto del artículo: se dejan por fuera.
 NOTAS_EDITORIALES = re.compile(r'(?m)^\s*(Notas? de Vigencia|Resumen de Notas de Vigencia|Concordancias|Jurisprudencia( Vigencia| Concordante)?|'
@@ -212,6 +283,7 @@ def dividir_articulos(texto):
     """Lista de artículos [{numero, titulo, texto}] en el orden del documento. Si un número aparece varias
     veces, se conserva la primera aparición con texto completo: las siguientes suelen ser el texto anterior
     de un artículo modificado; si la primera es solo una entrada de índice, se reemplaza."""
+    texto = texto.replace('\xa0', ' ').replace('\u202f', ' ')     # espacios duros de las páginas web
     # Líneas que se repiten muchas veces (membretes y pies de página que quedaron en el texto).
     from collections import Counter
     veces = Counter(l.strip() for l in texto.split('\n') if len(l.strip()) >= 8)
@@ -223,6 +295,9 @@ def dividir_articulos(texto):
     for i, m in enumerate(marcas):
         fin = marcas[i + 1].start() if i + 1 < len(marcas) else len(texto)
         cuerpo = texto[m.end():fin]
+        pie = PIE_PAGINA.search(cuerpo)
+        if pie:
+            cuerpo = cuerpo[:pie.start()]
         nota = NOTAS_EDITORIALES.search(cuerpo)
         if nota:
             cuerpo = cuerpo[:nota.start()]
@@ -280,7 +355,7 @@ def numero_consultado(consulta):
     return m.group(1) if m else None
 
 
-def texto_desde_fuentes(fuentes, descargar_url=None):
+def texto_desde_fuentes(fuentes, descargar_url=None, norma=''):
     """Descarga el texto de la primera fuente que responda con artículos. Devuelve (artículos, nombre de la
     fuente, dirección) y la lista de fallas de las fuentes anteriores."""
     descargar_url = descargar_url or descargar
@@ -288,11 +363,12 @@ def texto_desde_fuentes(fuentes, descargar_url=None):
     for nombre, url in fuentes:
         try:
             datos = descargar_url(url)
-            articulos = dividir_articulos(extraer_texto(datos, url.split('?')[0]))
+            texto = extraer_texto(datos, url.split('?')[0])
+            articulos = documento_completo(texto) if es_documento_unico(norma) else filtrar(norma, dividir_articulos(texto))
         except Exception as e:
             fallas.append(f'{nombre}: {type(e).__name__} {str(e)[:80]}'.strip())
             continue
-        if len(articulos) >= 3:
+        if len(articulos) >= (1 if es_documento_unico(norma) else 3):
             return (articulos, nombre, url), fallas
         fallas.append(f'{nombre}: no se encontraron artículos en el documento')
     return None, fallas
@@ -362,3 +438,22 @@ def menciona_norma(texto, ref):
     tipo = {'resolucion': 'resoluci[oó]n'}.get(ref['tipo'], ref['tipo'])
     anio = rf'\s+de\s+{ref["anio"]}' if ref['anio'] else ''
     return re.search(rf'\b{tipo}\s+(?:n[uú]mero\s+|No\.?\s*)?0*{ref["numero"]}\b{anio}', texto or '', re.I) is not None
+
+
+# Acuerdos del AGN derogados por el artículo 10.1 del Acuerdo 001 de 2024 (Acuerdo Único de la Función Archivística).
+DEROGADOS_ACUERDO_001_2024 = [
+    ('007', '1994'), ('011', '1996'), ('047', '2000'), ('049', '2000'), ('056', '2000'), ('060', '2001'), ('038', '2002'),
+    ('042', '2002'), ('002', '2004'), ('027', '2006'), ('006', '2011'), ('007', '2012'), ('005', '2013'), ('002', '2014'),
+    ('006', '2014'), ('007', '2014'), ('008', '2014'), ('003', '2015'), ('004', '2015'), ('006', '2015'), ('003', '2018'),
+    ('005', '2018'), ('008', '2018'), ('009', '2018'), ('010', '2018'), ('001', '2019'), ('002', '2019'), ('004', '2019'),
+    ('006', '2019'), ('001', '2020'), ('002', '2021'),
+]
+
+
+def acuerdos_derogados(ref):
+    """Acuerdos del AGN derogados por el Acuerdo 001 de 2024 que corresponden a la consulta («Acuerdo 004 de 2019»,
+    «acuerdo 42»). Devuelve los nombres («Acuerdo 004 de 2019»)."""
+    if not ref or ref['tipo'] != 'acuerdo':
+        return []
+    return [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024
+            if int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)]

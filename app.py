@@ -232,7 +232,7 @@ NORMATIVIDAD=[
     {
         "categoria": "Circular",
         "titulo": "Circulares y directrices archivísticas del AGN",
-        "descripcion": "Consulta las circulares y orientaciones oficiales emitidas para la función archivística.",
+        "descripcion": "Consulta las circulares y orientaciones oficiales emitidas para la función archivística. Las principales circulares del AGN se pueden leer completas desde el buscador del micrositio.",
         "estado": "Repositorio oficial de circulares",
         "icono": "bi-file-earmark",
         "web": "https://normativa.archivogeneral.gov.co/inicio/circulares/",
@@ -278,7 +278,137 @@ NORMATIVIDAD=[
         "web": "https://www.archivogeneral.gov.co/consulte/recursos/publicaciones",
         "pdf": "",
         "nivel": 6
-    }
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1409 de 2010",
+        "descripcion": "Reglamenta el ejercicio profesional de la archivística y dicta el Código de Ética del archivista.",
+        "estado": "Vigente",
+        "icono": "bi-person-badge",
+        "web": "https://normativa.archivogeneral.gov.co/ley-1409-de-2010/",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 527 de 1999",
+        "descripcion": "Acceso y uso de los mensajes de datos, el comercio electrónico y las firmas digitales: base de la validez del documento electrónico.",
+        "estado": "Vigente",
+        "icono": "bi-envelope-paper",
+        "web": "https://normativa.archivogeneral.gov.co/ley-527-de-1999/",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1437 de 2011",
+        "descripcion": "Código de Procedimiento Administrativo y de lo Contencioso Administrativo (CPACA): actuaciones administrativas, derecho de petición y expediente.",
+        "estado": "Vigente",
+        "icono": "bi-bank",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1437_2011.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1755 de 2015",
+        "descripcion": "Regula el derecho fundamental de petición y sustituye un título del Código de Procedimiento Administrativo.",
+        "estado": "Vigente",
+        "icono": "bi-chat-left-text",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1755_2015.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 397 de 1997",
+        "descripcion": "Ley General de Cultura: patrimonio cultural de la Nación y bienes de interés cultural, con las modificaciones de la Ley 1185 de 2008.",
+        "estado": "Vigente",
+        "icono": "bi-palette",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_0397_1997.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1185 de 2008",
+        "descripcion": "Modifica y adiciona la Ley General de Cultura en materia de patrimonio cultural.",
+        "estado": "Vigente",
+        "icono": "bi-palette2",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1185_2008.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1448 de 2011",
+        "descripcion": "Ley de Víctimas y Restitución de Tierras, con las medidas de memoria histórica y los archivos de derechos humanos.",
+        "estado": "Vigente",
+        "icono": "bi-people",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1448_2011.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 80 de 1989",
+        "descripcion": "Crea el Archivo General de la Nación y le asigna sus funciones.",
+        "estado": "Vigente",
+        "icono": "bi-building",
+        "web": "https://normativa.archivogeneral.gov.co/ley-80-de-1989/",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 1081 de 2015",
+        "descripcion": "Decreto Único Reglamentario del Sector Presidencia: reglamenta la Ley 1712 de 2014 sobre transparencia y acceso a la información pública.",
+        "estado": "Vigente",
+        "icono": "bi-file-earmark-ruled",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1081_2015.htm",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 1083 de 2015",
+        "descripcion": "Decreto Único Reglamentario del Sector Función Pública: Modelo Integrado de Planeación y Gestión (MIPG), que incluye la política de gestión documental.",
+        "estado": "Vigente",
+        "icono": "bi-file-earmark-ruled",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1083_2015.htm",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 1074 de 2015",
+        "descripcion": "Decreto Único Reglamentario del Sector Comercio: reglamenta la protección de datos personales de la Ley 1581 de 2012.",
+        "estado": "Vigente",
+        "icono": "bi-file-earmark-ruled",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1074_2015.htm",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 1078 de 2015",
+        "descripcion": "Decreto Único Reglamentario del Sector TIC: Gobierno Digital y servicios ciudadanos digitales.",
+        "estado": "Vigente",
+        "icono": "bi-file-earmark-ruled",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1078_2015.htm",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 2106 de 2019",
+        "descripcion": "Simplifica, suprime y reforma trámites, procesos y procedimientos innecesarios en la administración pública.",
+        "estado": "Vigente",
+        "icono": "bi-file-earmark-ruled",
+        "web": "https://normativa.archivogeneral.gov.co/decreto-2106-de-2019/",
+        "pdf": "",
+        "nivel": 2
+    },
 ]
 
 def calcular(form):
@@ -2257,6 +2387,7 @@ class TextoNorma(db.Model):
     actualizado = db.Column(db.DateTime, default=datetime.now)
     origen = db.Column(db.String(120))       # fuente de la descarga automática (vacío: archivo cargado a mano)
     origen_url = db.Column(db.String(500))
+    alcance = db.Column(db.String(300))       # qué parte de la norma se incluye, si no es completa
 
 
 class ConvalidacionCDA(db.Model):
@@ -2746,7 +2877,8 @@ def _docs_articulos(t):
     if previo and previo[0] == t.actualizado:
         return previo[1]
     docs = [{'tipo': 'articulo', 'pagina': t.norma, 'numero': a['numero'], 'orden': 0,
-             'titulo': f"Artículo {a['numero']} · {t.norma}" + (f" · {a['titulo']}" if a['titulo'] else ''),
+             'titulo': (f"{t.norma} · {a['titulo']}" if a['numero'] == 'texto' else
+                        f"Artículo {a['numero']} · {t.norma}" + (f" · {a['titulo']}" if a['titulo'] else '')),
              'texto': a['texto'], 'extra': f"artículo {a['numero']} {a['titulo']}",
              'url': url_for('norma_articulo', texto_id=t.id, numero=a['numero']), 'externo': t.fuente}
             for a in _articulos_de(t)]
@@ -2796,12 +2928,13 @@ def _descargar_textos_oficiales(solo=None, forzar=False):
                 elif t.estado != 'listo':
                     t.estado, t.actualizado = 'procesando', datetime.now()
                 db.session.commit()
-                encontrado, fallas = normas_texto.texto_desde_fuentes(fuentes)
+                encontrado, fallas = normas_texto.texto_desde_fuentes(fuentes, norma=norma)
                 if encontrado:
                     articulos, nombre, url = encontrado
                     t.articulos_json = json.dumps(articulos, ensure_ascii=False)
                     t.total_articulos, t.estado, t.mensaje = len(articulos), 'listo', None
                     t.origen, t.origen_url, t.fuente = nombre, url, web or url
+                    t.alcance = normas_texto.ALCANCES.get(norma)
                     t.archivo, t.archivo_nombre = None, None
                     t.cargado = t.actualizado = datetime.now()
                     app.logger.warning('Texto de %s descargado de %s: %s artículos', norma, nombre, len(articulos))
@@ -2839,7 +2972,7 @@ def _cargar_textos_incluidos():
                 db.session.add(t)
             t.articulos_json = json.dumps(paquete['articulos'], ensure_ascii=False)
             t.total_articulos, t.estado, t.mensaje = len(paquete['articulos']), 'listo', None
-            t.origen, t.origen_url = paquete['origen'], paquete['url']
+            t.origen, t.origen_url, t.alcance = paquete['origen'], paquete['url'], paquete.get('alcance')
             t.fuente = next((x.get('web') for x in NORMATIVIDAD if x['titulo'] == norma), None) or paquete['url']
             t.archivo, t.archivo_nombre = None, None
             t.cargado = t.actualizado = fecha
@@ -2932,7 +3065,10 @@ def admin_eliminar_norma(texto_id):
 @app.route('/normatividad/texto/<int:texto_id>')
 def norma_articulos(texto_id):
     t = TextoNorma.query.filter_by(id=texto_id, estado='listo').first_or_404()
-    return render_template('norma_articulos.html', t=t, articulos=_articulos_de(t))
+    articulos = _articulos_de(t)
+    if len(articulos) == 1 and articulos[0]['numero'] == 'texto':      # circular: se abre directamente su texto
+        return redirect(url_for('norma_articulo', texto_id=t.id, numero='texto'))
+    return render_template('norma_articulos.html', t=t, articulos=articulos)
 
 
 @app.route('/normatividad/texto/<int:texto_id>/ir')
@@ -3064,6 +3200,14 @@ def buscar():
     if numero:
         exactos = [d for d in documentos if d['tipo'] == 'articulo' and d['numero'] == numero
                    and (not ref or normas_texto.coincide_norma(d['pagina'], ref))]
+    derogados = normas_texto.acuerdos_derogados(ref) if ref and not destacadas else []
+    vigente = None
+    if derogados:
+        # Acuerdo del AGN derogado: se muestra el Acuerdo Único que lo reemplazó.
+        destacadas.append(_norma_destacada('Acuerdo No. 001 de 2024', textos.get('Acuerdo No. 001 de 2024'),
+                                           next((n for n in NORMATIVIDAD if n['titulo'] == 'Acuerdo No. 001 de 2024'), {})))
+        t_vigente = textos.get('Acuerdo No. 001 de 2024')
+        vigente = url_for('norma_articulo', texto_id=t_vigente.id, numero='10.1') if t_vigente and t_vigente.estado == 'listo' else None
     if ref and not destacadas:
         # Norma que no está en el micrositio, pero cuyos artículos quedaron compilados en un decreto único
         # («artículo 8 del Decreto 2609 de 2012» → artículo 2.8.2.5.8 del Decreto 1080 de 2015).
@@ -3108,7 +3252,7 @@ def buscar():
                            corta=bool(consulta) and not terminos and not ref, numero=numero, exactos=bool(exactos),
                            ref=ref, nombre_ref=normas_texto.nombre_norma(ref) if ref else '', destacadas=destacadas,
                            art_ref='el' if ref and ref['tipo'] in ('decreto', 'acuerdo') else 'la',
-                           compilados=bool(compilados), repositorios=normas_texto.REPOSITORIOS,
+                           compilados=bool(compilados), repositorios=normas_texto.REPOSITORIOS, derogados=derogados, vigente=vigente,
                            hay_textos=sum(1 for t in textos.values() if t.estado == 'listo'),
                            preparando=any(t.estado == 'procesando' for t in textos.values()),
                            es_admin=bool(session.get('admin_authenticated')))
@@ -3119,7 +3263,8 @@ def _norma_destacada(titulo, t, n):
     return {'titulo': titulo, 'descripcion': n.get('descripcion', ''), 'categoria': n.get('categoria', ''), 'estado': n.get('estado', ''),
             'web': n.get('web') or (t.fuente if t else None), 'pdf': n.get('pdf'),
             'id': t.id if listo else None, 'total': t.total_articulos if listo else 0,
-            'preparando': t is not None and t.estado == 'procesando'}
+            'preparando': t is not None and t.estado == 'procesando', 'alcance': t.alcance if listo else None,
+            'unico': normas_texto.es_documento_unico(titulo)}
 
 
 # ---------- Administración ----------

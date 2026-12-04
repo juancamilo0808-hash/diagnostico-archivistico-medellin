@@ -53,12 +53,19 @@
       {% if corta %}
         <p class="mt-3 mb-0">Escriba al menos dos letras o un número para buscar.</p>
       {% else %}
+        {% if derogados %}
+        <div class="bs-aviso" role="status">
+          <p class="mb-0"><strong>{{ 'Los Acuerdos ' + derogados[:-1]|join(', ') + ' y ' + derogados[-1] if derogados|length > 1 else 'El Acuerdo ' + derogados[0] }} del Archivo General de la Nación {{ 'fueron derogados' if derogados|length > 1 else 'fue derogado' }}</strong>
+          por el {% if vigente %}<a href="{{ vigente }}">artículo 10.1 del Acuerdo 001 de 2024</a>{% else %}artículo 10.1 del Acuerdo 001 de 2024{% endif %}, el Acuerdo Único de la Función Archivística, que regula hoy esos temas.</p>
+        </div>
+        {% endif %}
         {% for n in destacadas %}
         <section class="bs-norma" aria-labelledby="bs-norma-{{ loop.index }}">
           <div class="bs-tipo"><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Norma{% if n.estado %} · {{ n.estado }}{% endif %}</div>
           <h2 id="bs-norma-{{ loop.index }}">{% if n.id %}<a href="{{ url_for('norma_articulos', texto_id=n.id) }}">{{ n.titulo }}</a>{% else %}{{ n.titulo }}{% endif %}</h2>
           {% if n.descripcion %}<p class="mb-2">{{ n.descripcion }}</p>{% endif %}
-          {% if n.id %}
+          {% if n.alcance %}<p class="small text-secondary mb-2"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ n.alcance }}</p>{% endif %}
+          {% if n.id and not n.unico %}
           <form class="bs-ir" method="get" action="{{ url_for('norma_ir', texto_id=n.id) }}">
             <label for="bs-ir-{{ loop.index }}">Ir al artículo</label>
             <input class="form-control form-control-sm" id="bs-ir-{{ loop.index }}" name="n" inputmode="decimal" placeholder="Ej.: {{ '2.8.2.5.8' if 'Decreto 1080' in n.titulo else '11' }}" maxlength="30">
@@ -66,7 +73,8 @@
           </form>
           {% endif %}
           <div class="bs-acciones">
-            {% if n.id %}<a href="{{ url_for('norma_articulos', texto_id=n.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Ver sus {{ '{:,}'.format(n.total).replace(',', '.') }} artículos</a>
+            {% if n.id and n.unico %}<a href="{{ url_for('norma_articulo', texto_id=n.id, numero='texto') }}"><i class="bi bi-file-text me-1" aria-hidden="true"></i>Ver el texto completo</a>
+            {% elif n.id %}<a href="{{ url_for('norma_articulos', texto_id=n.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Ver sus {{ '{:,}'.format(n.total).replace(',', '.') }} artículos</a>
             {% elif n.preparando %}<span class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>El texto por artículos se está preparando; intente de nuevo en unos minutos.</span>{% endif %}
             {% if n.web %}<a href="{{ n.web }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Fuente oficial<span class="visually-hidden"> de {{ n.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
             {% if n.pdf %}<a href="{{ n.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>PDF<span class="visually-hidden"> de {{ n.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
@@ -81,7 +89,7 @@
           <p class="mb-0 small">Puede {{ 'consultarlo' if art_ref == 'el' else 'consultarla' }} en:
             {% for nombre, url in repositorios %}<a href="{{ url }}" target="_blank" rel="noopener">{{ nombre }}<span class="visually-hidden"> (abre en una pestaña nueva)</span></a>{{ ' · ' if not loop.last }}{% endfor %}</p>
         </div>
-        {% elif numero and not exactos %}
+        {% elif numero and not exactos and not derogados %}
         <div class="bs-aviso" role="status">
           {% if destacadas and destacadas[0].id %}
           <p class="mb-0">{{ destacadas[0].titulo }} no tiene un artículo {{ numero }} en el texto del micrositio. Revise el número o abra el <a href="{{ url_for('norma_articulos', texto_id=destacadas[0].id) }}">índice de sus artículos</a>.</p>

@@ -47,6 +47,7 @@
 </div></section>
 <div class="container tp-wrap">
   <section class="tp-card">
+    {% if t.alcance %}<p class="alert alert-info small py-2 mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t.alcance }}</p>{% endif %}
     <div class="na-herr">
       <form class="na-ir" method="get" action="{{ url_for('norma_ir', texto_id=t.id) }}">
         <label for="na-ir">Ir al artículo</label>
