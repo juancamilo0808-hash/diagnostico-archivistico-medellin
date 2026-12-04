@@ -733,6 +733,16 @@ a.strip-item:hover, a.strip-item:focus-visible { background: var(--cda-blue-ligh
 @media (max-width: 1199.98px) { .cda-nav .nav-link.active { box-shadow: inset 3px 0 0 var(--cda-gold, #f1c75b); padding-left: 1rem !important; } }
 .govco-admin { color: #fff; font-size: .85rem; font-weight: 600; text-decoration: none; padding: .3rem .7rem; border-radius: 999px; opacity: .9; }
 .govco-admin:hover, .govco-admin:focus { opacity: 1; background: rgba(255,255,255,.14); color: #fff; }
+/* Buscador del micrositio en la barra GOV.CO */
+.govco-buscar { align-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.55); border-radius: 999px; overflow: hidden; margin: 0; }
+.govco-buscar input { background: transparent; border: 0; color: #fff; padding: .2rem .8rem; font-size: .82rem; width: 13.5rem; outline: none; }
+.govco-buscar input::placeholder { color: rgba(255,255,255,.85); }
+.govco-buscar input::-webkit-search-cancel-button { filter: invert(1); }
+.govco-buscar button { background: transparent; border: 0; color: #fff; padding: .2rem .7rem .2rem .3rem; line-height: 1; }
+.govco-buscar:focus-within { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgba(241,199,91,.75); }
+.govco-buscar:focus-within input, .govco-buscar:focus-within button { color: #1b2f5c; }
+.govco-buscar:focus-within input::placeholder { color: #5b6b80; }
+.govco-buscar:focus-within input::-webkit-search-cancel-button { filter: none; }
 /* Estado del acompañamiento */
 .acomp-pill { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 .acomp-no { background: #eef2f6; color: #475569; }

@@ -14,7 +14,7 @@
     {% if docs %}
     <ul class="list-unstyled mb-0">
       {% for d in docs %}
-      <li class="d-flex justify-content-between align-items-start flex-wrap gap-2 py-2 {{ 'border-top' if not loop.first }}">
+      <li id="doc-{{ d.id }}" class="d-flex justify-content-between align-items-start flex-wrap gap-2 py-2 {{ 'border-top' if not loop.first }}">
         <div><strong>{{ d.titulo }}</strong>{% if d.resumen %}<div class="small">{{ d.resumen }}</div>{% endif %}<div class="tp-meta">{% if d.fecha %}{{ d.fecha|fecha_larga }} · {% endif %}publicado {{ d.fecha_publicacion|hora_col('%d/%m/%Y') }}</div>{{ huella(d.archivo_hash, d.titulo) if d.archivo_nombre }}</div>
         <div class="d-flex gap-2">
           {% if d.archivo_nombre %}<a class="accion" href="{{ url_for('documento_publicacion', pub_id=d.id) }}" target="_blank" rel="noopener"><i class="bi bi-download" aria-hidden="true"></i>PDF · {{ d.archivo_tamano|tamano }}<span class="visually-hidden"> de {{ d.titulo }}</span></a>{% endif %}

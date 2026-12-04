@@ -22,6 +22,7 @@ import re
 import cuestionario as cq
 from priorizacion import calcular_referencia, generar_matriz_priorizacion
 from consolidada import generar_matriz_consolidada
+import buscador
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -2663,6 +2664,91 @@ def terminos():
 @app.route('/mapa-del-sitio')
 def mapa_del_sitio():
     return render_template('mapa_sitio.html')
+
+
+# ---------- Buscador del micrositio ----------
+# Páginas públicas cuyo contenido se indexa por secciones (actas, documentos, normas y convalidaciones
+# se buscan directamente en sus datos).
+PAGINAS_BUSCABLES = [
+    ('index', 'Consejo Distrital de Archivos'), ('acceso_entidad', 'Diagnóstico · Acceso de las entidades'),
+    ('censo', 'Diagnóstico Territorial Archivístico'), ('guia_diagnostico', 'Guía del diagnóstico'),
+    ('servicios_en_linea', 'Servicios en línea'), ('patrimonio_documental', 'Patrimonio documental'),
+    ('archivos_ddhh', 'Archivos de derechos humanos'), ('ayuda', 'Ayuda y preguntas frecuentes'),
+    ('transparencia', 'Transparencia y acceso a la información'), ('convalidaciones_publicas', 'Listado de TRD y TVD convalidadas'),
+    ('politica_datos', 'Política de tratamiento de datos'), ('terminos', 'Términos y condiciones'),
+    ('accesibilidad', 'Declaración de accesibilidad'),
+]
+BUSQUEDA_TIPOS = {'pagina': ('Páginas', 'bi-file-earmark-text', 1), 'norma': ('Normatividad', 'bi-journal-text', 2),
+                  'acta': ('Actas del Consejo', 'bi-journal-check', 3), 'documento': ('Planes, informes y reglamento', 'bi-folder2-open', 4),
+                  'convalidacion': ('TRD y TVD convalidadas', 'bi-patch-check', 5)}
+_INDICE_PAGINAS = {'creado': 0, 'docs': []}
+
+
+def _indice_paginas():
+    """Secciones de las páginas públicas, armadas con su HTML y guardadas diez minutos."""
+    import time
+    if _INDICE_PAGINAS['docs'] and time.time() - _INDICE_PAGINAS['creado'] < 600:
+        return _INDICE_PAGINAS['docs']
+    docs = []
+    for endpoint, nombre in PAGINAS_BUSCABLES:
+        vista = app.view_functions.get(endpoint)
+        if vista is None:
+            continue
+        try:
+            ruta = url_for(endpoint)
+            with app.test_request_context(ruta):
+                html = vista()
+        except Exception:
+            app.logger.exception('Buscador: no se pudo leer la página %s', endpoint)
+            continue
+        if isinstance(html, str):
+            docs.extend(buscador.secciones_de_pagina(html, nombre, ruta))
+    _INDICE_PAGINAS.update(creado=time.time(), docs=docs)
+    return docs
+
+
+def _documentos_buscables():
+    docs = list(_indice_paginas())
+    for norma in NORMATIVIDAD:
+        docs.append({'tipo': 'norma', 'pagina': 'Normatividad', 'titulo': norma['titulo'], 'texto': norma.get('descripcion', ''),
+                     'extra': f"{norma.get('categoria', '')} {norma.get('estado', '')}",
+                     'url': url_for('normatividad') + f"#nivel-{norma.get('nivel', 1)}", 'externo': norma.get('web')})
+    for a in _actas_publicadas().all():
+        docs.append({'tipo': 'acta', 'pagina': 'Actas del Consejo', 'titulo': a.nombre_acta,
+                     'texto': a.resumen or '', 'extra': f"{a.titulo or ''} {a.palabras_clave or ''} sesión {a.tipo_sesion or ''} {a.anio or ''}",
+                     'url': url_for('actas_publicas', anio=a.anio) + f'#acta-{a.id}',
+                     'pdf': url_for('documento_publicacion', pub_id=a.id) if a.archivo_nombre else None})
+    rutas_doc = {'reglamento': 'reglamento_publico'}
+    for d in (PublicacionCDA.query.filter(PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta']),
+                                          PublicacionCDA.publicado.is_(True)).all()):
+        docs.append({'tipo': 'documento', 'pagina': PUB_CATEGORIAS[d.categoria]['nombre'], 'titulo': d.titulo,
+                     'texto': d.resumen or '', 'extra': f"{d.palabras_clave or ''} {d.anio or ''}",
+                     'url': url_for(rutas_doc.get(d.categoria, 'documentos_publicos')) + f'#doc-{d.id}',
+                     'pdf': url_for('documento_publicacion', pub_id=d.id) if d.archivo_nombre else None})
+    for c in _convalidaciones_publicadas().all():
+        fecha = c.fecha_convalidacion.strftime('%d/%m/%Y') if c.fecha_convalidacion else ''
+        docs.append({'tipo': 'convalidacion', 'pagina': 'Listado de TRD y TVD convalidadas', 'titulo': f'{c.entidad} · {c.instrumento}',
+                     'texto': f"{c.instrumento} convalidada el {fecha}. NIT {c.nit or ''}. {_acuerdo_acta_conv(c) or ''}".strip(),
+                     'extra': 'tabla de retención documental' if c.instrumento == 'TRD' else 'tabla de valoración documental',
+                     'url': url_for('convalidaciones_publicas'),
+                     'excel': url_for('convalidaciones_excel', q=c.nit) if c.nit else None})
+    for d in docs:
+        d['orden'] = BUSQUEDA_TIPOS[d['tipo']][2]
+    return docs
+
+
+@app.route('/buscar')
+def buscar():
+    consulta = ' '.join((request.args.get('q') or '').split())[:80]
+    tipo = request.args.get('tipo', '')
+    resultados, terminos, parcial = buscador.buscar(_documentos_buscables(), consulta) if consulta else ([], [], False)
+    conteo = {}
+    for r in resultados:
+        conteo[r['tipo']] = conteo.get(r['tipo'], 0) + 1
+    visibles = [r for r in resultados if r['tipo'] == tipo] if tipo in BUSQUEDA_TIPOS else resultados
+    return render_template('buscar.html', consulta=consulta, resultados=visibles, total=len(resultados), conteo=conteo,
+                           tipos=BUSQUEDA_TIPOS, tipo=tipo if tipo in BUSQUEDA_TIPOS else '', parcial=parcial,
+                           corta=bool(consulta) and not terminos)
 
 
 # ---------- Administración ----------

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{% if consulta %}«{{ consulta }}» · {% endif %}Buscar en el micrositio | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block description %}Buscador del micrositio del Consejo Distrital de Archivos de Medellín: páginas, normatividad, actas, planes, informes y TRD y TVD convalidadas.{% endblock %}
+{% block content %}
+<style>
+  .bs-form { display: flex; gap: .5rem; }
+  .bs-form input { flex: 1; min-width: 0; border-radius: 12px; padding: .7rem 1rem; font-size: 1rem; }
+  .bs-form button { border-radius: 12px; padding: .7rem 1.2rem; font-weight: 700; }
+  .bs-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0 .4rem; }
+  .bs-chip { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--cda-border); background: #fff; color: var(--cda-blue-dark);
+             border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; font-weight: 600; text-decoration: none; }
+  .bs-chip:hover, .bs-chip:focus { border-color: var(--cda-blue-mid); color: var(--cda-blue-dark); }
+  .bs-chip[aria-current="true"] { background: var(--cda-blue-dark); border-color: var(--cda-blue-dark); color: #fff; }
+  .bs-chip span { font-weight: 800; }
+  .bs-lista { list-style: none; padding: 0; margin: 0; }
+  .bs-item { padding: 1rem 0; border-top: 1px solid var(--cda-border); }
+  .bs-item:first-child { border-top: 0; }
+  .bs-tipo { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a6510; }
+  .bs-item h2 { font-size: 1.05rem; font-weight: 800; margin: .15rem 0 .25rem; }
+  .bs-item h2 a { color: var(--cda-blue-dark); text-decoration: none; }
+  .bs-item h2 a:hover, .bs-item h2 a:focus { text-decoration: underline; }
+  .bs-donde { font-size: .8rem; color: var(--cda-muted); }
+  .bs-frag { font-size: .92rem; margin: .25rem 0 0; color: var(--cda-text); }
+  .bs-frag mark { background: #fff1c2; color: inherit; padding: 0 .1rem; border-radius: 3px; }
+  .bs-acciones { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .35rem; font-size: .85rem; }
+  .bs-acciones a { font-weight: 600; }
+  .bs-vacio ul { margin-bottom: 0; }
+</style>
+<section class="tp-hero"><div class="container">
+  <div class="k">Buscador</div>
+  <h1>Buscar en el micrositio</h1>
+  <p>Encuentre páginas, normas, actas del Consejo, planes e informes, y las TRD y TVD convalidadas por entidad o NIT.</p>
+</div></section>
+<div class="container tp-wrap">
+  <section class="tp-card">
+    <form class="bs-form" method="get" action="{{ url_for('buscar') }}" role="search">
+      <label class="visually-hidden" for="bs-q">Palabras para buscar</label>
+      <input class="form-control" type="search" id="bs-q" name="q" value="{{ consulta }}" maxlength="80"
+             placeholder="Ej.: TRD, transferencias documentales, Ley 594, nombre o NIT de una entidad" {% if not consulta %}autofocus{% endif %}>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar</button>
+    </form>
+
+    {% if consulta %}
+      {% if corta %}
+        <p class="mt-3 mb-0">Escriba al menos dos letras o un número para buscar.</p>
+      {% elif total %}
+        <p class="mt-3 mb-0" role="status">
+          {{ total }} resultado{{ 's' if total != 1 }} para «<strong>{{ consulta }}</strong>».
+          {% if parcial %}Ninguna sección tiene todas las palabras; se muestran las que tienen alguna.{% endif %}
+        </p>
+        {% if conteo|length > 1 %}
+        <nav class="bs-chips" aria-label="Filtrar resultados por tipo">
+          <a class="bs-chip" href="{{ url_for('buscar', q=consulta) }}" {% if not tipo %}aria-current="true"{% endif %}>Todo <span>{{ total }}</span></a>
+          {% for clave, (nombre, icono, _) in tipos.items() if conteo.get(clave) %}
+          <a class="bs-chip" href="{{ url_for('buscar', q=consulta, tipo=clave) }}" {% if tipo == clave %}aria-current="true"{% endif %}>
+            <i class="bi {{ icono }}" aria-hidden="true"></i>{{ nombre }} <span>{{ conteo[clave] }}</span></a>
+          {% endfor %}
+        </nav>
+        {% endif %}
+        <ul class="bs-lista mt-2">
+          {% for r in resultados %}
+          <li class="bs-item">
+            <div class="bs-tipo"><i class="bi {{ tipos[r.tipo][1] }} me-1" aria-hidden="true"></i>{{ tipos[r.tipo][0] }}</div>
+            <h2><a href="{{ r.url }}">{{ r.titulo }}</a></h2>
+            {% if r.tipo == 'pagina' and r.titulo != r.pagina %}<div class="bs-donde">En: {{ r.pagina }}</div>{% endif %}
+            {% if r.fragmento %}<p class="bs-frag">{{ r.fragmento }}</p>{% endif %}
+            {% if r.pdf or r.externo or r.excel %}
+            <div class="bs-acciones">
+              {% if r.pdf %}<a href="{{ r.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Abrir PDF<span class="visually-hidden"> de {{ r.titulo }}</span></a>{% endif %}
+              {% if r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Ver la norma<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+              {% if r.excel %}<a href="{{ r.excel }}"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Descargar el listado de la entidad<span class="visually-hidden"> {{ r.titulo }}</span></a>{% endif %}
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="bs-vacio mt-3" role="status">
+          <p>No se encontraron resultados para «<strong>{{ consulta }}</strong>».</p>
+          <ul>
+            <li>Revise la ortografía o use menos palabras.</li>
+            <li>Pruebe con palabras más generales, como «actas», «convalidación» o «transferencias».</li>
+            <li>Para una entidad, escriba su nombre o su NIT sin dígito de verificación.</li>
+          </ul>
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="mt-3 mb-1 fw-semibold">Accesos frecuentes</p>
+      <div class="bs-chips mt-1">
+        <a class="bs-chip" href="{{ url_for('censo') }}"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Diagnóstico</a>
+        <a class="bs-chip" href="{{ url_for('normatividad') }}"><i class="bi bi-journal-text" aria-hidden="true"></i>Normatividad</a>
+        <a class="bs-chip" href="{{ url_for('actas_publicas') }}"><i class="bi bi-journal-check" aria-hidden="true"></i>Actas del Consejo</a>
+        <a class="bs-chip" href="{{ url_for('convalidaciones_publicas') }}"><i class="bi bi-patch-check" aria-hidden="true"></i>TRD y TVD convalidadas</a>
+        <a class="bs-chip" href="{{ url_for('servicios_en_linea') }}"><i class="bi bi-send-check" aria-hidden="true"></i>Servicios en línea</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

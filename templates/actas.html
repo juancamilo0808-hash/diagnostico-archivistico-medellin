@@ -23,7 +23,7 @@
         <thead><tr><th scope="col">Acta</th><th scope="col">Sesión</th><th scope="col">Temas y decisiones</th><th scope="col">Documento</th></tr></thead>
         <tbody>
         {% for a in actas %}
-          <tr>
+          <tr id="acta-{{ a.id }}">
             <th scope="row" class="text-nowrap">{{ a.nombre_acta }}<div class="tp-meta fw-normal">Publicada {{ a.fecha_publicacion|hora_col('%d/%m/%Y') }}</div></th>
             <td class="text-nowrap">{{ a.fecha|fecha_larga }}<div><span class="tp-pill">{{ a.tipo_sesion }}</span>{% if a.modalidad %} <span class="tp-meta">{{ a.modalidad }}</span>{% endif %}</div></td>
             <td>{{ a.resumen or '—' }}

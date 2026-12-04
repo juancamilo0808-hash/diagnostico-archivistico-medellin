@@ -69,6 +69,13 @@
             <a class="govco-entidad" href="{{ url_for('mi_entidad') }}" title="Sesión de {{ entidad_sesion.correo }}"><i class="bi bi-building-check" aria-hidden="true"></i> <span class="d-none d-md-inline">{{ entidad_sesion.nombre|truncate(42, True, '…') }}</span><span class="d-md-none">Mi entidad</span></a>
             <form method="post" action="{{ url_for('salir_entidad') }}" class="m-0"><button type="submit" class="a11y-toggle">Salir</button></form>
             {% endif %}
+            <form class="govco-buscar d-none d-md-flex" role="search" method="get" action="{{ url_for('buscar') }}">
+                <label class="visually-hidden" for="q-sitio">Buscar en el micrositio</label>
+                <input id="q-sitio" type="search" name="q" maxlength="80" placeholder="Buscar en el micrositio" autocomplete="off"
+                       value="{{ request.args.get('q', '') if request.endpoint == 'buscar' else '' }}">
+                <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+            </form>
+            <a class="govco-admin d-md-none" href="{{ url_for('buscar') }}"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar en el micrositio</span></a>
             <a class="govco-admin" href="{{ url_for('admin') }}"><i class="bi bi-lock" aria-hidden="true"></i> Administración</a>
             <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11yPanel">
                 <i class="bi bi-universal-access-circle" aria-hidden="true"></i> Accesibilidad
