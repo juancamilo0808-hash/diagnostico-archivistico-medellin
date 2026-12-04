@@ -1,0 +1,114 @@
+[
+ {
+  "norma": "Circular 012 de 2004",
+  "url": "https://normativa.archivogeneral.gov.co/circular-012-de-2004-2/",
+  "archivo": "salida/crudos/circular_012_de_2004_0",
+  "estado": "ok 41935 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2006",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2006/",
+  "archivo": "salida/crudos/circular_externa_001_de_2006_0",
+  "estado": "ok 42256 bytes en 0.4 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 003 de 2010",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-0003-de-2010/",
+  "archivo": "salida/crudos/circular_externa_003_de_2010_0",
+  "estado": "ok 44628 bytes en 0.7 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 002 de 2012",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-002-de-2012/",
+  "archivo": "salida/crudos/circular_externa_002_de_2012_0",
+  "estado": "ok 44199 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2015",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2015/",
+  "archivo": "salida/crudos/circular_externa_001_de_2015_0",
+  "estado": "ok 50847 bytes en 0.7 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 003 de 2015",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-003-de-2015/",
+  "archivo": "salida/crudos/circular_externa_003_de_2015_0",
+  "estado": "ok 56860 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2018",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001/",
+  "archivo": "salida/crudos/circular_externa_001_de_2018_0",
+  "estado": "ok 42647 bytes en 0.4 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2018",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2018/",
+  "archivo": "salida/crudos/circular_externa_001_de_2018_1",
+  "estado": "FALLA HTTPError: HTTP Error 404: Not Found"
+ },
+ {
+  "norma": "Circular Externa 001 de 2019",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2019/",
+  "archivo": "salida/crudos/circular_externa_001_de_2019_0",
+  "estado": "ok 46035 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2020",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2020-1/",
+  "archivo": "salida/crudos/circular_externa_001_de_2020_0",
+  "estado": "ok 48670 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 002 de 2020",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-002-de-2020-2/",
+  "archivo": "salida/crudos/circular_externa_002_de_2020_0",
+  "estado": "ok 51957 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 001 de 2021",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2021-1/",
+  "archivo": "salida/crudos/circular_externa_001_de_2021_0",
+  "estado": "ok 51435 bytes en 0.6 s",
+  "articulos": 0,
+  "muestra": []
+ },
+ {
+  "norma": "Circular Externa 002 de 2021",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-002-de-2021/",
+  "archivo": "salida/crudos/circular_externa_002_de_2021_0",
+  "estado": "FALLA HTTPError: HTTP Error 404: Not Found"
+ },
+ {
+  "norma": "Circular Externa 002 de 2021",
+  "url": "https://normativa.archivogeneral.gov.co/circular-externa-002-de-2021-1/",
+  "archivo": "salida/crudos/circular_externa_002_de_2021_1",
+  "estado": "FALLA HTTPError: HTTP Error 404: Not Found"
+ },
+ {
+  "norma": "Ley 1755 de 2015",
+  "url": "https://normativa.archivogeneral.gov.co/ley-1755-de-2015-2/",
+  "archivo": "salida/crudos/ley_1755_de_2015_0",
+  "estado": "FALLA HTTPError: HTTP Error 404: Not Found"
+ }
+]
