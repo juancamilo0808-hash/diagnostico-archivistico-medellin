@@ -353,3 +353,12 @@ def compilado_en(texto, ref, numero):
     patron = (rf'\(\s*{tipo}\s+(?:n[uú]mero\s+|No\.?\s*)?0*{ref["numero"]}\s+de\s+{anio}\s*,?\s*'
               rf'(?:art[íi]culos?|art\.)\s+' + (rf'(?:[\d°º,\s]*\by\s+)?{re.escape(numero)}(?:[°º]|o\b)?(?![\d.])' if numero else r'\d'))
     return re.search(patron, texto or '', re.I) is not None
+
+
+def menciona_norma(texto, ref):
+    """¿El texto cita la norma consultada («Ley 594 de 2000», «Ley 594», «Decreto número 1080 de 2015»)?"""
+    if not ref:
+        return False
+    tipo = {'resolucion': 'resoluci[oó]n'}.get(ref['tipo'], ref['tipo'])
+    anio = rf'\s+de\s+{ref["anio"]}' if ref['anio'] else ''
+    return re.search(rf'\b{tipo}\s+(?:n[uú]mero\s+|No\.?\s*)?0*{ref["numero"]}\b{anio}', texto or '', re.I) is not None
