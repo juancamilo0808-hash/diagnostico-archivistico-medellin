@@ -2883,6 +2883,39 @@ def _descargar_textos_oficiales(solo=None, forzar=False):
                 app.logger.exception('Descarga del texto de %s', norma)
 
 
+def _cargar_textos_incluidos():
+    """Carga en la base de datos los textos oficiales que vienen con el micrositio (datos/normas/*.json.gz), ya
+    divididos por artículos. Así el buscador de artículos funciona desde el arranque, aunque las fuentes no
+    respondan. No reemplaza un texto cargado a mano ni uno descargado después."""
+    import glob
+    import gzip
+    try:
+        for ruta in sorted(glob.glob(os.path.join(app.root_path, 'datos', 'normas', '*.json.gz'))):
+            with gzip.open(ruta, 'rt', encoding='utf-8') as f:
+                paquete = json.load(f)
+            norma, fecha = paquete['norma'], datetime.fromisoformat(paquete['fecha'])
+            filas = TextoNorma.query.filter_by(norma=norma).order_by(TextoNorma.id).all()
+            for sobrante in filas[1:]:
+                db.session.delete(sobrante)
+            t = filas[0] if filas else None
+            if t is not None and t.estado == 'listo' and (not t.origen or (t.actualizado and t.actualizado >= fecha)):
+                continue
+            if t is None:
+                t = TextoNorma(norma=norma)
+                db.session.add(t)
+            t.articulos_json = json.dumps(paquete['articulos'], ensure_ascii=False)
+            t.total_articulos, t.estado, t.mensaje = len(paquete['articulos']), 'listo', None
+            t.origen, t.origen_url = paquete['origen'], paquete['url']
+            t.fuente = next((x.get('web') for x in NORMATIVIDAD if x['titulo'] == norma), None) or paquete['url']
+            t.archivo, t.archivo_nombre = None, None
+            t.cargado = t.actualizado = fecha
+            app.logger.warning('Texto de %s cargado desde el micrositio: %s artículos', norma, len(paquete['articulos']))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No se pudieron cargar los textos de normas incluidos')
+
+
 @app.before_request
 def _arrancar_descarga_textos():
     if _DESCARGA['iniciada'] or not TEXTOS_AUTOMATICOS:
@@ -4202,6 +4235,8 @@ with app.app_context():
     # Neon). Aquí se compara cada tabla con su modelo y se agregan las columnas que
     # falten, sin borrar ni modificar datos. Ver sincronizar_esquema().
     sincronizar_esquema()
+    # Textos oficiales de las normas, por artículo, que vienen con el micrositio.
+    _cargar_textos_incluidos()
 
     # Recalcula los diagnósticos guardados con la escala vigente (0 – 0,5 – 1), para
     # que el índice guardado coincida con el de la ficha. Solo cambia puntaje_obtenido,

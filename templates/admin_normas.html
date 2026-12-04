@@ -14,7 +14,7 @@
   <section class="ad-hero mb-4">
     <div class="k">ADMINISTRACIÓN · BUSCADOR</div>
     <h1 class="h3 fw-bold mb-1">Textos de normas del buscador</h1>
-    <p class="mb-0 opacity-75">El micrositio descarga solo el texto oficial de cada norma desde su fuente, lo divide por artículos y lo renueva cada 30 días. No es necesario cargar archivos.</p>
+    <p class="mb-0 opacity-75">Los textos oficiales vienen incluidos en el micrositio, divididos por artículos, y se renuevan desde su fuente cada 30 días. No es necesario cargar archivos.</p>
   </section>
   {% from '_admin_nav.html' import admin_nav %}
   {% call admin_nav('normas') %}<a class="accion" href="{{ url_for('buscar') }}" target="_blank" rel="noopener">Ir al buscador <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endcall %}
@@ -59,7 +59,7 @@
       {% endfor %}
       </tbody>
     </table></div>
-    <p class="small text-secondary mt-3 mb-0">Fuentes, en este orden: Repositorio Normativo del Archivo General de la Nación, Gestor Normativo de Función Pública, SUIN-Juriscol y el normograma de la entidad que expidió la norma. Si una no responde, se usa la siguiente.</p>
+    <p class="small text-secondary mt-3 mb-0">Fuentes: Repositorio Normativo del Archivo General de la Nación y normograma del Ministerio TIC. Si la renovación falla, se conserva el texto que ya está.</p>
   </div>
   <details class="ad-card p-4">
     <summary class="fw-bold">Cargar un texto a mano (solo si ninguna fuente responde, o para otra norma)</summary>

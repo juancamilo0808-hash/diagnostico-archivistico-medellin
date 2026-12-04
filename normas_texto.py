@@ -14,7 +14,7 @@ from io import BytesIO
 
 # Encabezado de artículo al comienzo de una línea. El número puede llevar puntos (2.8.2.5.8), «°», «o» o «bis».
 PATRON_ARTICULO = re.compile(
-    r'(?m)^[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]+(\d+(?:\.\d+)*)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
+    r'(?m)^[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]*:?[ \t]*(\d+(?:\.\d+)*)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
 # Líneas que son encabezados o pies de página del PDF y no hacen parte del texto.
 RUIDO = [
     re.compile(r'^\s*(p[áa]g(ina)?\.?\s*)?\d+\s*(de\s*\d+)?\s*$', re.I),
@@ -28,36 +28,41 @@ RUIDO = [
     re.compile(r'^\s*(NOTAS DE VIGENCIA|Vigente|Ver en SUIN-JURISCOL|Ir al inicio|Inicio|Documento PDF Imprimir)\s*$', re.I),
     re.compile(r'EVA - Gestor Normativo|Departamento Administrativo de la Funci[oó]n P[uú]blica$', re.I),
     re.compile(r'^\s*--\s*$'),
+    re.compile(r'^\s*Texto del Proyecto de Ley( Anterior)?\s*$', re.I),
     re.compile(r'^\s*\((Ver|V[ée]ase|Consultar)\b[^()]*(\([^()]*\)[^()]*)*\)\s*$', re.I),   # remisiones del editor: «(Ver Sentencia C-274 de 2013)»
 ]
 # Fuentes oficiales del texto de cada norma, en el orden en que se intentan. La clave es el nombre de la norma
 # tal como aparece en la página de Normatividad.
 _FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
+_AGN = 'https://normativa.archivogeneral.gov.co/'
+# Función Pública y SUIN-Juriscol no envían completa su cadena de certificados, por lo que la conexión segura
+# falla desde un servidor; van de últimas, por si lo corrigen.
 FUENTES_OFICIALES = {
-    'Ley 594 de 2000': [
-        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/ley-594-de-2000/?pdf=41'),
-        ('Función Pública', _FP + 'norma.php?i=4275'),
-        ('SUIN-Juriscol', 'https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/1663152'),
+    'Decreto 1080 de 2015': [
+        ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/'),
+        ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/?pdf=33'),
+        ('Función Pública', _FP + 'norma.php?i=76833'),
     ],
-    'Ley 1581 de 2012': [
-        ('Función Pública', _FP + 'norma.php?i=49981'),
-        ('Función Pública', _FP + 'norma_pdf.php?i=49981'),
+    'Ley 594 de 2000': [
+        ('Archivo General de la Nación', _AGN + 'ley-594-de-2000/?pdf=41'),
+        ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_0594_2000.htm'),
+        ('Función Pública', _FP + 'norma.php?i=4275'),
+    ],
+    'Acuerdo No. 001 de 2024': [
+        ('Archivo General de la Nación', _AGN + 'wp-content/uploads/2024/04/2024-02_29_AcuerdoAGN-FIRMADO.pdf'),
     ],
     'Ley 1712 de 2014': [
-        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/ley-1712-de-2014/?pdf=418'),
+        ('Archivo General de la Nación', _AGN + 'ley-1712-de-2014/'),
+        ('Archivo General de la Nación', _AGN + 'ley-1712-de-2014/?pdf=418'),
         ('Función Pública', _FP + 'norma.php?i=56882'),
-        ('SUIN-Juriscol', 'https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/1687091'),
-    ],
-    'Decreto 1080 de 2015': [
-        ('Función Pública', _FP + 'norma.php?i=76833'),
-        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/decreto-1080-de-2015/?pdf=33'),
-        ('Función Pública', _FP + 'norma_pdf.php?i=76833'),
     ],
     'Resolución MinTIC 1519 de 2020': [
         ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm'),
     ],
-    'Acuerdo No. 001 de 2024': [
-        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/wp-content/uploads/2024/04/2024-02_29_AcuerdoAGN-FIRMADO.pdf'),
+    'Ley 1581 de 2012': [
+        ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1581_2012.htm'),
+        ('Secretaría General del Senado', 'http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html'),
+        ('Función Pública', _FP + 'norma.php?i=49981'),
     ],
 }
 # Repositorios oficiales para consultar las normas que no están en el micrositio.
@@ -74,6 +79,11 @@ ALIAS = {
     'decreto unico reglamentario del sector cultura': 'Decreto 1080 de 2015', 'dur cultura': 'Decreto 1080 de 2015',
     'acuerdo unico de la funcion archivistica': 'Acuerdo No. 001 de 2024',
 }
+
+# Firmas y fórmulas de cierre que quedan pegadas al último artículo.
+CIERRE = re.compile(r'PUBL[ÍI]QUESE[,]? (Y )?C[ÚU]MPLASE|COMUN[ÍI]QUESE[,]? (PUBL[ÍI]QUESE )?Y C[ÚU]MPLASE|Publ[íi]quese y c[úu]mplase|'
+                    r'Comun[íi]quese,? publ[íi]quese y c[úu]mplase|El Presidente del honorable Senado|Dad[oa] en Bogot[áa]|'
+                    r'(?m:^\s*(EL|LA) (SECRETARI[OA]|PRESIDENT[EA]) (GENERAL )?DE(L)? (LA )?(H\. |HONORABLE )?(SENADO|C[ÁA]MARA))')
 
 # Notas editoriales que algunas compilaciones ponen después del texto del artículo: se dejan por fuera.
 NOTAS_EDITORIALES = re.compile(r'(?m)^\s*(Notas? de Vigencia|Resumen de Notas de Vigencia|Concordancias|Jurisprudencia( Vigencia| Concordante)?|'
@@ -116,7 +126,7 @@ def texto_de_html(html):
     return ''.join(lector.partes)
 
 
-def descargar(url, limite=25 * 1024 * 1024, tiempo=120):
+def descargar(url, limite=25 * 1024 * 1024, tiempo=45):
     """Descarga el texto oficial de una norma (PDF o página HTML) desde su fuente."""
     pedido = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; MicrositioCDA-Medellin/1.0)',
                                                   'Accept': 'application/pdf,text/html;q=0.9,*/*;q=0.5'})
@@ -147,11 +157,20 @@ def extraer_texto(datos, nombre=''):
         return datos.decode('utf-8', errors='ignore')
     from pypdf import PdfReader
     lector = PdfReader(BytesIO(datos))
-    return '\n'.join((pagina.extract_text() or '') for pagina in lector.pages)
+    paginas = [(pagina.extract_text() or '') for pagina in lector.pages]
+    # Membrete y pie de página: líneas que se repiten en la mitad o más de las páginas.
+    if len(paginas) >= 3:
+        from collections import Counter
+        veces = Counter(l for p in paginas for l in {x.strip() for x in p.split('\n') if x.strip()})
+        repetidas = {l for l, n in veces.items() if n >= max(3, len(paginas) // 2) and not PATRON_ARTICULO.match(l)}
+        paginas = ['\n'.join(x for x in p.split('\n') if x.strip() not in repetidas) for p in paginas]
+    return '\n'.join(paginas)
 
 
 def _limpiar(texto):
     """Quita encabezados y pies de página y une las líneas cortadas por el PDF, conservando párrafos y literales."""
+    texto = unicodedata.normalize('NFKC', texto)          # ligaduras de los PDF: «ﬁ» → «fi», «ﬂ» → «fl»
+    texto = re.sub(r'<[^<>\n]{3,400}>\s*', '', texto)       # notas del compilador: «<Ver en Jurisprudencia…>»
     lineas = [l.rstrip() for l in texto.replace('\r\n', '\n').replace('\r', '\n').split('\n')]
     lineas = [l for l in lineas if not any(r.search(l) for r in RUIDO)]
     # Títulos de capítulo («CAPÍTULO V») y su nombre en mayúsculas («INSTRUMENTOS ARCHIVÍSTICOS»).
@@ -182,7 +201,10 @@ def _epigrafe(texto):
     """Título corto del artículo («Instrumentos archivísticos para la gestión documental») si lo tiene."""
     m = re.match(r'([A-ZÁÉÍÓÚÑ][^.\n]{2,140}?)\.\s+(?=\S)', texto)
     if m and not re.search(r'\b(será|serán|deberá|deberán|podrá|podrán|es|son|tiene|tendrá|se)\b', m.group(1)[:60]):
-        return m.group(1).strip(), texto[m.end():].strip()
+        titulo = m.group(1).strip()
+        if titulo.isupper():                     # «ÁMBITO DE APLICACIÓN» → «Ámbito de aplicación»
+            titulo = titulo.capitalize()
+        return titulo, texto[m.end():].strip()
     return '', texto.strip()
 
 
@@ -190,6 +212,12 @@ def dividir_articulos(texto):
     """Lista de artículos [{numero, titulo, texto}] en el orden del documento. Si un número aparece varias
     veces, se conserva la primera aparición con texto completo: las siguientes suelen ser el texto anterior
     de un artículo modificado; si la primera es solo una entrada de índice, se reemplaza."""
+    # Líneas que se repiten muchas veces (membretes y pies de página que quedaron en el texto).
+    from collections import Counter
+    veces = Counter(l.strip() for l in texto.split('\n') if len(l.strip()) >= 8)
+    repetidas = {l for l, n in veces.items() if n >= 12 and not PATRON_ARTICULO.match(l)}
+    if repetidas:
+        texto = '\n'.join(l for l in texto.split('\n') if l.strip() not in repetidas)
     marcas = list(PATRON_ARTICULO.finditer(texto))
     articulos, posicion = [], {}
     for i, m in enumerate(marcas):
@@ -198,19 +226,48 @@ def dividir_articulos(texto):
         nota = NOTAS_EDITORIALES.search(cuerpo)
         if nota:
             cuerpo = cuerpo[:nota.start()]
+        cierre = CIERRE.search(cuerpo)
+        if cierre:                    # firmas: la norma terminó; lo que sigue son notas, sentencias o anexos
+            cuerpo = cuerpo[:cierre.start()]
+            ultimo = True
+        else:
+            ultimo = False
         cuerpo = _limpiar(cuerpo)
+        # Título de la sección siguiente que quedó al final («Planeación de la función archivística»).
+        lineas = cuerpo.split('\n')
+        while len(lineas) > 1 and len(lineas[-1]) < 90 and not lineas[-1].rstrip().endswith(('.', ';', ':', ')', '”', '"')) \
+                and not INICIO_LISTA.match(lineas[-1]):
+            lineas.pop()
+        cuerpo = '\n'.join(lineas)
         if len(cuerpo) < 15:
+            if ultimo:
+                break
             continue
         numero = m.group(1) + (' bis' if m.group(2) else '')
+        # Errata de la fuente: un número repetido que encaja como el siguiente («Artículo 5» después del 14 es el 15).
+        if numero in posicion and numero.isdigit() and articulos and articulos[-1]['numero'].isdigit():
+            siguiente = str(int(articulos[-1]['numero']) + 1)
+            despues = marcas[i + 1].group(1) if i + 1 < len(marcas) else ''
+            if siguiente not in posicion and siguiente.endswith(numero) and despues == str(int(siguiente) + 1):
+                numero = siguiente
         titulo, cuerpo = _epigrafe(cuerpo)
         art = {'numero': numero, 'titulo': titulo, 'texto': cuerpo}
         if numero in posicion:
             previo = articulos[posicion[numero]]
             if len(previo['texto']) < 80 and len(cuerpo) > len(previo['texto']):
                 articulos[posicion[numero]] = art
+            if ultimo:
+                break
             continue
         posicion[numero] = len(articulos)
         articulos.append(art)
+        if ultimo:
+            break
+    # Si casi todos los artículos tienen número simple (1, 2, 3…), los numerados con puntos son citas de otra
+    # norma o numerales de un anexo, no artículos propios.
+    simples = sum(1 for a in articulos if '.' not in a['numero'])
+    if articulos and simples >= 0.6 * len(articulos):
+        articulos = [a for a in articulos if '.' not in a['numero']]
     return articulos
 
 
