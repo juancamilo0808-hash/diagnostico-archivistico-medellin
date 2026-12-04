@@ -669,7 +669,7 @@ def censo():
                     respuestas[h['campo']] = [respuestas[h['campo']]] if respuestas[h['campo']] else []
         sector = request.form.get('sector', '')
         if sector == 'Otro' and request.form.get('sector_otro', '').strip():
-            sector = f"Otro: {request.form.get('sector_otro', '').strip()}"
+            sector = f"Otros sectores: {request.form.get('sector_otro', '').strip()}"
         respuestas.update({
             'version': cq.VERSION,
             'codigo_entidad': codigo_entidad,
