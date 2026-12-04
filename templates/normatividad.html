@@ -18,6 +18,11 @@
   .nm-group { margin-bottom:1.6rem; scroll-margin-top:90px; }
   .nm-gt { display:flex; align-items:center; gap:.6rem; font-size:1.1rem; font-weight:800; color:var(--cda-blue-dark,#092947); margin:0 0 .8rem; }
   .nm-gt span { display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; border-radius:50%; background:#0b2d50; color:#fff; font-size:.9rem; }
+  .nm-buscar { background:#fff; border:1px solid var(--cda-border,#dce4ec); border-left:5px solid var(--cda-blue-dark,#092947); border-radius:18px; padding:1.2rem 1.3rem; margin-bottom:1.8rem; }
+  .nm-buscar h2 { font-size:1.1rem; font-weight:800; color:var(--cda-blue-dark,#092947); margin:0 0 .7rem; }
+  .nm-buscar-f { display:flex; gap:.5rem; margin-bottom:.5rem; }
+  .nm-buscar-f input { flex:1; min-width:0; border-radius:12px; padding:.65rem 1rem; }
+  .nm-buscar-f button { border-radius:12px; font-weight:700; padding:.65rem 1.2rem; }
   @media (max-width: 767.98px) { .nm-grid { grid-template-columns:1fr; } }
 </style>
 <section class="nm-hero"><div class="container">
@@ -26,6 +31,15 @@
   <p>Normas que orientan la gestión documental y la función archivística, ordenadas de mayor a menor jerarquía: leyes, decretos, actos de autoridades nacionales, normas distritales, circulares y referentes técnicos.</p>
 </div></section>
 <div class="container nm-wrap">
+  <section class="nm-buscar" aria-labelledby="nm-buscar-t">
+    <h2 id="nm-buscar-t"><i class="bi bi-search me-2" aria-hidden="true"></i>Buscar una norma o un artículo</h2>
+    <form class="nm-buscar-f" method="get" action="{{ url_for('buscar') }}" role="search">
+      <label class="visually-hidden" for="nm-q">Norma, artículo o tema</label>
+      <input class="form-control" id="nm-q" name="q" maxlength="80" placeholder="Ej.: artículo 2.8.2.5.8 · Ley 594 · artículo 11 Ley 594 · tablas de retención">
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+    <p class="mb-0 small text-secondary">Escriba el número del artículo, el nombre de la norma o un tema. {% if textos %}El texto de {{ textos|length }} norma{{ 's' if textos|length != 1 }} está disponible artículo por artículo.{% endif %}</p>
+  </section>
   {% for n, nombre in niveles.items() %}{% set grupo = normatividad|selectattr('nivel', 'equalto', n)|list %}{% if grupo %}
   <section class="nm-group" id="nivel-{{ n }}" aria-labelledby="nivel-{{ n }}-t">
     <h2 class="nm-gt" id="nivel-{{ n }}-t"><span>{{ n }}</span>{{ nombre }}</h2>

@@ -25,25 +25,75 @@
   .bs-acciones { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .35rem; font-size: .85rem; }
   .bs-acciones a { font-weight: 600; }
   .bs-vacio ul { margin-bottom: 0; }
+  .bs-norma { margin-top: 1.1rem; padding: 1rem 1.15rem; border: 1px solid #d9e4ef; border-left: 5px solid var(--cda-blue-dark);
+              border-radius: 12px; background: #f6f9fc; }
+  .bs-norma h2 { font-size: 1.2rem; font-weight: 800; margin: .15rem 0 .35rem; }
+  .bs-norma h2 a { color: var(--cda-blue-dark); }
+  .bs-ir { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .4rem 0 .2rem; }
+  .bs-ir label { font-weight: 700; font-size: .9rem; }
+  .bs-ir input { width: 11rem; border-radius: 8px; }
+  .bs-aviso { margin-top: 1rem; padding: .85rem 1rem; border-radius: 12px; background: #fff8e6; border: 1px solid #f0dca8; }
+  .bs-compilado { color: var(--cda-blue-dark); letter-spacing: .04em; }
 </style>
 <section class="tp-hero"><div class="container">
   <div class="k">Buscador</div>
   <h1>Buscar en el micrositio</h1>
-  <p>Encuentre páginas, normas y sus artículos, actas del Consejo, planes e informes, y las TRD y TVD convalidadas por entidad o NIT.</p>
+  <p>Encuentre leyes, decretos y acuerdos y cualquiera de sus artículos, además de páginas, actas del Consejo, planes e informes, y las TRD y TVD convalidadas por entidad o NIT.</p>
 </div></section>
 <div class="container tp-wrap">
   <section class="tp-card">
     <form class="bs-form" method="get" action="{{ url_for('buscar') }}" role="search">
       <label class="visually-hidden" for="bs-q">Palabras para buscar</label>
       <input class="form-control" type="search" id="bs-q" name="q" value="{{ consulta }}" maxlength="80"
-             placeholder="Ej.: artículo 2.8.2.5.8, TRD, transferencias, Ley 594, nombre o NIT de una entidad" {% if not consulta %}autofocus{% endif %}>
+             placeholder="Ej.: Ley 594, artículo 2.8.2.5.8, Decreto 1080, TRD, nombre o NIT de una entidad" {% if not consulta %}autofocus{% endif %}>
       <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar</button>
     </form>
 
     {% if consulta %}
       {% if corta %}
         <p class="mt-3 mb-0">Escriba al menos dos letras o un número para buscar.</p>
-      {% elif total %}
+      {% else %}
+        {% for n in destacadas %}
+        <section class="bs-norma" aria-labelledby="bs-norma-{{ loop.index }}">
+          <div class="bs-tipo"><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Norma{% if n.estado %} · {{ n.estado }}{% endif %}</div>
+          <h2 id="bs-norma-{{ loop.index }}">{% if n.id %}<a href="{{ url_for('norma_articulos', texto_id=n.id) }}">{{ n.titulo }}</a>{% else %}{{ n.titulo }}{% endif %}</h2>
+          {% if n.descripcion %}<p class="mb-2">{{ n.descripcion }}</p>{% endif %}
+          {% if n.id %}
+          <form class="bs-ir" method="get" action="{{ url_for('norma_ir', texto_id=n.id) }}">
+            <label for="bs-ir-{{ loop.index }}">Ir al artículo</label>
+            <input class="form-control form-control-sm" id="bs-ir-{{ loop.index }}" name="n" inputmode="decimal" placeholder="Ej.: {{ '2.8.2.5.8' if 'Decreto 1080' in n.titulo else '11' }}" maxlength="30">
+            <button class="btn btn-sm btn-primary" type="submit">Abrir<span class="visually-hidden"> el artículo de {{ n.titulo }}</span></button>
+          </form>
+          {% endif %}
+          <div class="bs-acciones">
+            {% if n.id %}<a href="{{ url_for('norma_articulos', texto_id=n.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Ver sus {{ '{:,}'.format(n.total).replace(',', '.') }} artículos</a>
+            {% elif n.preparando %}<span class="text-muted"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>El texto por artículos se está preparando; intente de nuevo en unos minutos.</span>{% endif %}
+            {% if n.web %}<a href="{{ n.web }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Fuente oficial<span class="visually-hidden"> de {{ n.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+            {% if n.pdf %}<a href="{{ n.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>PDF<span class="visually-hidden"> de {{ n.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+          </div>
+        </section>
+        {% endfor %}
+
+        {% if ref and not destacadas %}
+        <div class="bs-aviso" role="status">
+          <p class="mb-1"><strong>{{ art_ref|capitalize }} {{ nombre_ref }} no está en el micrositio como texto propio.</strong>
+          {% if compilados %}{% if numero and exactos %}Su artículo {{ numero }} quedó compilado en la norma que aparece abajo.{% else %}Sus artículos quedaron compilados en otra norma; abajo aparecen los que {{ 'lo' if art_ref == 'el' else 'la' }} recogen.{% endif %}{% endif %}</p>
+          <p class="mb-0 small">Puede {{ 'consultarlo' if art_ref == 'el' else 'consultarla' }} en:
+            {% for nombre, url in repositorios %}<a href="{{ url }}" target="_blank" rel="noopener">{{ nombre }}<span class="visually-hidden"> (abre en una pestaña nueva)</span></a>{{ ' · ' if not loop.last }}{% endfor %}</p>
+        </div>
+        {% elif numero and not exactos %}
+        <div class="bs-aviso" role="status">
+          {% if destacadas and destacadas[0].id %}
+          <p class="mb-0">{{ destacadas[0].titulo }} no tiene un artículo {{ numero }} en el texto del micrositio. Revise el número o abra el <a href="{{ url_for('norma_articulos', texto_id=destacadas[0].id) }}">índice de sus artículos</a>.</p>
+          {% elif preparando or not hay_textos %}
+          <p class="mb-0"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Los textos de las normas se están preparando para la búsqueda por artículo. Intente de nuevo en unos minutos.</p>
+          {% else %}
+          <p class="mb-0">El artículo {{ numero }} no está en las normas del micrositio. Si sabe de qué norma es, escríbala también (por ejemplo: «artículo {{ numero }} {{ 'Decreto 1080' if '.' in numero else 'Ley 594' }}»).</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if total %}
         <p class="mt-3 mb-0" role="status">
           {{ total }} resultado{{ 's' if total != 1 }} para «<strong>{{ consulta }}</strong>».
           {% if parcial %}Ninguna sección tiene todas las palabras; se muestran las que tienen alguna.{% endif %}
@@ -57,13 +107,10 @@
           {% endfor %}
         </nav>
         {% endif %}
-        {% if numero and not exactos %}
-        <p class="small mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>El artículo {{ numero }} no está en los textos de normas cargados en el micrositio{% if not hay_textos %} (todavía no hay textos cargados){% endif %}. Puede consultarlo en la fuente oficial desde <a href="{{ url_for('normatividad') }}">Normatividad</a>.</p>
-        {% endif %}
         <ul class="bs-lista mt-2">
           {% for r in resultados %}
           <li class="bs-item">
-            <div class="bs-tipo"><i class="bi {{ tipos[r.tipo][1] }} me-1" aria-hidden="true"></i>{{ tipos[r.tipo][0] }}</div>
+            <div class="bs-tipo"><i class="bi {{ tipos[r.tipo][1] }} me-1" aria-hidden="true"></i>{{ tipos[r.tipo][0] }}{% if r.compilado %} · <span class="bs-compilado">Recoge {{ art_ref }} {{ nombre_ref }}</span>{% endif %}</div>
             <h2><a href="{{ r.url }}">{{ r.titulo }}</a></h2>
             {% if r.tipo == 'pagina' and r.titulo != r.pagina %}<div class="bs-donde">En: {{ r.pagina }}</div>{% endif %}
             {% if r.fragmento %}<p class="bs-frag">{{ r.fragmento }}</p>{% endif %}
@@ -77,17 +124,19 @@
           </li>
           {% endfor %}
         </ul>
-      {% else %}
+        {% elif not destacadas and not ref %}
         <div class="bs-vacio mt-3" role="status">
           <p>No se encontraron resultados para «<strong>{{ consulta }}</strong>».</p>
-          {% if numero %}<p>El artículo {{ numero }} no está en los textos de normas cargados en el micrositio{% if not hay_textos %} (todavía no hay textos cargados){% endif %}. Puede consultarlo en la fuente oficial desde <a href="{{ url_for('normatividad') }}">Normatividad</a>.</p>{% endif %}
           <ul>
             <li>Revise la ortografía o use menos palabras.</li>
-            <li>Pruebe con palabras más generales, como «actas», «convalidación» o «transferencias».</li>
+            <li>Para una norma, escriba su tipo y número: «Ley 594», «Decreto 1080 de 2015».</li>
+            <li>Para un artículo, escriba «artículo» y el número, y si quiere la norma: «artículo 11 Ley 594».</li>
             <li>Para una entidad, escriba su nombre o su NIT sin dígito de verificación.</li>
           </ul>
         </div>
+        {% endif %}
       {% endif %}
+      {% if es_admin %}<p class="small mt-3 mb-0"><a href="{{ url_for('admin_normas_buscador') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i>Estado de los textos de normas</a></p>{% endif %}
     {% else %}
       <p class="mt-3 mb-1 fw-semibold">Accesos frecuentes</p>
       <div class="bs-chips mt-1">

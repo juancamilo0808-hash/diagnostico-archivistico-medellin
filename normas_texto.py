@@ -1,9 +1,15 @@
 """Texto de las normas por artículo, para el buscador del micrositio.
 
-La administración carga el PDF (o un .txt) con el texto oficial de una norma; aquí se extrae el texto
-y se divide en artículos («ARTÍCULO 2.8.2.5.8. Instrumentos archivísticos…», «Artículo 11.», «ART. 12o.»).
+El micrositio descarga por sí solo el texto oficial de cada norma desde su fuente (Repositorio Normativo
+del Archivo General de la Nación, Gestor Normativo de Función Pública, SUIN-Juriscol o el normograma de la
+entidad que la expidió), extrae el texto y lo divide en artículos («ARTÍCULO 2.8.2.5.8. Instrumentos
+archivísticos…», «Artículo 11.», «ART. 12o.»). Si ninguna fuente responde, la administración puede cargar
+el PDF o un .txt.
 """
 import re
+import unicodedata
+import urllib.request
+from html.parser import HTMLParser
 from io import BytesIO
 
 # Encabezado de artículo al comienzo de una línea. El número puede llevar puntos (2.8.2.5.8), «°», «o» o «bis».
@@ -15,14 +21,123 @@ RUIDO = [
     re.compile(r'^\s*https?://\S+\s*$', re.I),
     re.compile(r'(gestor\s*normativo|funcionpublica\.gov\.co|suin-juriscol|archivogeneral\.gov\.co)', re.I),
     re.compile(r'^\s*\d{1,2}/\d{1,2}/\d{2,4},?\s+\d{1,2}:\d{2}', re.I),   # fecha y hora de impresión del navegador
+    # PDF del Repositorio Normativo del AGN y del Gestor Normativo de Función Pública
+    re.compile(r'Este PDF fue generado por el Repositorio Normativo', re.I),
+    re.compile(r'^\s*General de la Naci[oó]n el \d{2}-\d{2}-\d{4}', re.I),
+    re.compile(r'^\s*-*\s*(LEY|DECRETO|ACUERDO|RESOLUCI[ÓO]N|CIRCULAR)\b[^|\n]{0,60}\|\s*\d+\s*$', re.I),
+    re.compile(r'^\s*(NOTAS DE VIGENCIA|Vigente|Ver en SUIN-JURISCOL|Ir al inicio|Inicio|Documento PDF Imprimir)\s*$', re.I),
+    re.compile(r'EVA - Gestor Normativo|Departamento Administrativo de la Funci[oó]n P[uú]blica$', re.I),
+    re.compile(r'^\s*--\s*$'),
+    re.compile(r'^\s*\((Ver|V[ée]ase|Consultar)\b[^()]*(\([^()]*\)[^()]*)*\)\s*$', re.I),   # remisiones del editor: «(Ver Sentencia C-274 de 2013)»
 ]
+# Fuentes oficiales del texto de cada norma, en el orden en que se intentan. La clave es el nombre de la norma
+# tal como aparece en la página de Normatividad.
+_FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
+FUENTES_OFICIALES = {
+    'Ley 594 de 2000': [
+        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/ley-594-de-2000/?pdf=41'),
+        ('Función Pública', _FP + 'norma.php?i=4275'),
+        ('SUIN-Juriscol', 'https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/1663152'),
+    ],
+    'Ley 1581 de 2012': [
+        ('Función Pública', _FP + 'norma.php?i=49981'),
+        ('Función Pública', _FP + 'norma_pdf.php?i=49981'),
+    ],
+    'Ley 1712 de 2014': [
+        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/ley-1712-de-2014/?pdf=418'),
+        ('Función Pública', _FP + 'norma.php?i=56882'),
+        ('SUIN-Juriscol', 'https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/1687091'),
+    ],
+    'Decreto 1080 de 2015': [
+        ('Función Pública', _FP + 'norma.php?i=76833'),
+        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/decreto-1080-de-2015/?pdf=33'),
+        ('Función Pública', _FP + 'norma_pdf.php?i=76833'),
+    ],
+    'Resolución MinTIC 1519 de 2020': [
+        ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm'),
+    ],
+    'Acuerdo No. 001 de 2024': [
+        ('Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/wp-content/uploads/2024/04/2024-02_29_AcuerdoAGN-FIRMADO.pdf'),
+    ],
+}
+# Repositorios oficiales para consultar las normas que no están en el micrositio.
+REPOSITORIOS = [
+    ('Repositorio Normativo del Archivo General de la Nación', 'https://normativa.archivogeneral.gov.co/'),
+    ('Gestor Normativo de Función Pública', 'https://www.funcionpublica.gov.co/eva/gestornormativo/'),
+    ('SUIN-Juriscol (Ministerio de Justicia)', 'https://www.suin-juriscol.gov.co/'),
+]
+# Nombres con que se conoce una norma.
+ALIAS = {
+    'ley general de archivos': 'Ley 594 de 2000',
+    'ley de transparencia': 'Ley 1712 de 2014',
+    'ley de proteccion de datos': 'Ley 1581 de 2012', 'habeas data': 'Ley 1581 de 2012',
+    'decreto unico reglamentario del sector cultura': 'Decreto 1080 de 2015', 'dur cultura': 'Decreto 1080 de 2015',
+    'acuerdo unico de la funcion archivistica': 'Acuerdo No. 001 de 2024',
+}
+
+# Notas editoriales que algunas compilaciones ponen después del texto del artículo: se dejan por fuera.
+NOTAS_EDITORIALES = re.compile(r'(?m)^\s*(Notas? de Vigencia|Resumen de Notas de Vigencia|Concordancias|Jurisprudencia( Vigencia| Concordante)?|'
+                               r'Legislaci[oó]n Anterior|Notas del Editor|Doctrina Concordante)\s*:?\s*$', re.I)
 # Títulos de capítulo o sección que quedan entre un artículo y el siguiente.
 ENCABEZADO_SECCION = re.compile(r'^\s*(LIBRO|PARTE|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N|SUBSECCI[ÓO]N)\s+([IVXLC]+|\d+|[ÚU]NIC[OA])\b', re.I)
+# Línea que empieza un término definido («Archivo total. Concepto que…»), típico de los artículos de definiciones.
+TERMINO_DEFINIDO = re.compile(r'^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+(?: [a-záéíóúñüA-ZÁÉÍÓÚÑ]+){0,5}\.\s+[A-ZÁÉÍÓÚÑ]')
 INICIO_LISTA = re.compile(r'^\s*([a-zA-Z]\)|\d{1,2}[.)]|[ivxIVX]{1,5}\)|[-•·]\s|PAR[ÁA]GRAFO|Par[áa]grafo)')
 
 
+class _TextoHTML(HTMLParser):
+    """Texto de una página HTML, con un salto de línea por párrafo, título, fila o elemento de lista."""
+    BLOQUES = {'p', 'div', 'br', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr', 'table', 'section', 'article', 'blockquote'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.partes, self.omitir = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style', 'noscript', 'head'):
+            self.omitir += 1
+        elif tag in self.BLOQUES:
+            self.partes.append('\n')
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style', 'noscript', 'head'):
+            self.omitir = max(self.omitir - 1, 0)
+        elif tag in self.BLOQUES:
+            self.partes.append('\n')
+
+    def handle_data(self, data):
+        if not self.omitir:
+            self.partes.append(data.replace('\n', ' '))
+
+
+def texto_de_html(html):
+    lector = _TextoHTML()
+    lector.feed(html)
+    return ''.join(lector.partes)
+
+
+def descargar(url, limite=25 * 1024 * 1024, tiempo=120):
+    """Descarga el texto oficial de una norma (PDF o página HTML) desde su fuente."""
+    pedido = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; MicrositioCDA-Medellin/1.0)',
+                                                  'Accept': 'application/pdf,text/html;q=0.9,*/*;q=0.5'})
+    with urllib.request.urlopen(pedido, timeout=tiempo) as r:
+        datos = r.read(limite + 1)
+    if len(datos) > limite:
+        raise ValueError('El archivo de la fuente supera el tamaño permitido.')
+    return datos
+
+
 def extraer_texto(datos, nombre=''):
-    """Texto plano del archivo: PDF con texto (no escaneado) o .txt en UTF-8 o Latin-1."""
+    """Texto plano del archivo: PDF con texto (no escaneado), página HTML o .txt en UTF-8 o Latin-1."""
+    cabeza = datos[:2000].lower()
+    if not datos.startswith(b'%PDF') and (b'<html' in cabeza or b'<!doctype html' in cabeza or nombre.lower().endswith(('.htm', '.html'))):
+        m = re.search(rb'charset=["\']?([\w-]+)', cabeza)
+        codificacion = m.group(1).decode() if m else 'utf-8'
+        try:
+            html = datos.decode(codificacion)
+        except (LookupError, UnicodeDecodeError):
+            html = datos.decode('latin-1')
+        return texto_de_html(html)
     if nombre.lower().endswith('.txt') or not datos.startswith(b'%PDF'):
         for codificacion in ('utf-8-sig', 'cp1252', 'latin-1'):
             try:
@@ -52,7 +167,7 @@ def _limpiar(texto):
                 salida.append('')
             continue
         if salida and salida[-1] and not INICIO_LISTA.match(limpia) and not salida[-1].endswith((':', ';')) \
-                and not (salida[-1].endswith('.') and limpia[:1].isupper() and len(salida[-1]) < 60):
+                and not (salida[-1].endswith('.') and limpia[:1].isupper() and (len(salida[-1]) < 60 or TERMINO_DEFINIDO.match(limpia))):
             anterior = salida[-1]
             if anterior.endswith('-') and not anterior.endswith(' -'):
                 salida[-1] = anterior[:-1] + limpia          # palabra cortada con guion al final de la línea
@@ -60,7 +175,7 @@ def _limpiar(texto):
                 salida[-1] = anterior + ' ' + limpia
         else:
             salida.append(limpia)
-    return '\n'.join(salida).strip()
+    return '\n'.join(l for l in salida if l).strip()     # un párrafo por línea
 
 
 def _epigrafe(texto):
@@ -73,12 +188,17 @@ def _epigrafe(texto):
 
 def dividir_articulos(texto):
     """Lista de artículos [{numero, titulo, texto}] en el orden del documento. Si un número aparece varias
-    veces (índices o referencias), se conserva el texto más completo."""
+    veces, se conserva la primera aparición con texto completo: las siguientes suelen ser el texto anterior
+    de un artículo modificado; si la primera es solo una entrada de índice, se reemplaza."""
     marcas = list(PATRON_ARTICULO.finditer(texto))
     articulos, posicion = [], {}
     for i, m in enumerate(marcas):
         fin = marcas[i + 1].start() if i + 1 < len(marcas) else len(texto)
-        cuerpo = _limpiar(texto[m.end():fin])
+        cuerpo = texto[m.end():fin]
+        nota = NOTAS_EDITORIALES.search(cuerpo)
+        if nota:
+            cuerpo = cuerpo[:nota.start()]
+        cuerpo = _limpiar(cuerpo)
         if len(cuerpo) < 15:
             continue
         numero = m.group(1) + (' bis' if m.group(2) else '')
@@ -86,7 +206,7 @@ def dividir_articulos(texto):
         art = {'numero': numero, 'titulo': titulo, 'texto': cuerpo}
         if numero in posicion:
             previo = articulos[posicion[numero]]
-            if len(cuerpo) > len(previo['texto']):
+            if len(previo['texto']) < 80 and len(cuerpo) > len(previo['texto']):
                 articulos[posicion[numero]] = art
             continue
         posicion[numero] = len(articulos)
@@ -101,3 +221,78 @@ def numero_consultado(consulta):
         return m.group(1) + (' bis' if m.group(2) else '')
     m = re.search(r'(?<![\d.])(\d+(?:\.\d+){2,})(?![\d.])', consulta or '')
     return m.group(1) if m else None
+
+
+def texto_desde_fuentes(fuentes, descargar_url=None):
+    """Descarga el texto de la primera fuente que responda con artículos. Devuelve (artículos, nombre de la
+    fuente, dirección) y la lista de fallas de las fuentes anteriores."""
+    descargar_url = descargar_url or descargar
+    fallas = []
+    for nombre, url in fuentes:
+        try:
+            datos = descargar_url(url)
+            articulos = dividir_articulos(extraer_texto(datos, url.split('?')[0]))
+        except Exception as e:
+            fallas.append(f'{nombre}: {type(e).__name__} {str(e)[:80]}'.strip())
+            continue
+        if len(articulos) >= 3:
+            return (articulos, nombre, url), fallas
+        fallas.append(f'{nombre}: no se encontraron artículos en el documento')
+    return None, fallas
+
+
+def _plano(texto):
+    texto = unicodedata.normalize('NFKD', (texto or '').lower())
+    return ''.join(c for c in texto if not unicodedata.combining(c))
+
+
+_TIPOS = r'(ley|decreto|acuerdo|resolucion|circular|directiva|ordenanza)'
+PATRON_NORMA = re.compile(
+    _TIPOS + r'\b(?:\s+(?:distrital|nacional|municipal|externa|interna|conjunta|mintic|agn|no\.?|n\.?\s*[o°º]\.?|numero|nro\.?))*\s*'
+    r'(\d{1,5})(?:\s*(?:de|del|/|-)\s*(?:\d{1,2}\s+de\s+[a-z]+\s+de\s+)?((?:19|20)\d{2}))?\b')
+
+
+def norma_consultada(consulta):
+    """Norma que nombra la búsqueda: «ley 594», «Decreto 1080 de 2015», «acuerdo No. 001 de 2024»,
+    «ley general de archivos». Devuelve {'tipo', 'numero', 'anio'} o None."""
+    plano = _plano(consulta)
+    for alias, norma in ALIAS.items():
+        if alias in plano:
+            return dict(datos_norma(norma), resto=plano.replace(alias, ' '))
+    m = PATRON_NORMA.search(plano)
+    if not m:
+        return None
+    return {'tipo': m.group(1), 'numero': str(int(m.group(2))), 'anio': m.group(3), 'escrito': m.group(2),
+            'resto': plano[:m.start()] + ' ' + plano[m.end():]}     # lo que se busca dentro de la norma
+
+
+def datos_norma(titulo):
+    m = PATRON_NORMA.search(_plano(titulo))
+    return {'tipo': m.group(1), 'numero': str(int(m.group(2))), 'anio': m.group(3)} if m else None
+
+
+def coincide_norma(titulo, ref):
+    """¿El nombre de la norma corresponde a la norma consultada? El año solo se compara si se escribió."""
+    if not ref:
+        return False
+    propia = datos_norma(titulo)
+    return bool(propia and propia['tipo'] == ref['tipo'] and propia['numero'] == ref['numero']
+                and (not ref['anio'] or propia['anio'] == ref['anio']))
+
+
+def nombre_norma(ref):
+    nombres = {'ley': 'Ley', 'decreto': 'Decreto', 'acuerdo': 'Acuerdo', 'resolucion': 'Resolución', 'circular': 'Circular',
+               'directiva': 'Directiva', 'ordenanza': 'Ordenanza'}
+    return f"{nombres[ref['tipo']]} {ref.get('escrito') or ref['numero']}" + (f" de {ref['anio']}" if ref['anio'] else '')
+
+
+def compilado_en(texto, ref, numero):
+    """¿El artículo cita como origen el «artículo N» (o, sin número, cualquier artículo) de la norma consultada?
+    Los decretos únicos reglamentarios terminan cada artículo con su origen: «(Decreto 2609 de 2012, artículo 8)»."""
+    if not ref:
+        return False
+    tipo = {'resolucion': 'resoluci[oó]n'}.get(ref['tipo'], ref['tipo'])
+    anio = ref['anio'] or r'\d{4}'
+    patron = (rf'\(\s*{tipo}\s+(?:n[uú]mero\s+|No\.?\s*)?0*{ref["numero"]}\s+de\s+{anio}\s*,?\s*'
+              rf'(?:art[íi]culos?|art\.)\s+' + (rf'(?:[\d°º,\s]*\by\s+)?{re.escape(numero)}(?:[°º]|o\b)?(?![\d.])' if numero else r'\d'))
+    return re.search(patron, texto or '', re.I) is not None

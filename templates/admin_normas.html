@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Textos de normas para el buscador · Administración{% endblock %}
+{% block title %}Textos de normas del buscador · Administración{% endblock %}
 {% block content %}
 {% if procesando %}<meta http-equiv="refresh" content="6">{% endif %}
 <style>
@@ -7,77 +7,87 @@
   .ad-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
   .ad-card { background:#fff; border:1px solid #e4ebf1; border-radius:16px; }
   .ad-card .form-label { font-size:.82rem; font-weight:700; margin-bottom:.25rem; }
-  .nt-estado { font-size:.75rem; font-weight:800; padding:.15rem .55rem; border-radius:999px; }
+  .nt-estado { font-size:.75rem; font-weight:800; padding:.15rem .55rem; border-radius:999px; white-space:nowrap; }
   .nt-listo { background:#dcf3e6; color:#1d6b3f; } .nt-procesando { background:#fff1c2; color:#7a5a00; } .nt-error { background:#fbe2e2; color:#a3261f; }
 </style>
 <div class="container-fluid px-lg-5 py-4">
   <section class="ad-hero mb-4">
     <div class="k">ADMINISTRACIÓN · BUSCADOR</div>
-    <h1 class="h3 fw-bold mb-1">Textos de normas para buscar por artículo</h1>
-    <p class="mb-0 opacity-75">Cargue el texto oficial de una norma y el buscador del micrositio podrá mostrar cada artículo, por ejemplo «artículo 2.8.2.5.8».</p>
+    <h1 class="h3 fw-bold mb-1">Textos de normas del buscador</h1>
+    <p class="mb-0 opacity-75">El micrositio descarga solo el texto oficial de cada norma desde su fuente, lo divide por artículos y lo renueva cada 30 días. No es necesario cargar archivos.</p>
   </section>
   {% from '_admin_nav.html' import admin_nav %}
-  {% call admin_nav('publicaciones') %}<a class="accion" href="{{ url_for('normatividad') }}" target="_blank" rel="noopener">Ver Normatividad <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endcall %}
-  <div class="row g-4">
-    <div class="col-xl-5">
-      <form class="ad-card p-4" method="post" enctype="multipart/form-data">
-        <h2 class="h5 fw-bold mb-3">Cargar o reemplazar el texto de una norma</h2>
-        <div class="mb-3">
-          <label class="form-label" for="nt-norma">Norma</label>
-          <select class="form-select" id="nt-norma" name="norma" required>
-            <option value="">Seleccione</option>
-            {% for n in normas %}<option>{{ n }}</option>{% endfor %}
-            <option value="__otra">Otra norma…</option>
-          </select>
-        </div>
-        <div class="mb-3" id="nt-otra-caja" hidden>
-          <label class="form-label" for="nt-otra">Nombre de la norma</label>
-          <input class="form-control" id="nt-otra" name="norma_otra" maxlength="200" placeholder="Ej.: Acuerdo 004 de 2019 del AGN">
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="nt-fuente">Fuente oficial (enlace)</label>
-          <input class="form-control" id="nt-fuente" name="fuente" type="url" maxlength="500" placeholder="https://">
-          <div class="form-text">Si la norma está en Normatividad y deja este campo vacío, se usa el enlace que ya tiene.</div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="nt-archivo">Texto oficial (PDF o .txt)</label>
-          <input class="form-control" id="nt-archivo" name="archivo" type="file" accept=".pdf,.txt,application/pdf,text/plain" required>
-          <div class="form-text">Use el PDF descargado de la fuente oficial (Función Pública, SUIN-Juriscol o el AGN). Debe tener texto seleccionable; un PDF escaneado no sirve. Máximo 12 MB.</div>
-        </div>
-        <button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1" aria-hidden="true"></i>Cargar texto</button>
-      </form>
-      <div class="small text-secondary mt-3">El texto se divide solo por artículos. Revise el índice de cada norma después de cargarla: si falta un artículo o quedó unido a otro, cargue otra versión del texto.</div>
+  {% call admin_nav('normas') %}<a class="accion" href="{{ url_for('buscar') }}" target="_blank" rel="noopener">Ir al buscador <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endcall %}
+  <div class="ad-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">Normas con texto por artículo</h2>
+      <form method="post" action="{{ url_for('admin_descargar_normas') }}"><button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Actualizar todas desde la fuente</button></form>
     </div>
-    <div class="col-xl-7">
-      <div class="ad-card p-4">
-        <h2 class="h5 fw-bold mb-3">Normas cargadas</h2>
-        {% if textos %}
-        <div class="table-responsive"><table class="table align-middle mb-0">
-          <thead><tr><th scope="col">Norma</th><th scope="col">Estado</th><th scope="col">Artículos</th><th scope="col">Cargada</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
-          <tbody>
-          {% for t in textos %}
-            <tr>
-              <th scope="row">{{ t.norma }}<div class="small text-secondary fw-normal">{{ t.archivo_nombre }}</div>{% if t.mensaje %}<div class="small text-danger fw-normal">{{ t.mensaje }}</div>{% endif %}</th>
-              <td><span class="nt-estado nt-{{ t.estado }}">{{ {'listo': 'Lista', 'procesando': 'Procesando…', 'error': 'Con error'}[t.estado] }}</span></td>
-              <td>{{ t.total_articulos or '—' }}</td>
-              <td class="small">{{ t.cargado|hora_col('%d/%m/%Y %H:%M') if t.cargado }}</td>
-              <td>
-                <div class="d-flex flex-wrap gap-1 justify-content-end">
-                {% if t.estado == 'listo' %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('norma_articulos', texto_id=t.id) }}" target="_blank" rel="noopener">Índice<span class="visually-hidden"> de {{ t.norma }}</span></a>{% endif %}
-                <form method="post" action="{{ url_for('admin_reprocesar_norma', texto_id=t.id) }}"><button class="btn btn-sm btn-outline-secondary" type="submit" title="Volver a dividir el texto por artículos">Reprocesar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
-                <form method="post" action="{{ url_for('admin_eliminar_norma', texto_id=t.id) }}" onsubmit="return confirm('¿Retirar del buscador el texto de {{ t.norma }}?');"><button class="btn btn-sm btn-outline-danger" type="submit">Retirar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-          </tbody>
-        </table></div>
-        {% else %}
-        <p class="mb-0 text-secondary">Todavía no hay normas cargadas. Mientras tanto, el buscador encuentra las normas por su nombre en Normatividad, pero no sus artículos.</p>
-        {% endif %}
-      </div>
-    </div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th scope="col">Norma</th><th scope="col">Estado</th><th scope="col">Artículos</th><th scope="col">Fuente</th><th scope="col">Actualizada</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+      {% for norma, t, fuentes in catalogo %}
+        <tr>
+          <th scope="row">{{ norma }}{% if t and t.mensaje %}<div class="small {{ 'text-danger' if t.estado == 'error' else 'text-secondary' }} fw-normal">{{ t.mensaje }}</div>{% endif %}</th>
+          <td>{% if t %}<span class="nt-estado nt-{{ t.estado }}">{{ {'listo': 'Lista', 'procesando': 'Descargando…', 'error': 'Sin texto'}[t.estado] }}</span>{% else %}<span class="nt-estado nt-procesando">Pendiente</span>{% endif %}</td>
+          <td>{{ '{:,}'.format(t.total_articulos).replace(',', '.') if t and t.total_articulos else '—' }}</td>
+          <td class="small">{% if t and t.origen %}<a href="{{ t.origen_url }}" target="_blank" rel="noopener">{{ t.origen }}</a>{% elif t and t.archivo_nombre %}Archivo cargado: {{ t.archivo_nombre }}{% else %}{{ fuentes|map(attribute=0)|unique|join(' · ') }}{% endif %}</td>
+          <td class="small">{{ t.actualizado|hora_col('%d/%m/%Y %H:%M') if t and t.estado == 'listo' and t.actualizado else '—' }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-1 justify-content-end">
+            {% if t and t.estado == 'listo' %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('norma_articulos', texto_id=t.id) }}" target="_blank" rel="noopener">Índice<span class="visually-hidden"> de {{ norma }}</span></a>{% endif %}
+            <form method="post" action="{{ url_for('admin_descargar_normas') }}"><input type="hidden" name="norma" value="{{ norma }}"><button class="btn btn-sm btn-outline-secondary" type="submit">Actualizar<span class="visually-hidden"> {{ norma }} desde la fuente</span></button></form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      {% for t in otros %}
+        <tr>
+          <th scope="row">{{ t.norma }}<div class="small text-secondary fw-normal">Archivo cargado: {{ t.archivo_nombre or '—' }}</div>{% if t.mensaje %}<div class="small text-danger fw-normal">{{ t.mensaje }}</div>{% endif %}</th>
+          <td><span class="nt-estado nt-{{ t.estado }}">{{ {'listo': 'Lista', 'procesando': 'Procesando…', 'error': 'Con error'}[t.estado] }}</span></td>
+          <td>{{ '{:,}'.format(t.total_articulos).replace(',', '.') if t.total_articulos else '—' }}</td>
+          <td class="small">{% if t.fuente %}<a href="{{ t.fuente }}" target="_blank" rel="noopener">Fuente oficial</a>{% else %}—{% endif %}</td>
+          <td class="small">{{ t.actualizado|hora_col('%d/%m/%Y %H:%M') if t.actualizado else '—' }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-1 justify-content-end">
+            {% if t.estado == 'listo' %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('norma_articulos', texto_id=t.id) }}" target="_blank" rel="noopener">Índice<span class="visually-hidden"> de {{ t.norma }}</span></a>{% endif %}
+            <form method="post" action="{{ url_for('admin_reprocesar_norma', texto_id=t.id) }}"><button class="btn btn-sm btn-outline-secondary" type="submit">Reprocesar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
+            <form method="post" action="{{ url_for('admin_eliminar_norma', texto_id=t.id) }}" onsubmit="return confirm('¿Retirar del buscador el texto de {{ t.norma }}?');"><button class="btn btn-sm btn-outline-danger" type="submit">Retirar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="small text-secondary mt-3 mb-0">Fuentes, en este orden: Repositorio Normativo del Archivo General de la Nación, Gestor Normativo de Función Pública, SUIN-Juriscol y el normograma de la entidad que expidió la norma. Si una no responde, se usa la siguiente.</p>
   </div>
+  <details class="ad-card p-4">
+    <summary class="fw-bold">Cargar un texto a mano (solo si ninguna fuente responde, o para otra norma)</summary>
+    <form class="mt-3" method="post" enctype="multipart/form-data" style="max-width:640px">
+      <div class="mb-3">
+        <label class="form-label" for="nt-norma">Norma</label>
+        <select class="form-select" id="nt-norma" name="norma" required>
+          <option value="">Seleccione</option>
+          {% for n in normas %}<option>{{ n }}</option>{% endfor %}
+          <option value="__otra">Otra norma…</option>
+        </select>
+      </div>
+      <div class="mb-3" id="nt-otra-caja" hidden>
+        <label class="form-label" for="nt-otra">Nombre de la norma</label>
+        <input class="form-control" id="nt-otra" name="norma_otra" maxlength="200" placeholder="Ej.: Ley 1409 de 2010">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="nt-fuente">Fuente oficial (enlace)</label>
+        <input class="form-control" id="nt-fuente" name="fuente" type="url" maxlength="500" placeholder="https://">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="nt-archivo">Texto oficial (PDF o .txt)</label>
+        <input class="form-control" id="nt-archivo" name="archivo" type="file" accept=".pdf,.txt,application/pdf,text/plain" required>
+        <div class="form-text">PDF con texto seleccionable (no escaneado). Máximo 12 MB.</div>
+      </div>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1" aria-hidden="true"></i>Cargar texto</button>
+    </form>
+  </details>
 </div>
 <script>
   (function () {

@@ -2321,6 +2321,8 @@ class TextoNorma(db.Model):
     total_articulos = db.Column(db.Integer, default=0)
     cargado = db.Column(db.DateTime, default=datetime.now)
     actualizado = db.Column(db.DateTime, default=datetime.now)
+    origen = db.Column(db.String(120))       # fuente de la descarga automática (vacío: archivo cargado a mano)
+    origen_url = db.Column(db.String(500))
 
 
 class ConvalidacionCDA(db.Model):
@@ -2822,6 +2824,88 @@ def _textos_listos():
     return TextoNorma.query.filter_by(estado='listo').order_by(TextoNorma.norma).all()
 
 
+# Descarga automática de los textos oficiales: la primera visita después de cada arranque revisa, en segundo
+# plano, qué normas del catálogo (normas_texto.FUENTES_OFICIALES) no tienen texto o lo tienen hace más de
+# 30 días, y los descarga de su fuente. Nadie tiene que cargar archivos.
+TEXTOS_AUTOMATICOS = os.environ.get('TEXTOS_AUTOMATICOS', '1') != '0'
+_DESCARGA = {'iniciada': False}
+_DESCARGA_CANDADO = threading.Lock()
+
+
+def _requiere_descarga(t, forzar=False):
+    if t is None:
+        return True
+    edad = datetime.now() - (t.actualizado or datetime.now())
+    if t.estado == 'procesando':
+        return edad > timedelta(minutes=20)          # quedó a medias por un reinicio
+    if forzar:
+        return True
+    if t.estado == 'error':
+        return edad > timedelta(hours=6)
+    return bool(t.origen) and edad > timedelta(days=30)   # los cargados a mano no se tocan
+
+
+def _descargar_textos_oficiales(solo=None, forzar=False):
+    """Descarga desde su fuente oficial el texto de las normas del catálogo y lo divide por artículos."""
+    with app.app_context():
+        for norma, fuentes in normas_texto.FUENTES_OFICIALES.items():
+            if solo and norma != solo:
+                continue
+            try:
+                t = TextoNorma.query.filter_by(norma=norma).first()
+                if not _requiere_descarga(t, forzar):
+                    continue
+                web = next((x.get('web') for x in NORMATIVIDAD if x['titulo'] == norma), None)
+                if t is None:
+                    t = TextoNorma(norma=norma, fuente=web, estado='procesando', cargado=datetime.now(), actualizado=datetime.now())
+                    db.session.add(t)
+                elif t.estado != 'listo':
+                    t.estado, t.actualizado = 'procesando', datetime.now()
+                db.session.commit()
+                encontrado, fallas = normas_texto.texto_desde_fuentes(fuentes)
+                if encontrado:
+                    articulos, nombre, url = encontrado
+                    t.articulos_json = json.dumps(articulos, ensure_ascii=False)
+                    t.total_articulos, t.estado, t.mensaje = len(articulos), 'listo', None
+                    t.origen, t.origen_url, t.fuente = nombre, url, web or url
+                    t.archivo, t.archivo_nombre = None, None
+                    t.cargado = t.actualizado = datetime.now()
+                    app.logger.warning('Texto de %s descargado de %s: %s artículos', norma, nombre, len(articulos))
+                elif t.estado == 'listo':
+                    t.mensaje = ('No se pudo actualizar desde la fuente; se conserva el texto anterior. ' + ' · '.join(fallas))[:300]
+                else:
+                    t.estado, t.actualizado = 'error', datetime.now()
+                    t.mensaje = ('No respondió ninguna fuente oficial. ' + ' · '.join(fallas))[:300]
+                    app.logger.warning('No se pudo descargar el texto de %s: %s', norma, fallas)
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                app.logger.exception('Descarga del texto de %s', norma)
+
+
+@app.before_request
+def _arrancar_descarga_textos():
+    if _DESCARGA['iniciada'] or not TEXTOS_AUTOMATICOS:
+        return
+    with _DESCARGA_CANDADO:
+        if _DESCARGA['iniciada']:
+            return
+        _DESCARGA['iniciada'] = True
+    threading.Thread(target=_descargar_textos_oficiales, daemon=True).start()
+
+
+@app.route('/admin/normas-buscador/descargar', methods=['POST'])
+@admin_required
+def admin_descargar_normas():
+    norma = (request.form.get('norma') or '').strip()
+    if norma and norma not in normas_texto.FUENTES_OFICIALES:
+        abort(404)
+    threading.Thread(target=_descargar_textos_oficiales, kwargs={'solo': norma or None, 'forzar': True}, daemon=True).start()
+    flash(f'Se está descargando de la fuente oficial el texto de {norma}.' if norma
+          else 'Se están descargando de sus fuentes oficiales los textos de las normas.', 'info')
+    return redirect(url_for('admin_normas_buscador'))
+
+
 @app.route('/admin/normas-buscador', methods=['GET', 'POST'])
 @admin_required
 def admin_normas_buscador():
@@ -2839,6 +2923,7 @@ def admin_normas_buscador():
             t = TextoNorma.query.filter_by(norma=norma[:200]).first() or TextoNorma(norma=norma[:200])
             t.fuente = _enlace_form(f.get('fuente')) or next((x.get('web') for x in NORMATIVIDAD if x['titulo'] == norma), None)
             t.archivo, t.archivo_nombre = archivo.read(), archivo.filename[:200]
+            t.origen = t.origen_url = None
             t.estado, t.mensaje, t.total_articulos, t.articulos_json = 'procesando', None, 0, None
             t.cargado = t.actualizado = datetime.now()
             if not t.id:
@@ -2848,7 +2933,10 @@ def admin_normas_buscador():
             flash(f'Se cargó el texto de {norma}. En unos segundos queda dividido por artículos.', 'success')
             return redirect(url_for('admin_normas_buscador'))
     textos = TextoNorma.query.order_by(TextoNorma.norma).all()
-    return render_template('admin_normas.html', textos=textos, normas=[x['titulo'] for x in NORMATIVIDAD],
+    por_norma = {t.norma: t for t in textos}
+    catalogo = [(n, por_norma.get(n), f) for n, f in normas_texto.FUENTES_OFICIALES.items()]
+    otros = [t for t in textos if t.norma not in normas_texto.FUENTES_OFICIALES]
+    return render_template('admin_normas.html', catalogo=catalogo, otros=otros, normas=[x['titulo'] for x in NORMATIVIDAD],
                            procesando=any(t.estado == 'procesando' for t in textos))
 
 
@@ -2878,6 +2966,19 @@ def admin_eliminar_norma(texto_id):
 def norma_articulos(texto_id):
     t = TextoNorma.query.filter_by(id=texto_id, estado='listo').first_or_404()
     return render_template('norma_articulos.html', t=t, articulos=_articulos_de(t))
+
+
+@app.route('/normatividad/texto/<int:texto_id>/ir')
+def norma_ir(texto_id):
+    """«Ir al artículo»: abre el artículo escrito («2.8.2.5.8», «art. 11», «11°») o vuelve al índice."""
+    t = TextoNorma.query.filter_by(id=texto_id, estado='listo').first_or_404()
+    escrito = (request.args.get('n') or '').strip()
+    numero = normas_texto.numero_consultado(escrito) or normas_texto.numero_consultado('artículo ' + escrito)
+    if numero and any(a['numero'] == numero for a in _articulos_de(t)):
+        return redirect(url_for('norma_articulo', texto_id=t.id, numero=numero))
+    if escrito:
+        flash(f'{t.norma} no tiene un artículo «{escrito[:30]}» en el texto del micrositio.', 'warning')
+    return redirect(url_for('norma_articulos', texto_id=t.id))
 
 
 @app.route('/normatividad/texto/<int:texto_id>/articulo/<path:numero>')
@@ -2972,30 +3073,77 @@ def buscar():
     tipo = request.args.get('tipo', '')
     documentos = _documentos_buscables() if consulta else []
     resultados, terminos, parcial = buscador.buscar(documentos, consulta) if consulta else ([], [], False)
-    # Búsqueda de un artículo («artículo 2.8.2.5.8», «art. 11 ley 594»): primero el artículo exacto; si la
-    # consulta nombra la norma, primero el de esa norma.
+    # La consulta puede nombrar una norma («Ley 594», «Decreto 1080 de 2015», «ley general de archivos»), un
+    # artículo («artículo 2.8.2.5.8», «art. 11») o los dos («art. 11 ley 594»).
     numero = normas_texto.numero_consultado(consulta)
-    exactos = []
+    ref = normas_texto.norma_consultada(consulta) if consulta else None
+    textos = {t.norma: t for t in TextoNorma.query.all()} if consulta else {}
+    destacadas = []
+    if ref:
+        for n in NORMATIVIDAD:
+            if normas_texto.coincide_norma(n['titulo'], ref):
+                destacadas.append(_norma_destacada(n['titulo'], textos.get(n['titulo']), n))
+        for nombre, t in textos.items():     # textos cargados de normas que no están en la página de Normatividad
+            if t.estado == 'listo' and nombre not in {d['titulo'] for d in destacadas} and normas_texto.coincide_norma(nombre, ref):
+                destacadas.append(_norma_destacada(nombre, t, {}))
+    exactos, compilados = [], []
     if numero:
-        pista = [w for w in buscador.terminos_de(consulta) if w not in buscador.GENERICOS and w != buscador.normalizar(numero)
+        exactos = [d for d in documentos if d['tipo'] == 'articulo' and d['numero'] == numero
+                   and (not ref or normas_texto.coincide_norma(d['pagina'], ref))]
+    if ref and not destacadas:
+        # Norma que no está en el micrositio, pero cuyos artículos quedaron compilados en un decreto único
+        # («artículo 8 del Decreto 2609 de 2012» → artículo 2.8.2.5.8 del Decreto 1080 de 2015).
+        compilados = [d for d in documentos if d['tipo'] == 'articulo' and normas_texto.compilado_en(d['texto'], ref, numero)]
+        exactos = exactos or (compilados if numero else [])
+    if exactos:
+        pista = [w for w in buscador.terminos_de(consulta) if w not in buscador.GENERICOS and not numero.startswith(w)
                  and not w.startswith(buscador.normalizar(numero))]
-        for d in documentos:
-            if d['tipo'] == 'articulo' and d['numero'] == numero:
-                r = dict(d)
-                r['puntos'] = 1000 + sum(10 for w in pista if w in buscador.normalizar(d['pagina']))
-                r['fragmento'] = buscador.fragmento(d['texto'], [])
-                exactos.append(r)
-        exactos.sort(key=lambda r: -r['puntos'])
-        vistos = {r['url'] for r in exactos}
-        resultados = exactos + [r for r in resultados if r['url'] not in vistos and r['tipo'] != 'articulo'] if exactos else resultados
+        primeros = []
+        for d in exactos:
+            r = dict(d)
+            r['puntos'] = 1000 + sum(10 for w in pista if w in buscador.normalizar(d['pagina']))
+            r['fragmento'] = buscador.fragmento(d['texto'], [])
+            r['compilado'] = d in compilados
+            primeros.append(r)
+        primeros.sort(key=lambda r: -r['puntos'])
+        vistos = {r['url'] for r in primeros}
+        resultados = primeros + [r for r in resultados if r['url'] not in vistos and r['tipo'] != 'articulo']
+        exactos = primeros
+    elif compilados:
+        vistos = {d['url'] for d in compilados}
+        resultados = [dict(d, fragmento=buscador.fragmento(d['texto'], terminos), compilado=True) for d in compilados] \
+            + [r for r in resultados if r['url'] not in vistos]
+    if destacadas:
+        nombres = {d['titulo'] for d in destacadas}
+        resultados = [r for r in resultados if not (r['tipo'] == 'norma' and r['titulo'] in nombres)]
+        if not numero:
+            # «Ley 594» sola: la tarjeta de la norma basta (su índice tiene todos los artículos). «Ley 594 tablas de
+            # retención»: primero los artículos de esa norma que tratan el tema.
+            de_la_norma = lambda d: d['tipo'] == 'articulo' and normas_texto.coincide_norma(d['pagina'], ref)
+            tema = ' '.join(w for w in buscador.terminos_de(ref['resto']) if w not in buscador.GENERICOS)
+            internos = buscador.buscar([d for d in documentos if de_la_norma(d)], tema)[0] if tema else []
+            resultados = internos + [r for r in resultados if not de_la_norma(r)]
     conteo = {}
     for r in resultados:
         conteo[r['tipo']] = conteo.get(r['tipo'], 0) + 1
     visibles = [r for r in resultados if r['tipo'] == tipo] if tipo in BUSQUEDA_TIPOS else resultados
     return render_template('buscar.html', consulta=consulta, resultados=visibles, total=len(resultados), conteo=conteo,
                            tipos=BUSQUEDA_TIPOS, tipo=tipo if tipo in BUSQUEDA_TIPOS else '', parcial=parcial and not exactos,
-                           corta=bool(consulta) and not terminos, numero=numero, exactos=bool(exactos),
-                           hay_textos=TextoNorma.query.filter_by(estado='listo').count())
+                           corta=bool(consulta) and not terminos and not ref, numero=numero, exactos=bool(exactos),
+                           ref=ref, nombre_ref=normas_texto.nombre_norma(ref) if ref else '', destacadas=destacadas,
+                           art_ref='el' if ref and ref['tipo'] in ('decreto', 'acuerdo') else 'la',
+                           compilados=bool(compilados), repositorios=normas_texto.REPOSITORIOS,
+                           hay_textos=sum(1 for t in textos.values() if t.estado == 'listo'),
+                           preparando=any(t.estado == 'procesando' for t in textos.values()),
+                           es_admin=bool(session.get('admin_authenticated')))
+
+
+def _norma_destacada(titulo, t, n):
+    listo = t is not None and t.estado == 'listo'
+    return {'titulo': titulo, 'descripcion': n.get('descripcion', ''), 'categoria': n.get('categoria', ''), 'estado': n.get('estado', ''),
+            'web': n.get('web') or (t.fuente if t else None), 'pdf': n.get('pdf'),
+            'id': t.id if listo else None, 'total': t.total_articulos if listo else 0,
+            'preparando': t is not None and t.estado == 'procesando'}
 
 
 # ---------- Administración ----------

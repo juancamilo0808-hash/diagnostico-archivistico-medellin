@@ -199,9 +199,11 @@ def buscar(documentos, consulta, limite=80):
                 vistos.add((d['url'], d['titulo']))
                 r = dict(d)
                 r['puntos'] = puntos
-                r['fragmento'] = fragmento(d.get('texto') or d.get('extra') or '', terminos)
                 resultados.append(r)
         if resultados:
             resultados.sort(key=lambda r: (-r['puntos'], r.get('orden', 9), r['titulo']))
-            return resultados[:limite], terminos, not todos
+            resultados = resultados[:limite]
+            for r in resultados:      # el fragmento resaltado solo para los que se muestran
+                r['fragmento'] = fragmento(r.get('texto') or r.get('extra') or '', terminos)
+            return resultados, terminos, not todos
     return [], terminos, False

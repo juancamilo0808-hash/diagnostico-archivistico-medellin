@@ -3,7 +3,8 @@
 {% block description %}Artículo {{ a.numero }} de {{ t.norma }}{% if a.titulo %}: {{ a.titulo }}{% endif %}.{% endblock %}
 {% block content %}
 <style>
-  .ar-texto { font-size:1.02rem; line-height:1.7; color:var(--cda-text); white-space:pre-line; }
+  .ar-texto { font-size:1.02rem; line-height:1.7; color:var(--cda-text); }
+  .ar-texto p { margin:0 0 .7rem; }
   .ar-nav { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1.4rem; padding-top:1rem; border-top:1px solid #eef2f6; }
   .ar-nav a { text-decoration:none; font-weight:700; }
   .ar-nav span { display:block; font-weight:400; font-size:.82rem; color:var(--cda-muted); }
@@ -16,7 +17,7 @@
 </div></section>
 <div class="container tp-wrap">
   <article class="tp-card">
-    <div class="ar-texto">{{ a.texto }}</div>
+    <div class="ar-texto">{% for parrafo in a.texto.split('\n') %}<p>{{ parrafo }}</p>{% endfor %}</div>
     <div class="d-flex flex-wrap gap-2 mt-3">
       {% if t.fuente %}<a class="btn btn-sm btn-outline-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Ver la norma en la fuente oficial</a>{% endif %}
       <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('norma_articulos', texto_id=t.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Índice de artículos</a>
@@ -25,7 +26,7 @@
       <div>{% if anterior %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=anterior.numero) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Artículo {{ anterior.numero }}{% if anterior.titulo %}<span>{{ anterior.titulo }}</span>{% endif %}</a>{% endif %}</div>
       <div class="text-end">{% if siguiente %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=siguiente.numero) }}">Artículo {{ siguiente.numero }} <i class="bi bi-arrow-right" aria-hidden="true"></i>{% if siguiente.titulo %}<span>{{ siguiente.titulo }}</span>{% endif %}</a>{% endif %}</div>
     </nav>
-    <p class="tp-meta mt-3 mb-0">Texto para consulta, cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}. Verifique siempre la versión vigente y sus modificaciones en la fuente oficial.</p>
+    <p class="tp-meta mt-3 mb-0">Texto para consulta{% if t.origen %}, tomado de {{ t.origen }} el {{ t.actualizado|hora_col('%d/%m/%Y') }}{% else %}, cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}{% endif %}. Verifique siempre la versión vigente y sus modificaciones en la fuente oficial.</p>
   </article>
 </div>
 {% endblock %}
