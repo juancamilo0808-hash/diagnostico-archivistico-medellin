@@ -14,9 +14,16 @@ EXTRA = {
 UA = 'Mozilla/5.0 (compatible; MicrositioCDA-Medellin/1.0)'
 os.makedirs('salida/crudos', exist_ok=True)
 informe = []
-for norma, fuentes in nt.FUENTES_OFICIALES.items():
+PRUEBA = {
+    'Ley 1581 de 2012': [('Secretaría del Senado', 'http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html'),
+                         ('Secretaría del Senado https', 'https://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html'),
+                         ('Alcaldía de Bogotá', 'https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=49981'),
+                         ('MinTIC normograma', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1581_2012.htm')],
+    'Ley 594 de 2000': [('MinTIC normograma', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_0594_2000.htm')],
+}
+for norma, fuentes in PRUEBA.items():
     clave = re.sub(r'[^a-z0-9]+', '_', nt._plano(norma)).strip('_')
-    for i, (nombre, url) in enumerate(list(fuentes) + EXTRA.get(norma, [])):
+    for i, (nombre, url) in enumerate(fuentes):
         base = f'salida/crudos/{clave}_{i}'
         fila = {'norma': norma, 'fuente': nombre, 'url': url, 'archivo': base}
         t = time.time()
