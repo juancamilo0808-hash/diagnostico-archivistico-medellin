@@ -9,6 +9,7 @@
       <ul class="dropdown-menu">
         <li><a class="dropdown-item" href="{{ url_for('admin_publicaciones') }}">Actas y documentos</a></li>
         <li><a class="dropdown-item" href="{{ url_for('admin_convalidaciones') }}">Convalidaciones</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('admin_normas_buscador') }}">Textos de normas (buscador)</a></li>
       </ul>
     </div>
     <a href="{{ url_for('admin_solicitudes') }}" {% if activa=='solicitudes' %}aria-current="page"{% endif %}>Solicitudes</a>

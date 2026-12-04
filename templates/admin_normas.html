@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Textos de normas para el buscador · Administración{% endblock %}
+{% block content %}
+{% if procesando %}<meta http-equiv="refresh" content="6">{% endif %}
+<style>
+  .ad-hero { background: linear-gradient(125deg,#062d4e,#0b527c 68%,#167d91); color:#fff; border-radius:22px; padding:26px 30px; }
+  .ad-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
+  .ad-card { background:#fff; border:1px solid #e4ebf1; border-radius:16px; }
+  .ad-card .form-label { font-size:.82rem; font-weight:700; margin-bottom:.25rem; }
+  .nt-estado { font-size:.75rem; font-weight:800; padding:.15rem .55rem; border-radius:999px; }
+  .nt-listo { background:#dcf3e6; color:#1d6b3f; } .nt-procesando { background:#fff1c2; color:#7a5a00; } .nt-error { background:#fbe2e2; color:#a3261f; }
+</style>
+<div class="container-fluid px-lg-5 py-4">
+  <section class="ad-hero mb-4">
+    <div class="k">ADMINISTRACIÓN · BUSCADOR</div>
+    <h1 class="h3 fw-bold mb-1">Textos de normas para buscar por artículo</h1>
+    <p class="mb-0 opacity-75">Cargue el texto oficial de una norma y el buscador del micrositio podrá mostrar cada artículo, por ejemplo «artículo 2.8.2.5.8».</p>
+  </section>
+  {% from '_admin_nav.html' import admin_nav %}
+  {% call admin_nav('publicaciones') %}<a class="accion" href="{{ url_for('normatividad') }}" target="_blank" rel="noopener">Ver Normatividad <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endcall %}
+  <div class="row g-4">
+    <div class="col-xl-5">
+      <form class="ad-card p-4" method="post" enctype="multipart/form-data">
+        <h2 class="h5 fw-bold mb-3">Cargar o reemplazar el texto de una norma</h2>
+        <div class="mb-3">
+          <label class="form-label" for="nt-norma">Norma</label>
+          <select class="form-select" id="nt-norma" name="norma" required>
+            <option value="">Seleccione</option>
+            {% for n in normas %}<option>{{ n }}</option>{% endfor %}
+            <option value="__otra">Otra norma…</option>
+          </select>
+        </div>
+        <div class="mb-3" id="nt-otra-caja" hidden>
+          <label class="form-label" for="nt-otra">Nombre de la norma</label>
+          <input class="form-control" id="nt-otra" name="norma_otra" maxlength="200" placeholder="Ej.: Acuerdo 004 de 2019 del AGN">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="nt-fuente">Fuente oficial (enlace)</label>
+          <input class="form-control" id="nt-fuente" name="fuente" type="url" maxlength="500" placeholder="https://">
+          <div class="form-text">Si la norma está en Normatividad y deja este campo vacío, se usa el enlace que ya tiene.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="nt-archivo">Texto oficial (PDF o .txt)</label>
+          <input class="form-control" id="nt-archivo" name="archivo" type="file" accept=".pdf,.txt,application/pdf,text/plain" required>
+          <div class="form-text">Use el PDF descargado de la fuente oficial (Función Pública, SUIN-Juriscol o el AGN). Debe tener texto seleccionable; un PDF escaneado no sirve. Máximo 12 MB.</div>
+        </div>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1" aria-hidden="true"></i>Cargar texto</button>
+      </form>
+      <div class="small text-secondary mt-3">El texto se divide solo por artículos. Revise el índice de cada norma después de cargarla: si falta un artículo o quedó unido a otro, cargue otra versión del texto.</div>
+    </div>
+    <div class="col-xl-7">
+      <div class="ad-card p-4">
+        <h2 class="h5 fw-bold mb-3">Normas cargadas</h2>
+        {% if textos %}
+        <div class="table-responsive"><table class="table align-middle mb-0">
+          <thead><tr><th scope="col">Norma</th><th scope="col">Estado</th><th scope="col">Artículos</th><th scope="col">Cargada</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+          <tbody>
+          {% for t in textos %}
+            <tr>
+              <th scope="row">{{ t.norma }}<div class="small text-secondary fw-normal">{{ t.archivo_nombre }}</div>{% if t.mensaje %}<div class="small text-danger fw-normal">{{ t.mensaje }}</div>{% endif %}</th>
+              <td><span class="nt-estado nt-{{ t.estado }}">{{ {'listo': 'Lista', 'procesando': 'Procesando…', 'error': 'Con error'}[t.estado] }}</span></td>
+              <td>{{ t.total_articulos or '—' }}</td>
+              <td class="small">{{ t.cargado|hora_col('%d/%m/%Y %H:%M') if t.cargado }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-1 justify-content-end">
+                {% if t.estado == 'listo' %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('norma_articulos', texto_id=t.id) }}" target="_blank" rel="noopener">Índice<span class="visually-hidden"> de {{ t.norma }}</span></a>{% endif %}
+                <form method="post" action="{{ url_for('admin_reprocesar_norma', texto_id=t.id) }}"><button class="btn btn-sm btn-outline-secondary" type="submit" title="Volver a dividir el texto por artículos">Reprocesar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
+                <form method="post" action="{{ url_for('admin_eliminar_norma', texto_id=t.id) }}" onsubmit="return confirm('¿Retirar del buscador el texto de {{ t.norma }}?');"><button class="btn btn-sm btn-outline-danger" type="submit">Retirar<span class="visually-hidden"> {{ t.norma }}</span></button></form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}
+        <p class="mb-0 text-secondary">Todavía no hay normas cargadas. Mientras tanto, el buscador encuentra las normas por su nombre en Normatividad, pero no sus artículos.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var sel = document.getElementById('nt-norma'), caja = document.getElementById('nt-otra-caja'), otra = document.getElementById('nt-otra');
+    function ver() { var on = sel.value === '__otra'; caja.hidden = !on; otra.required = on; }
+    sel.addEventListener('change', ver); ver();
+  })();
+</script>
+{% endblock %}

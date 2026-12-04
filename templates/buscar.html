@@ -29,14 +29,14 @@
 <section class="tp-hero"><div class="container">
   <div class="k">Buscador</div>
   <h1>Buscar en el micrositio</h1>
-  <p>Encuentre páginas, normas, actas del Consejo, planes e informes, y las TRD y TVD convalidadas por entidad o NIT.</p>
+  <p>Encuentre páginas, normas y sus artículos, actas del Consejo, planes e informes, y las TRD y TVD convalidadas por entidad o NIT.</p>
 </div></section>
 <div class="container tp-wrap">
   <section class="tp-card">
     <form class="bs-form" method="get" action="{{ url_for('buscar') }}" role="search">
       <label class="visually-hidden" for="bs-q">Palabras para buscar</label>
       <input class="form-control" type="search" id="bs-q" name="q" value="{{ consulta }}" maxlength="80"
-             placeholder="Ej.: TRD, transferencias documentales, Ley 594, nombre o NIT de una entidad" {% if not consulta %}autofocus{% endif %}>
+             placeholder="Ej.: artículo 2.8.2.5.8, TRD, transferencias, Ley 594, nombre o NIT de una entidad" {% if not consulta %}autofocus{% endif %}>
       <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar</button>
     </form>
 
@@ -57,6 +57,9 @@
           {% endfor %}
         </nav>
         {% endif %}
+        {% if numero and not exactos %}
+        <p class="small mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>El artículo {{ numero }} no está en los textos de normas cargados en el micrositio{% if not hay_textos %} (todavía no hay textos cargados){% endif %}. Puede consultarlo en la fuente oficial desde <a href="{{ url_for('normatividad') }}">Normatividad</a>.</p>
+        {% endif %}
         <ul class="bs-lista mt-2">
           {% for r in resultados %}
           <li class="bs-item">
@@ -67,7 +70,7 @@
             {% if r.pdf or r.externo or r.excel %}
             <div class="bs-acciones">
               {% if r.pdf %}<a href="{{ r.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Abrir PDF<span class="visually-hidden"> de {{ r.titulo }}</span></a>{% endif %}
-              {% if r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Ver la norma<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+              {% if r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ 'Fuente oficial' if r.tipo == 'articulo' else 'Ver la norma' }}<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
               {% if r.excel %}<a href="{{ r.excel }}"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Descargar el listado de la entidad<span class="visually-hidden"> {{ r.titulo }}</span></a>{% endif %}
             </div>
             {% endif %}
@@ -77,6 +80,7 @@
       {% else %}
         <div class="bs-vacio mt-3" role="status">
           <p>No se encontraron resultados para «<strong>{{ consulta }}</strong>».</p>
+          {% if numero %}<p>El artículo {{ numero }} no está en los textos de normas cargados en el micrositio{% if not hay_textos %} (todavía no hay textos cargados){% endif %}. Puede consultarlo en la fuente oficial desde <a href="{{ url_for('normatividad') }}">Normatividad</a>.</p>{% endif %}
           <ul>
             <li>Revise la ortografía o use menos palabras.</li>
             <li>Pruebe con palabras más generales, como «actas», «convalidación» o «transferencias».</li>

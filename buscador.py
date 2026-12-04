@@ -10,6 +10,9 @@ from html.parser import HTMLParser
 
 from markupsafe import Markup, escape
 
+# Palabras que por sí solas no identifican lo buscado: en una coincidencia parcial no bastan.
+GENERICOS = {'articulo', 'articulos', 'art', 'decreto', 'decretos', 'ley', 'leyes', 'acuerdo', 'acuerdos', 'resolucion',
+             'resoluciones', 'numero', 'norma', 'normas', 'paragrafo', 'literal', 'numeral', 'inciso'}
 PALABRAS_VACIAS = {'a', 'al', 'con', 'de', 'del', 'el', 'en', 'es', 'la', 'las', 'lo', 'los', 'o', 'para', 'por', 'que',
                    'se', 'su', 'sus', 'un', 'una', 'y'}
 
@@ -121,9 +124,12 @@ def secciones_de_pagina(html, pagina, url):
 def coincidencias(documento, terminos, todos=True):
     """Puntaje del documento. Con todos=True vale 0 si falta alguno de los términos.
     El título pesa más que el texto y la palabra completa más que su raíz."""
-    titulo = normalizar(documento.get('titulo', '') + ' ' + documento.get('pagina', ''))
-    texto = normalizar(documento.get('texto', '') + ' ' + documento.get('extra', ''))
-    puntos = 0
+    # Texto normalizado guardado en el documento: los índices en memoria lo calculan una sola vez.
+    if '_nt' not in documento:
+        documento['_nt'] = normalizar(documento.get('titulo', '') + ' ' + documento.get('pagina', ''))
+        documento['_nx'] = normalizar(documento.get('texto', '') + ' ' + documento.get('extra', ''))
+    titulo, texto = documento['_nt'], documento['_nx']
+    puntos, especificos = 0, 0
     for t in terminos:
         r = raiz(t)
         en_titulo, en_texto = titulo.count(r), texto.count(r)
@@ -131,7 +137,10 @@ def coincidencias(documento, terminos, todos=True):
             if todos:
                 return 0
             continue
+        especificos += t not in GENERICOS
         puntos += 6 * min(en_titulo, 3) + min(en_texto, 10) + (3 if t in titulo or t in texto else 0)
+    if not todos and not especificos:
+        return 0
     frase = ' '.join(terminos)
     if len(terminos) > 1 and (frase in titulo or frase in texto):
         puntos += 8

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t.norma }} · Artículos | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block description %}Artículos de {{ t.norma }} para consulta en el micrositio del Consejo Distrital de Archivos de Medellín.{% endblock %}
+{% block content %}
+<style>
+  .na-lista { list-style:none; padding:0; margin:0; columns:2; column-gap:2rem; }
+  .na-lista li { break-inside:avoid; padding:.4rem 0; border-bottom:1px solid #eef2f6; }
+  .na-lista a { text-decoration:none; font-weight:700; color:var(--cda-blue-dark); }
+  .na-lista a:hover, .na-lista a:focus { text-decoration:underline; }
+  .na-lista span { display:block; font-size:.85rem; color:var(--cda-muted); }
+  @media (max-width: 767.98px) { .na-lista { columns:1; } }
+</style>
+<section class="tp-hero"><div class="container">
+  <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › {{ t.norma }}</nav>
+  <h1>{{ t.norma }}</h1>
+  <p>{{ t.total_articulos }} artículos para consulta. Texto cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}{% if t.fuente %} desde la <a class="text-white fw-bold" href="{{ t.fuente }}" target="_blank" rel="noopener">fuente oficial</a>{% endif %}.</p>
+</div></section>
+<div class="container tp-wrap">
+  <section class="tp-card">
+    <form class="d-flex gap-2 mb-3" method="get" action="{{ url_for('buscar') }}" role="search">
+      <label class="visually-hidden" for="na-q">Buscar un artículo o un tema</label>
+      <input class="form-control" id="na-q" name="q" placeholder="Ej.: artículo {{ articulos[0].numero if articulos else '1' }} o un tema">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar</span></button>
+    </form>
+    <ol class="na-lista">
+      {% for a in articulos %}
+      <li><a href="{{ url_for('norma_articulo', texto_id=t.id, numero=a.numero) }}">Artículo {{ a.numero }}</a>{% if a.titulo %}<span>{{ a.titulo }}</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    <p class="tp-meta mt-3 mb-0">Texto para consulta. Verifique siempre la versión vigente y sus modificaciones en la fuente oficial.</p>
+  </section>
+</div>
+{% endblock %}
