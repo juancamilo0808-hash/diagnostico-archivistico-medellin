@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Accessibility statement | Medellín District Archives Council{% endblock %}
+{% block description %}Accessibility statement of the website of the Medellín District Archives Council.{% endblock %}
+{% block content %}
+<section class="tp-hero"><div class="container">
+  <nav class="tp-crumb" aria-label="Breadcrumb"><a href="{{ url_for('en_transparencia') }}">Transparency</a> › Policies</nav>
+  <h1>Accessibility statement</h1>
+  <p>Website of the Medellín District Archives Council · version 1.0 · November 2026</p>
+</div></section>
+<div class="container tp-wrap">
+  <div class="row g-3">
+    <div class="col-lg-3"><nav class="tp-card" aria-label="Website policies"><ul class="list-unstyled mb-0 small d-grid gap-2">
+      <li><a href="{{ url_for('politica_datos') }}" hreflang="es">Personal data policy <span class="cda-es" aria-hidden="true">ES</span><span class="visually-hidden"> (in Spanish)</span></a></li>
+      <li><a href="{{ url_for('terminos') }}" hreflang="es">Terms and conditions <span class="cda-es" aria-hidden="true">ES</span><span class="visually-hidden"> (in Spanish)</span></a></li>
+      <li><a href="{{ url_for('en_accesibilidad') }}" aria-current="page" class="fw-bold">Accessibility</a></li>
+    </ul></nav></div>
+    <article class="col-lg-9"><div class="tp-card tp-legal">
+      <p>The District Archives Council is committed to making this website meet level AA of the Web Content Accessibility Guidelines (WCAG) 2.1, as required by annex 1 of MinTIC Resolution 1519 of 2020, and the Colombian technical standard NTC 5854.</p>
+      <h2>What the website offers</h2>
+      <ul>
+        <li>A “Skip to main content” link at the top of every page.</li>
+        <li>An accessibility bar to increase or decrease text size, switch on high contrast and underline links; the settings are remembered by the browser.</li>
+        <li>Full keyboard navigation with a visible focus on every element.</li>
+        <li>Alternative text for images, labels on every form field and error messages linked to their field.</li>
+        <li>Tables with headers and a descriptive caption for screen readers.</li>
+        <li>A responsive design for mobile phones that respects the preference to reduce motion.</li>
+        <li>The language of each page is declared: Spanish for the official pages and English for this summary version. Links to pages that are only available in Spanish are marked “ES”.</li>
+      </ul>
+      <h2>Known limitations</h2>
+      <ul>
+        <li>Most of the website, its forms and its documents are only available in Spanish.</li>
+        <li>Some published PDF files (signed or scanned minutes) may not be accessible to screen readers. If you need an accessible version, request it at the email address below.</li>
+        <li>The interactive diagram of the District System has an equivalent text description on the same page.</li>
+      </ul>
+      <h2>Report a barrier</h2>
+      <p>If you find content you cannot use, write to <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>, stating the page and the difficulty. You will receive an answer within 15 business days.</p>
+      <p class="tp-meta mb-0">Last review: November 2026, with automated tests (axe-core) and keyboard navigation. <a href="{{ url_for('accesibilidad') }}" lang="es" hreflang="es">Ver en español</a>.</p>
+    </div></article>
+  </div>
+</div>
+{% endblock %}

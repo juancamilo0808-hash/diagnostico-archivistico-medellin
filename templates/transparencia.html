@@ -2,18 +2,7 @@
 {% block title %}Transparencia y acceso a la información | Consejo Distrital de Archivos de Medellín{% endblock %}
 {% block description %}Información pública del Consejo Distrital de Archivos de Medellín: actas, TRD y TVD convalidadas, planes, informes y normativa.{% endblock %}
 {% block content %}
-<style>
-  .tr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .tr-item { display: grid; grid-template-columns: 2.8rem 1fr; gap: .9rem; background: #fff; border: 1px solid var(--cda-border); border-radius: 16px; padding: 1.1rem; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
-  .tr-item:hover, .tr-item:focus { border-color: var(--cda-blue-mid); box-shadow: 0 8px 22px rgba(13,42,72,.1); color: inherit; }
-  .tr-ico { width: 2.8rem; height: 2.8rem; border-radius: 12px; display: grid; place-items: center; background: var(--cda-blue-light); color: var(--cda-blue); font-size: 1.25rem; }
-  .tr-num { font-size: .7rem; font-weight: 800; letter-spacing: .08em; color: #8a6510; text-transform: uppercase; }
-  .tr-item h2 { font-size: 1rem; font-weight: 800; color: var(--cda-blue-dark); margin: .1rem 0 .3rem; }
-  .tr-item p { font-size: .87rem; margin: 0; color: var(--cda-text); }
-  .tr-count { font-size: .78rem; color: var(--cda-muted); margin-top: .4rem; }
-  @media (max-width: 991.98px) { .tr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 575.98px) { .tr-grid { grid-template-columns: 1fr; } }
-</style>
+{% include '_transparencia_estilos.html' %}
 <section class="tp-hero"><div class="container">
   <div class="k">Ley 1712 de 2014 · Resolución MinTIC 1519 de 2020</div>
   <h1>Transparencia y acceso a la información</h1>

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, render_template as flask_render_template, request, redirect, url_for, flash, session, send_file, jsonify, abort
+from flask import Flask, render_template, render_template as flask_render_template, request, redirect, url_for, flash, session, send_file, jsonify, abort, g
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect as sqlalchemy_inspect
 from sqlalchemy.orm import deferred
@@ -303,6 +303,84 @@ def calcular(form):
     elif ima <= UMBRAL_MEDIO: nivel = 'Medio'
     else: nivel = 'Alto'
     return total,aplicables,ima,nivel,q6
+
+# ---------- Idiomas: páginas principales en inglés ----------
+from jinja2 import pass_context
+from markupsafe import Markup
+from idiomas import PAGINAS_EN, PAGINAS_ES, TEXTOS_EN
+
+
+@app.before_request
+def _idioma_de_la_pagina():
+    g.idioma = 'en' if request.path == '/en' or request.path.startswith('/en/') else 'es'
+
+
+@app.template_filter('t')
+@pass_context
+def _traducir(contexto, texto):
+    """Texto del menú, la barra y el pie en el idioma de la página. Recibe el contexto para que Jinja no lo
+    calcule una sola vez al compilar la plantilla (lo haría con los textos fijos y quedaría siempre en español)."""
+    return TEXTOS_EN.get(texto, texto) if contexto.get('idioma') == 'en' else texto
+
+
+def _ruta_idioma(endpoint, **valores):
+    """Enlace a la versión en el idioma de la página, si existe."""
+    if g.get('idioma') == 'en' and endpoint in PAGINAS_EN:
+        return url_for(PAGINAS_EN[endpoint], **valores)
+    return url_for(endpoint, **valores)
+
+
+def _solo_es(endpoint):
+    """En las páginas en inglés, marca los enlaces que llevan a páginas que solo están en español."""
+    if g.get('idioma') != 'en' or endpoint in PAGINAS_EN:
+        return ''
+    return Markup('<span class="cda-es" aria-hidden="true">ES</span><span class="visually-hidden"> (in Spanish)</span>')
+
+
+def _hreflang_es(endpoint):
+    return Markup('hreflang="es"') if g.get('idioma') == 'en' and endpoint not in PAGINAS_EN else ''
+
+
+@app.context_processor
+def _contexto_idioma():
+    idioma = g.get('idioma', 'es')
+    endpoint = request.endpoint or ''
+    actual = request.full_path if request.query_string else request.path
+    try:
+        if idioma == 'en':
+            url_en, url_es = actual, url_for(PAGINAS_ES.get(endpoint, 'index'))
+        else:
+            url_es, url_en = actual, url_for(PAGINAS_EN.get(endpoint, 'en_inicio'))
+    except Exception:
+        url_es, url_en = '/', '/en/'
+    return {'idioma': idioma, 'url_es': url_es, 'url_en': url_en,
+            'url_alterno': endpoint in PAGINAS_EN or endpoint in PAGINAS_ES,
+            'ruta': _ruta_idioma, 'solo_es': _solo_es, 'hreflang_es': _hreflang_es}
+
+
+@app.route('/en/')
+def en_inicio():
+    return render_template('en/inicio.html')
+
+
+@app.route('/en/online-services')
+def en_servicios():
+    return render_template('en/servicios.html', tipos=SDA_TIPOS)
+
+
+@app.route('/en/transparency')
+def en_transparencia():
+    ultima = [x for x in (
+        db.session.query(db.func.max(PublicacionCDA.fecha_publicacion)).filter(PublicacionCDA.publicado.is_(True)).scalar(),
+        db.session.query(db.func.max(ConvalidacionCDA.actualizado)).filter(ConvalidacionCDA.publicado.is_(True)).scalar(),
+    ) if x]
+    return render_template('en/transparencia.html', ultima=max(ultima) if ultima else None)
+
+
+@app.route('/en/accessibility')
+def en_accesibilidad():
+    return render_template('en/accesibilidad.html')
+
 
 @app.context_processor
 def _umbrales():

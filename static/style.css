@@ -733,6 +733,14 @@ a.strip-item:hover, a.strip-item:focus-visible { background: var(--cda-blue-ligh
 @media (max-width: 1199.98px) { .cda-nav .nav-link.active { box-shadow: inset 3px 0 0 var(--cda-gold, #f1c75b); padding-left: 1rem !important; } }
 .govco-admin { color: #fff; font-size: .85rem; font-weight: 600; text-decoration: none; padding: .3rem .7rem; border-radius: 999px; opacity: .9; }
 .govco-admin:hover, .govco-admin:focus { opacity: 1; background: rgba(255,255,255,.14); color: #fff; }
+/* Selector de idioma (ES / EN) en la barra GOV.CO */
+.cda-idioma { display: inline-flex; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; overflow: hidden; }
+.cda-idioma a { color: #fff; font-weight: 700; font-size: .78rem; letter-spacing: .04em; padding: .2rem .62rem; text-decoration: none; line-height: 1.4; }
+.cda-idioma a:hover, .cda-idioma a:focus-visible { background: rgba(255,255,255,.18); color: #fff; }
+.cda-idioma a[aria-current="true"] { background: #fff; color: #1b2f5c; }
+/* Marca de los enlaces que llevan a páginas solo en español, en la versión en inglés */
+.cda-es { display: inline-block; margin-left: .35rem; padding: 0 .3rem; border: 1px solid currentColor; border-radius: 4px;
+          font-size: .6rem; font-weight: 800; letter-spacing: .05em; line-height: 1.35; opacity: .75; vertical-align: .12em; }
 /* Buscador del micrositio en la barra GOV.CO */
 .govco-buscar { align-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.55); border-radius: 999px; overflow: hidden; margin: 0; }
 .govco-buscar input { background: transparent; border: 0; color: #fff; padding: .2rem .8rem; font-size: .82rem; width: 13.5rem; outline: none; }

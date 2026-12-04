@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="{{ idioma }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,9 +21,10 @@
     <meta name="apple-mobile-web-app-title" content="CDA Medellín">
     <meta property="og:site_name" content="Consejo Distrital de Archivos de Medellín">
     <meta property="og:title" content="{{ self.title() }}">
-    <meta property="og:locale" content="es_CO">
+    <meta property="og:locale" content="{{ 'en_US' if idioma == 'en' else 'es_CO' }}">
+    {% if url_alterno %}<link rel="alternate" hreflang="es" href="{{ url_es }}"><link rel="alternate" hreflang="en" href="{{ url_en }}">{% endif %}
     <meta name="description" content="{% block description %}Micrositio del Consejo Distrital de Archivos de Medellín: diagnóstico territorial archivístico, servicios en línea, actas, convalidaciones y transparencia.{% endblock %}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261201fondo">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261204idioma">
     <script>
       /* Preferencias de accesibilidad guardadas en este navegador (tamaño de texto y contraste). */
       (function () { try { var p = JSON.parse(localStorage.getItem('cda-a11y') || '{}');
@@ -58,48 +59,52 @@
 
 <body class="{% block body_class %}{% endblock %}">
 
-    <a class="cda-skip" href="#contenido">Saltar al contenido principal</a>
+    <a class="cda-skip" href="#contenido">{{ 'Saltar al contenido principal'|t }}</a>
 
     <!-- BARRA SUPERIOR GOV.CO (Res. MinTIC 1519 de 2020, anexo 2, numeral 2.1) -->
     <div class="govco-bar">
         <div class="container-fluid cda-nav-inner d-flex justify-content-between align-items-center">
-            <a href="https://www.gov.co/" target="_blank" rel="noopener" class="govco-logo" aria-label="Portal Único del Estado colombiano GOV.CO (abre en una pestaña nueva)">GOV.CO</a>
+            <a href="https://www.gov.co/" target="_blank" rel="noopener" class="govco-logo" aria-label="{{ 'Portal Único del Estado colombiano GOV.CO (abre en una pestaña nueva)'|t }}">GOV.CO</a>
             <div class="d-flex align-items-center gap-2">
             {% if entidad_sesion %}
             <a class="govco-entidad" href="{{ url_for('mi_entidad') }}" title="Sesión de {{ entidad_sesion.correo }}"><i class="bi bi-building-check" aria-hidden="true"></i> <span class="d-none d-md-inline">{{ entidad_sesion.nombre|truncate(42, True, '…') }}</span><span class="d-md-none">Mi entidad</span></a>
             <form method="post" action="{{ url_for('salir_entidad') }}" class="m-0"><button type="submit" class="a11y-toggle">Salir</button></form>
             {% endif %}
             <form class="govco-buscar d-none d-md-flex" role="search" method="get" action="{{ url_for('buscar') }}">
-                <label class="visually-hidden" for="q-sitio">Buscar en el micrositio</label>
-                <input id="q-sitio" type="search" name="q" maxlength="80" placeholder="Buscar en el micrositio" autocomplete="off"
+                <label class="visually-hidden" for="q-sitio">{{ 'Buscar en el micrositio'|t }}</label>
+                <input id="q-sitio" type="search" name="q" maxlength="80" placeholder="{{ 'Buscar en el micrositio'|t }}" autocomplete="off"
                        value="{{ request.args.get('q', '') if request.endpoint == 'buscar' else '' }}">
-                <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+                <button type="submit" aria-label="{{ 'Buscar'|t }}"><i class="bi bi-search" aria-hidden="true"></i></button>
             </form>
-            <a class="govco-admin d-md-none" href="{{ url_for('buscar') }}"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar en el micrositio</span></a>
-            <a class="govco-admin" href="{{ url_for('admin') }}"><i class="bi bi-lock" aria-hidden="true"></i> Administración</a>
+            <a class="govco-admin d-md-none" href="{{ url_for('buscar') }}"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">{{ 'Buscar en el micrositio'|t }}</span></a>
+            <nav class="cda-idioma" aria-label="{{ 'Idioma'|t }}">
+                <a href="{{ url_es }}" lang="es" hreflang="es" {% if idioma == 'es' %}aria-current="true"{% endif %}>ES<span class="visually-hidden"> · Español</span></a>
+                <a href="{{ url_en }}" lang="en" hreflang="en" {% if idioma == 'en' %}aria-current="true"{% endif %}>EN<span class="visually-hidden"> · English</span></a>
+            </nav>
+            <a class="govco-admin" href="{{ url_for('admin') }}"><i class="bi bi-lock" aria-hidden="true"></i> <span class="d-none d-sm-inline">{{ 'Administración'|t }}</span><span class="visually-hidden d-sm-none">{{ 'Administración'|t }}</span></a>
             <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11yPanel">
-                <i class="bi bi-universal-access-circle" aria-hidden="true"></i> Accesibilidad
+                <i class="bi bi-universal-access-circle" aria-hidden="true"></i> {{ 'Accesibilidad'|t }}
             </button>
             </div>
         </div>
         <div class="a11y-panel" id="a11yPanel" hidden>
-            <div class="container-fluid cda-nav-inner d-flex flex-wrap gap-2 align-items-center justify-content-end" role="group" aria-label="Opciones de accesibilidad">
-                <button type="button" data-a11y="menos" aria-label="Reducir el tamaño del texto">A−</button>
-                <button type="button" data-a11y="mas" aria-label="Aumentar el tamaño del texto">A+</button>
-                <button type="button" data-a11y="contraste" aria-pressed="false">Alto contraste</button>
-                <button type="button" data-a11y="enlaces" aria-pressed="false">Subrayar enlaces</button>
-                <button type="button" data-a11y="restablecer">Restablecer</button>
-                <a href="{{ url_for('accesibilidad') }}">Declaración de accesibilidad</a>
+            <div class="container-fluid cda-nav-inner d-flex flex-wrap gap-2 align-items-center justify-content-end" role="group" aria-label="{{ 'Opciones de accesibilidad'|t }}">
+                <button type="button" data-a11y="menos" aria-label="{{ 'Reducir el tamaño del texto'|t }}">A−</button>
+                <button type="button" data-a11y="mas" aria-label="{{ 'Aumentar el tamaño del texto'|t }}">A+</button>
+                <button type="button" data-a11y="contraste" aria-pressed="false">{{ 'Alto contraste'|t }}</button>
+                <button type="button" data-a11y="enlaces" aria-pressed="false">{{ 'Subrayar enlaces'|t }}</button>
+                <button type="button" data-a11y="restablecer">{{ 'Restablecer'|t }}</button>
+                <a href="{{ ruta('accesibilidad') }}">{{ 'Declaración de accesibilidad'|t }}</a>
             </div>
         </div>
     </div>
 
     <!-- NAVEGACIÓN INSTITUCIONAL -->
-    <nav class="navbar navbar-expand-xl navbar-dark cda-nav" aria-label="Menú principal">
+    <nav class="navbar navbar-expand-xl navbar-dark cda-nav" aria-label="{{ 'Menú principal'|t }}">
         <div class="container-fluid cda-nav-inner">
 
             <a class="navbar-brand d-flex align-items-center gap-3"
-               href="{{ url_for('index') }}">
+               href="{{ ruta('index') }}">
 
                 <img
                     class="official-alcaldia-logo"
@@ -126,7 +131,7 @@
                 data-bs-target="#cdaMenu"
                 aria-controls="cdaMenu"
                 aria-expanded="false"
-                aria-label="Abrir menú">
+                aria-label="{{ 'Abrir menú'|t }}">
 
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -134,56 +139,56 @@
             <div class="collapse navbar-collapse" id="cdaMenu">
                 <div class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
 
-                    <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
-                       href="{{ url_for('index') }}">
-                        Sistema Distrital
+                    <a class="nav-link {% if request.endpoint in ('index', 'en_inicio') %}active{% endif %}"
+                       href="{{ ruta('index') }}">
+                        {{ 'Sistema Distrital'|t }}
                     </a>
 
                     <a class="nav-link {% if request.endpoint in ('censo', 'acceso_entidad', 'mi_entidad', 'resultado') %}active{% endif %}"
-                       href="{{ url_for('censo') }}">
-                        Diagnóstico
+                       href="{{ url_for('censo') }}" {{ hreflang_es('censo') }}>
+                        {{ 'Diagnóstico'|t }}{{ solo_es('censo') }}
                     </a>
 
-                    <a class="nav-link {% if request.endpoint in ('servicios_en_linea', 'sistema_distrital_solicitud', 'sistema_distrital_tramite') %}active{% endif %}"
-                       href="{{ url_for('servicios_en_linea') }}">
-                        Servicios en línea
+                    <a class="nav-link {% if request.endpoint in ('servicios_en_linea', 'sistema_distrital_solicitud', 'sistema_distrital_tramite', 'en_servicios') %}active{% endif %}"
+                       href="{{ ruta('servicios_en_linea') }}">
+                        {{ 'Servicios en línea'|t }}
                     </a>
 
                     <a class="nav-link {% if request.endpoint == 'normatividad' %}active{% endif %}"
-                       href="{{ url_for('normatividad') }}">
-                        Normatividad
+                       href="{{ url_for('normatividad') }}" {{ hreflang_es('normatividad') }}>
+                        {{ 'Normatividad'|t }}{{ solo_es('normatividad') }}
                     </a>
 
                     <div class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {% if request.endpoint in ('patrimonio_documental', 'archivos_ddhh') %}active{% endif %}" href="{{ url_for('patrimonio_documental') }}"
                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Patrimonio
+                            {{ 'Patrimonio'|t }}
                         </a>
                         <ul class="dropdown-menu cda-dropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('patrimonio_documental') }}"><i class="bi bi-bank"></i> Bienes de interés cultural (BIC-CDA)</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('archivos_ddhh') }}"><i class="bi bi-people"></i> Archivos de derechos humanos</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('patrimonio_documental') }}" {{ hreflang_es('patrimonio_documental') }}><i class="bi bi-bank"></i> {{ 'Bienes de interés cultural (BIC-CDA)'|t }}{{ solo_es('patrimonio_documental') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('archivos_ddhh') }}" {{ hreflang_es('archivos_ddhh') }}><i class="bi bi-people"></i> {{ 'Archivos de derechos humanos'|t }}{{ solo_es('archivos_ddhh') }}</a></li>
                         </ul>
                     </div>
 
-                    {% set ep_transp = ('transparencia', 'actas_publicas', 'convalidaciones_publicas', 'documentos_publicos', 'reglamento_publico') %}
+                    {% set ep_transp = ('transparencia', 'actas_publicas', 'convalidaciones_publicas', 'documentos_publicos', 'reglamento_publico', 'en_transparencia') %}
                     <div class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint in ep_transp %}active{% endif %}" href="{{ url_for('transparencia') }}"
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ep_transp %}active{% endif %}" href="{{ ruta('transparencia') }}"
                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Transparencia
+                            {{ 'Transparencia'|t }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end cda-dropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('transparencia') }}">Transparencia y acceso a la información</a></li>
+                            <li><a class="dropdown-item" href="{{ ruta('transparencia') }}">{{ 'Transparencia y acceso a la información'|t }}</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('actas_publicas') }}"><i class="bi bi-journal-check"></i> Actas del Consejo</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('convalidaciones_publicas') }}"><i class="bi bi-patch-check"></i> Listado de TRD y TVD convalidadas</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reglamento_publico') }}"><i class="bi bi-bookmark-check"></i> Reglamento interno</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('documentos_publicos') }}"><i class="bi bi-folder2-open"></i> Planes e informes</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('actas_publicas') }}" {{ hreflang_es('actas_publicas') }}><i class="bi bi-journal-check"></i> {{ 'Actas del Consejo'|t }}{{ solo_es('actas_publicas') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('convalidaciones_publicas') }}" {{ hreflang_es('convalidaciones_publicas') }}><i class="bi bi-patch-check"></i> {{ 'Listado de TRD y TVD convalidadas'|t }}{{ solo_es('convalidaciones_publicas') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reglamento_publico') }}" {{ hreflang_es('reglamento_publico') }}><i class="bi bi-bookmark-check"></i> {{ 'Reglamento interno'|t }}{{ solo_es('reglamento_publico') }}</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('documentos_publicos') }}" {{ hreflang_es('documentos_publicos') }}><i class="bi bi-folder2-open"></i> {{ 'Planes e informes'|t }}{{ solo_es('documentos_publicos') }}</a></li>
                         </ul>
                     </div>
 
                     <a class="nav-link {% if request.endpoint in ('ayuda', 'guia_diagnostico') %}active{% endif %}"
-                       href="{{ url_for('ayuda') }}">
-                        Ayuda
+                       href="{{ url_for('ayuda') }}" {{ hreflang_es('ayuda') }}>
+                        {{ 'Ayuda'|t }}{{ solo_es('ayuda') }}
                     </a>
 
                 </div>
@@ -217,8 +222,7 @@
                 <h2>Consejo Distrital de Archivos de Medellín</h2>
 
                 <p class="cda-footer-subtitle">
-                    Alcaldía de Medellín · Distrito de Ciencia,
-                    Tecnología e Innovación
+                    {{ 'Alcaldía de Medellín · Distrito de Ciencia, Tecnología e Innovación'|t }}
                 </p>
 
                 <!-- CORREO INSTITUCIONAL -->
@@ -228,7 +232,7 @@
                     </span>
 
                     <div>
-                        <strong>Correo electrónico institucional:</strong>
+                        <strong>{{ 'Correo electrónico institucional:'|t }}</strong>
 
                         <a href="mailto:consejodarchivo@medellin.gov.co">
                             consejodarchivo@medellin.gov.co
@@ -242,8 +246,8 @@
                         <i class="bi bi-geo-alt-fill"></i>
                     </span>
                     <div>
-                        <strong>Dirección:</strong>
-                        <p>Centro Administrativo Distrital (CAD), Calle 44 N.º 52-165, código postal 050015, Medellín, Antioquia</p>
+                        <strong>{{ 'Dirección:'|t }}</strong>
+                        <p>{{ 'Centro Administrativo Distrital (CAD), Calle 44 N.º 52-165, código postal 050015, Medellín, Antioquia'|t }}</p>
                     </div>
                 </div>
 
@@ -252,8 +256,8 @@
                         <i class="bi bi-telephone-fill"></i>
                     </span>
                     <div>
-                        <strong>Teléfonos:</strong>
-                        <p>Línea de atención a la ciudadanía <a href="tel:+576044444144">+57 604 444 4144</a> · Conmutador <a href="tel:+576043855555">+57 604 385 5555</a></p>
+                        <strong>{{ 'Teléfonos:'|t }}</strong>
+                        <p>{{ 'Línea de atención a la ciudadanía'|t }} <a href="tel:+576044444144">+57 604 444 4144</a> · {{ 'Conmutador'|t }} <a href="tel:+576043855555">+57 604 385 5555</a></p>
                     </div>
                 </div>
 
@@ -264,10 +268,10 @@
                     </span>
 
                     <div>
-                        <strong>Horario de atención:</strong>
+                        <strong>{{ 'Horario de atención:'|t }}</strong>
 
                         <p>
-                            Lunes a jueves: 7:30 a. m. - 12:00 m. y 1:30 p. m. - 5:00 p. m. · Viernes hasta las 4:00 p. m.
+                            {{ 'Lunes a jueves: 7:30 a. m. - 12:00 m. y 1:30 p. m. - 5:00 p. m. · Viernes hasta las 4:00 p. m.'|t }}
                         </p>
                     </div>
                 </div>
@@ -282,13 +286,13 @@
             </div>
 
             <!-- ENLACES INSTITUCIONALES -->
-            <nav class="cda-footer-links" aria-label="Enlaces de pie de página">
-                <a href="{{ url_for('transparencia') }}">Transparencia y acceso a la información</a>
-                <a href="https://www.medellin.gov.co/es/pqrsd/" target="_blank" rel="noopener">PQRSD de la Alcaldía</a>
-                <a href="{{ url_for('politica_datos') }}">Política de tratamiento de datos</a>
-                <a href="{{ url_for('terminos') }}">Términos y condiciones</a>
-                <a href="{{ url_for('accesibilidad') }}">Accesibilidad</a>
-                <a href="{{ url_for('mapa_del_sitio') }}">Mapa del sitio</a>
+            <nav class="cda-footer-links" aria-label="{{ 'Enlaces de pie de página'|t }}">
+                <a href="{{ ruta('transparencia') }}">{{ 'Transparencia y acceso a la información'|t }}</a>
+                <a href="https://www.medellin.gov.co/es/pqrsd/" target="_blank" rel="noopener" {{ hreflang_es('pqrsd') }}>{{ 'PQRSD de la Alcaldía'|t }}{{ solo_es('pqrsd') }}</a>
+                <a href="{{ url_for('politica_datos') }}" {{ hreflang_es('politica_datos') }}>{{ 'Política de tratamiento de datos'|t }}{{ solo_es('politica_datos') }}</a>
+                <a href="{{ url_for('terminos') }}" {{ hreflang_es('terminos') }}>{{ 'Términos y condiciones'|t }}{{ solo_es('terminos') }}</a>
+                <a href="{{ ruta('accesibilidad') }}">{{ 'Accesibilidad'|t }}</a>
+                <a href="{{ url_for('mapa_del_sitio') }}" {{ hreflang_es('mapa_del_sitio') }}>{{ 'Mapa del sitio'|t }}{{ solo_es('mapa_del_sitio') }}</a>
             </nav>
 
         </div>
@@ -302,8 +306,7 @@
             </p>
 
             <p>
-                Alcaldía de Medellín · Distrito de Ciencia,
-                Tecnología e Innovación
+                {{ 'Alcaldía de Medellín · Distrito de Ciencia, Tecnología e Innovación'|t }}
             </p>
 
         </div>
