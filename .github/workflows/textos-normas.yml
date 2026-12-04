@@ -1,0 +1,25 @@
+name: Descarga de prueba de textos de normas
+on:
+  push:
+    branches: [textos-normas]
+permissions:
+  contents: write
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install "pypdf>=4.0"
+      - run: python herramientas/descargar_normas.py
+      - name: Guardar resultados en la rama textos-normas-datos
+        run: |
+          git config user.name "Área de Sistemas"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -b textos-normas-datos
+          git add -f salida
+          git commit -q -m "Resultados de la descarga de textos de normas"
+          git push -f origin textos-normas-datos
