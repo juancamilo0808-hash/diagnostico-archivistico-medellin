@@ -33,14 +33,6 @@
   .ch-card p:last-child, .ch-card ul:last-child, .ch-card ol:last-child { margin-bottom:0; }
   .ch-src { font-size:.78rem; color:#56687a; margin-top:.8rem; }
 
-  .ch-members { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.9rem; list-style:none; padding:0; margin:0; counter-reset:m; }
-  .ch-member { background:#fff; border:1px solid #dce4ec; border-radius:16px; padding:1.05rem 1.1rem; display:grid; grid-template-columns:2.4rem 1fr; gap:.8rem; align-items:start; }
-  .ch-member::before { counter-increment:m; content:counter(m); width:2.4rem; height:2.4rem; border-radius:12px; display:grid; place-items:center; background:#eaf3fb; color:#123b65; font-weight:800; }
-  .ch-member.key { border-color:#c99a2e; box-shadow:0 0 0 1px #c99a2e inset; }
-  .ch-member strong { display:block; color:#0b2d50; font-size:.93rem; line-height:1.3; }
-  .ch-member span { display:block; font-size:.82rem; color:#56687a; margin-top:.2rem; }
-  .ch-role { display:inline-block; margin-top:.4rem; font-size:.7rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:.15rem .5rem; border-radius:999px; background:#fbf3df; color:#7a5a00; }
-  .ch-role.nv { background:#eef2f6; color:#334155; }
 
 
 
@@ -61,8 +53,44 @@
 
   .ch-end { padding-bottom:3rem; }
 
-  @media (max-width: 991.98px) { .ch-members { grid-template-columns:repeat(2, minmax(0,1fr)); } .ch-strip { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  @media (max-width: 767.98px) { .ch-members { grid-template-columns:1fr; } }
+  /* Organigrama de integrantes */
+  .og { --og-linea:#9fb3c8; --og-gap:1.4rem; }
+  .og-raiz { position:relative; width:max-content; max-width:100%; margin:0 auto; text-align:center; color:#fff; border-radius:16px; padding:1.1rem 2rem;
+             background:linear-gradient(135deg,#0b2d50,#164a78); box-shadow:0 10px 24px rgba(11,45,80,.18); border-bottom:4px solid #c99a2e; }
+  .og-raiz i { display:block; font-size:1.5rem; color:#f1c75b; margin-bottom:.2rem; }
+  .og-raiz strong { display:block; font-size:1.12rem; font-weight:800; }
+  .og-raiz span { display:block; font-size:.84rem; color:rgba(255,255,255,.78); margin-top:.15rem; }
+  .og-raiz::after { content:""; position:absolute; left:50%; bottom:calc(-1.6rem - 4px); height:1.6rem; border-left:2px solid var(--og-linea); }
+  .og-ramas { position:relative; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--og-gap); margin-top:1.6rem; padding-top:1.6rem; }
+  .og-ramas::before { content:""; position:absolute; top:0; left:calc((100% - 2 * var(--og-gap)) / 6); right:calc((100% - 2 * var(--og-gap)) / 6); border-top:2px solid var(--og-linea); }
+  .og-rama { position:relative; }
+  .og-rama::before { content:""; position:absolute; top:-1.6rem; left:50%; height:1.6rem; border-left:2px solid var(--og-linea); }
+  .og-cab { text-align:center; background:#fff; border:2px solid #0b2d50; border-radius:12px; padding:.7rem 1rem; }
+  .og-cab h3 { font-size:.82rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#0b2d50; margin:0; }
+  .og-cab span { display:block; font-size:.8rem; color:#56687a; margin-top:.1rem; }
+  .og-rama.dir .og-cab { border-color:#c99a2e; background:#fdf8ec; } .og-rama.dir .og-cab h3 { color:#7a5a00; }
+  .og-rama.ext .og-cab { border-color:#c99a2e; } .og-rama.ext .og-cab h3 { color:#7a5a00; }
+  .og-miembros { list-style:none; margin:0 0 0 1.3rem; padding:0; }
+  .og-miembros li { position:relative; padding:.75rem 0 0 1.5rem; }
+  .og-miembros li::before { content:""; position:absolute; left:0; top:0; height:calc(.75rem + 1.55rem); width:1.3rem; border-left:2px solid var(--og-linea); border-bottom:2px solid var(--og-linea); border-bottom-left-radius:10px; }
+  .og-miembros li:not(:last-child)::after { content:""; position:absolute; left:0; top:0; bottom:0; border-left:2px solid var(--og-linea); }
+  .og-nodo { display:grid; grid-template-columns:2rem 1fr; gap:.7rem; align-items:start; background:#fff; border:1px solid #dce4ec; border-radius:12px; padding:.75rem .9rem; box-shadow:0 2px 6px rgba(11,45,80,.05); }
+  .og-nodo.clave { border-top:3px solid #c99a2e; }
+  .og-n { width:2rem; height:2rem; border-radius:50%; display:grid; place-items:center; background:#eaf3fb; color:#123b65; font-weight:800; font-size:.85rem; }
+  .og-rama.ext .og-n { background:#fbf3df; color:#7a5a00; } .og-rama.dir .og-n { background:#0b2d50; color:#f1c75b; }
+  .og-nodo strong { display:block; color:#0b2d50; font-size:.9rem; line-height:1.3; }
+  .og-nodo > div > span { display:block; color:#56687a; font-size:.8rem; margin-top:.15rem; }
+  .og-tag { display:inline-block; margin-top:.35rem; font-style:normal; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; padding:.12rem .5rem; border-radius:999px; background:#fbf3df; color:#7a5a00; }
+  .og-tag.nv { background:#eef2f6; color:#334155; }
+  @media (max-width: 991.98px) {
+    .og-ramas { grid-template-columns:1fr; gap:1.6rem; padding-top:0; }
+    .og-ramas::before, .og-rama::before { display:none; }
+    .og-raiz::after { height:1.6rem; }
+    .og-rama + .og-rama { padding-top:0; }
+    .og-cab { position:relative; }
+    .og-rama:first-child .og-cab::before { content:""; position:absolute; left:50%; top:-1.6rem; height:1.6rem; border-left:2px solid var(--og-linea); }
+  }
+  @media (max-width: 991.98px) { .ch-strip { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 420px) { .ch-strip { grid-template-columns:1fr; } }
 </style>
 
@@ -111,17 +139,39 @@
   <section class="ch-sec" id="panel-integrantes" role="tabpanel" aria-labelledby="tab-integrantes" data-panel="integrantes"><span id="integrantes"></span>
     <h2 id="t-int">Integrantes</h2>
     <p class="sub">El Consejo está integrado por nueve consejeros, según el artículo 2 del Decreto Distrital 0673 de 2024. Todos tienen voz y voto, salvo el Secretario de Evaluación y Control, que tiene voz pero no voto.</p>
-    <ol class="ch-members">
-      <li class="ch-member key"><div><strong>Secretario de Despacho de Innovación Digital</strong><span>o su delegado</span><em class="ch-role">Presidencia</em></div></li>
-      <li class="ch-member key"><div><strong>Líder de Programa de la Unidad de Gestión Documental</strong><span>Secretaría de Innovación Digital</span><em class="ch-role">Secretaría Técnica</em></div></li>
-      <li class="ch-member"><div><strong>Secretario de Despacho de Cultura Ciudadana</strong><span>o su delegado</span></div></li>
-      <li class="ch-member"><div><strong>Subsecretario de Bibliotecas, Lectura y Patrimonio</strong><span>Secretaría de Cultura Ciudadana, o su delegado</span></div></li>
-      <li class="ch-member"><div><strong>Secretario de Evaluación y Control</strong><span>o su delegado</span><em class="ch-role nv">Voz sin voto</em></div></li>
-      <li class="ch-member"><div><strong>Subsecretario de Servicios de Tecnologías de la Información</strong><span>Secretaría de Innovación Digital</span></div></li>
-      <li class="ch-member"><div><strong>Representante de los archivistas</strong><span>Designado por el Colegio Colombiano de Archivistas y la Sociedad Colombiana de Archivistas</span></div></li>
-      <li class="ch-member"><div><strong>Representante de las instituciones de educación superior</strong><span>De la jurisdicción, o del Servicio Nacional de Aprendizaje (SENA)</span></div></li>
-      <li class="ch-member"><div><strong>Representante de la Cámara de Comercio de Medellín</strong></div></li>
-    </ol>
+    <div class="og" role="group" aria-label="Organigrama del Consejo Distrital de Archivos de Medellín">
+      <div class="og-raiz">
+        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+        <strong>Consejo Distrital de Archivos de Medellín</strong>
+        <span>Nueve consejeros · Decreto Distrital 0673 de 2024</span>
+      </div>
+      <div class="og-ramas">
+        <section class="og-rama dir" aria-labelledby="og-r1">
+          <div class="og-cab"><h3 id="og-r1">Mesa directiva</h3><span>Presidencia y Secretaría Técnica</span></div>
+          <ul class="og-miembros">
+          <li><div class="og-nodo clave"><span class="og-n">1</span><div><strong>Secretario de Despacho de Innovación Digital</strong><span>o su delegado</span><em class="og-tag">Presidencia</em></div></div></li>
+          <li><div class="og-nodo clave"><span class="og-n">2</span><div><strong>Líder de Programa de la Unidad de Gestión Documental</strong><span>Secretaría de Innovación Digital</span><em class="og-tag">Secretaría Técnica</em></div></div></li>
+          </ul>
+        </section>
+        <section class="og-rama" aria-labelledby="og-r2">
+          <div class="og-cab"><h3 id="og-r2">Administración Distrital</h3><span>Dependencias de la Alcaldía de Medellín</span></div>
+          <ul class="og-miembros">
+          <li><div class="og-nodo"><span class="og-n">3</span><div><strong>Secretario de Despacho de Cultura Ciudadana</strong><span>o su delegado</span></div></div></li>
+          <li><div class="og-nodo"><span class="og-n">4</span><div><strong>Subsecretario de Bibliotecas, Lectura y Patrimonio</strong><span>Secretaría de Cultura Ciudadana, o su delegado</span></div></div></li>
+          <li><div class="og-nodo"><span class="og-n">5</span><div><strong>Secretario de Evaluación y Control</strong><span>o su delegado</span><em class="og-tag nv">Voz, sin voto</em></div></div></li>
+          <li><div class="og-nodo"><span class="og-n">6</span><div><strong>Subsecretario de Servicios de Tecnologías de la Información</strong><span>Secretaría de Innovación Digital</span></div></div></li>
+          </ul>
+        </section>
+        <section class="og-rama ext" aria-labelledby="og-r3">
+          <div class="og-cab"><h3 id="og-r3">Representantes externos</h3><span>Elegidos por sus agremiaciones</span></div>
+          <ul class="og-miembros">
+          <li><div class="og-nodo"><span class="og-n">7</span><div><strong>Representante de los archivistas</strong><span>Designado por el Colegio Colombiano de Archivistas y la Sociedad Colombiana de Archivistas</span></div></div></li>
+          <li><div class="og-nodo"><span class="og-n">8</span><div><strong>Representante de las instituciones de educación superior</strong><span>De la jurisdicción, o del Servicio Nacional de Aprendizaje (SENA)</span></div></div></li>
+          <li><div class="og-nodo"><span class="og-n">9</span><div><strong>Representante de la Cámara de Comercio de Medellín</strong><span>Elegido por la Cámara de Comercio de Medellín</span></div></div></li>
+          </ul>
+        </section>
+      </div>
+    </div>
     <div class="row g-3 mt-1">
       <div class="col-md-6"><div class="ch-card"><h3>Periodo de los representantes externos</h3><p>Los representantes de los archivistas, de la educación superior y de la Cámara de Comercio se designan por dos años, prorrogables una única vez por dos años más, y los eligen las mismas agremiaciones. Su participación no genera erogaciones presupuestales a cargo del Distrito.</p></div></div>
       <div class="col-md-6"><div class="ch-card"><h3>Invitados</h3><p>El Consejo puede invitar a representantes de otros sectores según los temas por tratar, con voz pero sin voto. Cuando se traten Tablas de Retención o Valoración Documental que lo ameriten, puede invitar a los líderes de transparencia, seguridad de la información, gobernanza de datos, protección de datos personales y archivos de derechos humanos.</p></div></div>
