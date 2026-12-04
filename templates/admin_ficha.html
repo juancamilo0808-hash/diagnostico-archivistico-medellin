@@ -131,6 +131,7 @@
       </select>
       {% endif %}
       <button type="button" class="btn btn-light btn-sm fw-bold" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir o guardar PDF</button>
+      {% if vista == 'admin' and formulario_actual is defined %}<a class="btn btn-light btn-sm fw-bold js-matriz-entidad" href="{{ url_for('exportar_matriz_entidad', censo_id=censo.id) }}" title="Libro de análisis con el formato de la matriz de priorización: diagnóstico más reciente de la entidad, su evolución y su comparación con el promedio de todas las entidades."><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Exportar a Excel</a>{% endif %}
       {% if vista == 'admin' %}<a class="btn btn-outline-light btn-sm fw-bold" href="{{ url_for('admin') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Panel</a>
       {% else %}<a class="btn btn-outline-light btn-sm fw-bold" href="{{ url_for('mi_entidad') if session.get('entidad') else url_for('index') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ 'Mi entidad' if session.get('entidad') else 'Inicio' }}</a>{% endif %}
     </div>

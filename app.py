@@ -20,7 +20,8 @@ import csv
 import unicodedata
 import re
 import cuestionario as cq
-from priorizacion import generar_matriz_priorizacion
+from priorizacion import calcular_referencia, generar_matriz_priorizacion
+from consolidada import generar_matriz_consolidada
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -1254,11 +1255,10 @@ def _convalidaciones_por_nit():
     return {k: ' · '.join(v[i] for i in ('TRD', 'TVD') if i in v) for k, v in mapa.items() if k and v}
 
 
-@app.route('/admin/exportar-priorizacion')
-@admin_required
-def exportar_priorizacion():
-    """Matriz de priorización: diagnóstico más reciente de cada entidad, por componente, con su evolución,
-    revisión de evidencias, convalidaciones, solicitudes abiertas y datos de contacto para la visita."""
+def _entidades_para_matriz():
+    """Datos de la matriz de priorización: diagnóstico más reciente de cada entidad, por componente, con su
+    evolución, revisión de evidencias, convalidaciones, solicitudes abiertas y datos de contacto.
+    Cada entidad lleva '_clave' (la misma de la ficha) para ubicarla."""
     acomp = _acompanamientos_por_entidad()
     solicitudes = _solicitudes_abiertas_por_nit()
     convalidaciones = _convalidaciones_por_nit()
@@ -1329,217 +1329,87 @@ def exportar_priorizacion():
             entidad['instrumentos'], entidad['instrumentos_pendientes'] = _estado_instrumentos(respuestas)
             entidad['preguntas'], entidad['subcomponentes'] = _detalle_puntajes(respuestas)
             entidad['detalle'] = _detalle_respuestas(respuestas, rev)
+        entidad['_clave'] = clave
         entidades.append(entidad)
+    return entidades
+
+
+def _matriz_xlsx(entidades, referencia=None):
     estructura = [(c['clave'], c['nombre'], [(s['nombre'], [(p['n'], p['tema']) for p in s['preguntas']])
                                              for s in c['subcomponentes']]) for c in cq.COMPONENTES]
     textos = {p['n']: p['texto'] for p in cq.PREGUNTAS}
-    salida = generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO,
-                                         instrumentos=INSTRUMENTOS_MATRIZ, estructura=estructura, textos=textos)
+    return generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO, instrumentos=INSTRUMENTOS_MATRIZ,
+                                       estructura=estructura, textos=textos, referencia=referencia)
+
+
+XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+
+@app.route('/admin/exportar-priorizacion')
+@admin_required
+def exportar_priorizacion():
+    """Matriz de priorización de todas las entidades."""
+    salida = _matriz_xlsx(_entidades_para_matriz())
     nombre = f"Matriz_priorizacion_CDA_{datetime.now():%Y-%m-%d}.xlsx"
-    return send_file(salida, as_attachment=True, download_name=nombre,
-                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    return send_file(salida, as_attachment=True, download_name=nombre, mimetype=XLSX_MIME)
+
+
+@app.route('/admin/diagnostico/<int:censo_id>/matriz-excel')
+@admin_required
+def exportar_matriz_entidad(censo_id):
+    """Matriz de una sola entidad, con el formato de la matriz de priorización, para uso interno del Consejo.
+    Toma el diagnóstico más reciente de la entidad; los promedios y puestos frente a todas las entidades
+    van como valores fijos, sin datos de otras entidades."""
+    censo = db.session.get(Censo, censo_id) or abort(404)
+    entidades = _entidades_para_matriz()
+    clave = _ficha_clave(censo)
+    entidad = next((e for e in entidades if e['_clave'] == clave), None)
+    if entidad is None:
+        flash('Esta entidad no tiene un diagnóstico con resultados por componente para generar la matriz.', 'warning')
+        return redirect(url_for('ficha_diagnostico', censo_id=censo_id))
+    salida = _matriz_xlsx([entidad], referencia=calcular_referencia(entidades, entidad, UMBRAL_BAJO))
+    from werkzeug.utils import secure_filename
+    base = secure_filename(entidad['nombre'].replace(' ', '_'))[:60] or 'entidad'
+    return send_file(salida, as_attachment=True, download_name=f'Matriz_{base}_{datetime.now():%Y-%m-%d}.xlsx', mimetype=XLSX_MIME)
 
 
 @app.route('/admin/exportar-excel')
 @admin_required
 def exportar_excel():
-    """Exporta los registros del diagnóstico a un libro Excel con dos hojas."""
-    registros = Censo.query.order_by(Censo.fecha.desc()).all()
-    wb = Workbook()
-    ws = wb.active
-    ws.title = 'Matriz general'
-
-    encabezados = [
-        'ID de registro', 'Fecha de registro', 'Entidad / NIT', 'Naturaleza',
-        'Sector', 'Responsable', 'P5 - Instrumentos archivísticos',
-    ]
-    encabezados.extend([f'P6 - {nombre}' for nombre in INSTRUMENTOS])
-    encabezados.extend([
-        'P7 - TRD', 'P8 - Organización del archivo', 'P9 - PGD',
-        'P10 - PINAR', 'P11', 'P12', 'P13', 'P14 - Organización e inventarios',
-        'P15', 'P16 - Conservación', 'P17', 'P18', 'P19', 'P20', 'P21',
-        'Puntaje obtenido', 'Variables aplicables', 'Nivel de madurez (%)', 'Clasificación',
-    ])
-    ws.append(encabezados)
-
-    for r in registros:
-        try:
-            instrumentos = json.loads(r.q6_json or '{}')
-            if not isinstance(instrumentos, dict):
+    """Matriz consolidada: todas las respuestas de todos los diagnósticos, con el estilo de la matriz de priorización."""
+    legado_enc = (['P5 - Instrumentos archivísticos'] + [f'P6 - {nombre}' for nombre in INSTRUMENTOS]
+                  + ['P7 - TRD', 'P8 - Organización del archivo', 'P9 - PGD', 'P10 - PINAR', 'P11', 'P12', 'P13',
+                     'P14 - Organización e inventarios', 'P15', 'P16 - Conservación', 'P17', 'P18', 'P19', 'P20', 'P21',
+                     'Puntaje obtenido', 'Variables aplicables'])
+    vistos, registros = set(), []
+    for r in Censo.query.order_by(Censo.fecha.desc(), Censo.id.desc()).all():
+        respuestas, _, componentes = _puntajes_de(r)
+        clave = _ficha_clave(r)
+        nit = respuestas.get('nit_entidad') or ''
+        if not nit and '| NIT:' in (r.nombre_entidad or ''):
+            nit = r.nombre_entidad.split('| NIT:')[-1].strip()
+        legado = None
+        if not cq.es_v04(respuestas) and not respuestas.get('q1_politica'):
+            try:
+                instrumentos = json.loads(r.q6_json or '{}')
+                instrumentos = instrumentos if isinstance(instrumentos, dict) else {}
+            except (TypeError, ValueError):
                 instrumentos = {}
-        except (TypeError, ValueError):
-            instrumentos = {}
-
-        fila = [
-            r.id,
-            r.fecha.strftime('%Y-%m-%d %H:%M:%S') if r.fecha else '',
-            r.nombre_entidad, r.naturaleza, r.sector, r.responsable, r.q5,
-        ]
-        fila.extend([instrumentos.get(nombre, '') for nombre in INSTRUMENTOS])
-        fila.extend([
-            r.q7, r.q8, r.q9, r.q10, r.q11, r.q12, r.q13, r.q14, r.q15,
-            r.q16, r.q17, r.q18, r.q19, r.q20, r.q21,
-            r.puntaje_obtenido, r.variables_aplicables, r.ima, r.nivel,
-        ])
-        ws.append(fila)
-
-    for cell in ws[1]:
-        cell.font = Font(bold=True, color='FFFFFF')
-        cell.fill = PatternFill('solid', fgColor='17365D')
-        cell.alignment = Alignment(wrap_text=True, vertical='center')
-    ws.freeze_panes = 'A2'
-    ws.auto_filter.ref = ws.dimensions
-    ws.row_dimensions[1].height = 42
-    for column_cells in ws.columns:
-        max_length = min(max(len(str(cell.value or '')) for cell in column_cells) + 2, 42)
-        ws.column_dimensions[get_column_letter(column_cells[0].column)].width = max(max_length, 14)
-
-    resumen = wb.create_sheet('Resumen nivel de madurez')
-    resumen.append([
-        'ID de registro', 'Fecha de registro', 'Entidad / NIT', 'Naturaleza',
-        'Sector', 'Puntaje obtenido', 'Variables aplicables', 'Nivel de madurez (%)', 'Clasificación'
-    ])
-    for r in registros:
-        resumen.append([
-            r.id,
-            r.fecha.strftime('%Y-%m-%d %H:%M:%S') if r.fecha else '',
-            r.nombre_entidad, r.naturaleza, r.sector,
-            r.puntaje_obtenido, r.variables_aplicables, r.ima, r.nivel,
-        ])
-    for cell in resumen[1]:
-        cell.font = Font(bold=True, color='FFFFFF')
-        cell.fill = PatternFill('solid', fgColor='17365D')
-        cell.alignment = Alignment(wrap_text=True, vertical='center')
-    resumen.freeze_panes = 'A2'
-    resumen.auto_filter.ref = resumen.dimensions
-    for column_cells in resumen.columns:
-        max_length = min(max(len(str(cell.value or '')) for cell in column_cells) + 2, 42)
-        resumen.column_dimensions[get_column_letter(column_cells[0].column)].width = max(max_length, 14)
-
-    # Hoja adicional con todas las respuestas del formulario nuevo, incluidas
-    # las preguntas condicionales, evidencias y datos del directorio.
-    respuestas_registros = []
-    campos_respuesta = set()
-    for registro in registros:
-        try:
-            respuestas = json.loads(registro.respuestas_json or '{}')
-            if not isinstance(respuestas, dict):
-                respuestas = {}
-        except (TypeError, ValueError):
-            respuestas = {}
-        respuestas_registros.append((registro, respuestas))
-        campos_respuesta.update(respuestas.keys())
-
-    columnas_prioritarias = [
-        'codigo_entidad', 'sigla_entidad', 'grupo_relacion',
-        'clasificacion_preliminar', 'ambito', 'nit_entidad',
-        'telefono_responsable', 'sitio_web', 'direccion_entidad', 'correcciones_directorio',
-        'q1_politica', 'q1_acto', 'q1_acto_detalle', 'q1_etapa', 'q1_razon', 'evidencia_q1',
-        'q2_seguimiento', 'q2_mecanismo', 'q2_pgd_formulado', 'evidencia_q2',
-        'q3_personal', 'q3_observaciones', 'q4_depositos', 'q4_riesgos', 'evidencia_q4',
-        'q5_trd', 'q5_avance', 'q5_evaluacion', 'q5_evidencia_estado', 'q5_actualizacion', 'evidencia_q5',
-        'q6_procesos', 'evidencia_q6', 'q7_sgdea', 'q7_sistema_detalle', 'q7_soporte', 'q7_limitacion', 'evidencia_q7',
-        'q8_protecciones', 'evidencia_q8', 'q9_capacitacion', 'q9_detalle', 'q9_barreras', 'evidencia_q9',
-        'q10_prioridad', 'evidencia_q10',
-    ]
-    campos_ordenados = [campo for campo in columnas_prioritarias if campo in campos_respuesta]
-    campos_ordenados.extend(sorted(campos_respuesta - set(campos_ordenados)))
-
-    respuestas_ws = wb.create_sheet('Respuestas completas')
-    respuestas_ws.append([
-        'ID de registro', 'Fecha de registro', 'Código de entidad',
-        'Entidad / NIT', 'Nivel de madurez (%)', 'Clasificación', *campos_ordenados
-    ])
-    for registro, respuestas in respuestas_registros:
-        valores = []
-        for campo in campos_ordenados:
-            valor = respuestas.get(campo, '')
-            if isinstance(valor, (list, tuple)):
-                valor = '; '.join(str(elemento) for elemento in valor)
-            elif isinstance(valor, dict):
-                valor = json.dumps(valor, ensure_ascii=False)
-            valores.append(valor)
-        respuestas_ws.append([
-            registro.id,
-            registro.fecha.strftime('%Y-%m-%d %H:%M:%S') if registro.fecha else '',
-            registro.codigo_entidad or respuestas.get('codigo_entidad', ''),
-            registro.nombre_entidad,
-            registro.ima,
-            registro.nivel,
-            *valores,
-        ])
-    for cell in respuestas_ws[1]:
-        cell.font = Font(bold=True, color='FFFFFF')
-        cell.fill = PatternFill('solid', fgColor='17365D')
-        cell.alignment = Alignment(wrap_text=True, vertical='center')
-    respuestas_ws.freeze_panes = 'A2'
-    respuestas_ws.auto_filter.ref = respuestas_ws.dimensions
-    respuestas_ws.row_dimensions[1].height = 48
-    for column_cells in respuestas_ws.columns:
-        max_length = min(max(len(str(cell.value or '')) for cell in column_cells) + 2, 42)
-        respuestas_ws.column_dimensions[get_column_letter(column_cells[0].column)].width = max(max_length, 14)
-
-    # Hoja principal con el cuestionario vigente: una fila por diagnóstico V04, con el
-    # resultado por componente y todas las respuestas en el orden del formulario.
-    v04 = wb.create_sheet(f'Diagnóstico {cq.VERSION}', 0)
-    caracterizacion = [('naturaleza', 'C1. Naturaleza jurídica'), ('nombre_entidad', 'C2. Nombre de la entidad'),
-                       ('nit_entidad', 'NIT'), ('sector', 'C3. Sector'), ('sector_otro', 'C3. Otro sector'),
-                       ('direccion_entidad', 'C4. Dirección'), ('telefono_entidad', 'C5. Teléfono institucional'),
-                       ('sitio_web', 'C6. Sitio web'), ('rep_nombre', 'C7. Representante legal'), ('rep_cargo', 'C7. Cargo'),
-                       ('rep_correo', 'C7. Correo'), ('rep_telefono', 'C7. Teléfono'),
-                       ('responsable_nombre', 'C8. Responsable de gestión documental'), ('responsable_cargo', 'C8. Cargo'),
-                       ('responsable_dependencia', 'C8. Dependencia'), ('responsable_correo', 'C8. Correo'),
-                       ('telefono_responsable', 'C8. Teléfono'), ('fecha_inicial', 'C9. Fecha inicial'),
-                       ('fecha_final', 'C9. Fecha final'), ('fechas_desconocidas', 'C9. Fecha desconocida'),
-                       ('fechas_observaciones', 'C9. Observaciones'), ('codigo_entidad', 'Código en el directorio'),
-                       ('correcciones_directorio', 'Datos corregidos frente al directorio')]
-    campos_v04 = cq.campos_formulario()
-    v04.append(['ID de registro', 'Fecha de registro', *[e for _, e in caracterizacion],
-                *[f"Componente {c['num']}. {c['nombre']} (%)" for c in cq.COMPONENTES],
-                'Nivel de madurez (%)', 'Clasificación', *[e for _, e in campos_v04]])
-    for registro, respuestas in respuestas_registros:
-        if not cq.es_v04(respuestas):
-            continue
-        comps = cq.puntajes_componentes(respuestas)
-        fila = [registro.id, registro.fecha.strftime('%Y-%m-%d %H:%M:%S') if registro.fecha else '']
-        for campo, _ in caracterizacion:
-            fila.append('Sí' if campo == 'fechas_desconocidas' and respuestas.get(campo) else respuestas.get(campo, ''))
-        fila.extend(round(comps[c['clave']] * 100, 1) if comps.get(c['clave']) is not None else ''
-                    for c in cq.COMPONENTES)
-        fila.extend([registro.ima, registro.nivel])
-        for campo, _ in campos_v04:
-            valor = respuestas.get(campo, '')
-            if campo in cq.POR_CAMPO:
-                valor = cq.etiqueta_opcion(cq.POR_CAMPO[campo], valor)
-            elif campo.endswith('_nd'):
-                valor = 'Sí' if valor else ''
-            if isinstance(valor, (list, tuple)):
-                valor = '; '.join(str(x) for x in valor)
-            fila.append(valor)
-        v04.append(fila)
-    for cell in v04[1]:
-        cell.font = Font(bold=True, color='FFFFFF')
-        cell.fill = PatternFill('solid', fgColor='17365D')
-        cell.alignment = Alignment(wrap_text=True, vertical='center')
-    v04.freeze_panes = 'C2'
-    v04.auto_filter.ref = v04.dimensions
-    v04.row_dimensions[1].height = 60
-    for column_cells in v04.columns:
-        max_length = min(max(len(str(cell.value or '')) for cell in column_cells) + 2, 42)
-        v04.column_dimensions[get_column_letter(column_cells[0].column)].width = max(max_length, 12)
-    wb.active = 0
-    ws.title = 'Formulario anterior'
-
-    output = BytesIO()
-    wb.save(output)
-    output.seek(0)
-    nombre_archivo = f"diagnostico_archivistico_matriz_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
-    return send_file(
-        output,
-        as_attachment=True,
-        download_name=nombre_archivo,
-        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    )
+            valores = ([r.q5] + [instrumentos.get(nombre, '') for nombre in INSTRUMENTOS]
+                       + [r.q7, r.q8, r.q9, r.q10, r.q11, r.q12, r.q13, r.q14, r.q15, r.q16, r.q17, r.q18, r.q19, r.q20, r.q21,
+                          r.puntaje_obtenido, r.variables_aplicables])
+            legado = dict(zip(legado_enc, valores))
+        registros.append({'entidad': _sda_nombre(r), 'nit': nit, 'codigo': r.codigo_entidad or respuestas.get('codigo_entidad', ''),
+                          'fecha': r.fecha, 'mas_reciente': clave not in vistos, 'es_actual': cq.es_v04(respuestas),
+                          'respuestas': respuestas, 'componentes': componentes or {}, 'ima': r.ima, 'legado': legado})
+        vistos.add(clave)
+    # Una entidad tras otra (en orden alfabético) y, dentro de cada una, del diagnóstico más reciente al más antiguo.
+    registros.sort(key=lambda x: ((x['entidad'] or '').casefold(), -(x['fecha'].timestamp() if x['fecha'] else 0)))
+    salida = generar_matriz_consolidada(registros, _valor_hija, UMBRAL_BAJO, UMBRAL_MEDIO,
+                                        ficha_anterior=[s_ for s_ in FICHA_COMPONENTES_ANTERIOR],
+                                        etiquetas_anterior=FICHA_ETIQUETAS, legado=legado_enc)
+    return send_file(salida, as_attachment=True, download_name=f"Matriz_consolidada_CDA_{datetime.now():%Y-%m-%d}.xlsx",
+                     mimetype=XLSX_MIME)
 
 
 # ---------------------------------------------------------------------------
@@ -2682,7 +2552,11 @@ def convalidaciones_excel():
         from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
         from openpyxl.drawing.xdr import XDRPositiveSize2D
         from openpyxl.utils.units import pixels_to_EMU
-        logo = ImagenXL(ruta_logo)
+        try:
+            logo = ImagenXL(ruta_logo)
+        except ImportError:   # sin Pillow el listado se genera igual, sin logo
+            logo = None
+    if os.path.exists(ruta_logo) and logo is not None:
         alto_logo = 84
         logo.width, logo.height = round(logo.width * alto_logo / logo.height), alto_logo
         # Centrado en la columna B (unos 140 px de ancho) y en las tres filas del encabezado
