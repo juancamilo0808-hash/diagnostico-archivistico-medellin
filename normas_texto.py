@@ -84,6 +84,7 @@ FUENTES_OFICIALES = {
 # Circulares del AGN (no tienen artículos: se guardan como un solo texto con su asunto).
 for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circular 012 de 2004', 'circular-012-de-2004-2/'),
                        ('Circular Externa 001 de 2006', 'circular-externa-001-de-2006/'), ('Circular Externa 003 de 2010', 'circular-externa-0003-de-2010/'),
+                       ('Circular Externa 001 de 2013', 'circular-externa-001-de-2013/'), ('Circular Externa 001 de 2014', 'circular-externa-001-de-2014/'),
                        ('Circular Externa 002 de 2012', 'circular-externa-002-de-2012/'), ('Circular Externa 005 de 2012', 'circular-externa-005-de-2012/'),
                        ('Circular Externa 001 de 2015', 'circular-externa-001-de-2015/'), ('Circular Externa 003 de 2015', 'circular-externa-003-de-2015/'),
                        ('Circular Externa 001 de 2018', 'circular-externa-001/'), ('Circular Externa 001 de 2019', 'circular-externa-001-de-2019/'),
