@@ -154,6 +154,12 @@
           </ul>
         </div>
         {% endif %}
+        {% if parecidos %}
+        <div class="bs-aviso" role="note">
+          <p class="mb-1"><i class="bi bi-shuffle me-1" aria-hidden="true"></i><strong>¿Buscaba otro artículo?</strong> Estos tienen las mismas cifras en otro orden:</p>
+          <ul class="mb-0">{% for x in parecidos %}<li><a href="{{ x.url }}">Artículo {{ x.numero }} · {{ x.norma }}</a>{% if x.titulo %} · {{ x.titulo }}{% endif %}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
       {% endif %}
       {% if es_admin %}<p class="small mt-3 mb-0"><a href="{{ url_for('admin_normas_buscador') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i>Estado de los textos de normas</a></p>{% endif %}
     {% else %}

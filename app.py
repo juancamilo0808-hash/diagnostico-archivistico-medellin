@@ -3261,6 +3261,7 @@ def buscar():
             # De las demás normas, solo los artículos que la citan («…de que trata la Ley 594 de 2000»).
             resultados = internos + [r for r in resultados if not de_la_norma(r) and
                                      (r['tipo'] != 'articulo' or normas_texto.menciona_norma(r['texto'], ref))]
+    parecidos = _articulos_parecidos(documentos, numero, ref, exactos) if numero and '.' in numero else []
     conteo = {}
     for r in resultados:
         conteo[r['tipo']] = conteo.get(r['tipo'], 0) + 1
@@ -3273,7 +3274,28 @@ def buscar():
                            compilados=bool(compilados), repositorios=normas_texto.REPOSITORIOS, derogados=derogados, vigente=vigente,
                            hay_textos=sum(1 for t in textos.values() if t.estado == 'listo'),
                            preparando=any(t.estado == 'procesando' for t in textos.values()),
-                           es_admin=bool(session.get('admin_authenticated')))
+                           parecidos=parecidos, es_admin=bool(session.get('admin_authenticated')))
+
+
+def _articulos_parecidos(documentos, numero, ref, exactos):
+    """Artículos cuyo número tiene las mismas cifras en otro orden («2.8.2.9.5» y «2.8.9.2.5»): es fácil
+    confundirlos, y así se ofrece el otro por si era el que se buscaba."""
+    partes = numero.split('.')
+    variantes = set()
+    for i in range(len(partes)):
+        for j in range(i + 1, len(partes)):
+            otra = partes[:]
+            otra[i], otra[j] = otra[j], otra[i]
+            variantes.add('.'.join(otra))
+    variantes.discard(numero)
+    normas = {d['pagina'] for d in exactos}
+    salida = []
+    for d in documentos:
+        if d['tipo'] == 'articulo' and d['numero'] in variantes and (not normas or d['pagina'] in normas) \
+                and (not ref or normas_texto.coincide_norma(d['pagina'], ref)):
+            titulo = d['titulo'].split(' · ', 2)[2] if d['titulo'].count(' · ') >= 2 else ''
+            salida.append({'numero': d['numero'], 'norma': d['pagina'], 'titulo': titulo, 'url': d['url']})
+    return salida[:3]
 
 
 def _parrafos_respuesta(texto, limite=2200):
