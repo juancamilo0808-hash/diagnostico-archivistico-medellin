@@ -3237,6 +3237,11 @@ def buscar():
             r['compilado'] = d in compilados
             primeros.append(r)
         primeros.sort(key=lambda r: -r['puntos'])
+        if len(primeros) <= 3:
+            # Respuesta directa: el texto del artículo buscado se muestra completo, con sus fuentes oficiales.
+            for r in primeros:
+                r['completo'], r['recortado'] = _parrafos_respuesta(r['texto'])
+                r['fuentes'] = _fuentes_de_norma(r['pagina'])
         vistos = {r['url'] for r in primeros}
         resultados = primeros + [r for r in resultados if r['url'] not in vistos and r['tipo'] != 'articulo']
         exactos = primeros
@@ -3269,6 +3274,30 @@ def buscar():
                            hay_textos=sum(1 for t in textos.values() if t.estado == 'listo'),
                            preparando=any(t.estado == 'procesando' for t in textos.values()),
                            es_admin=bool(session.get('admin_authenticated')))
+
+
+def _parrafos_respuesta(texto, limite=2200):
+    """Párrafos del artículo para la respuesta directa del buscador; los muy largos se recortan."""
+    parrafos, total = [], 0
+    for p in (x.strip() for x in texto.split('\n')):
+        if not p:
+            continue
+        if parrafos and total + len(p) > limite:
+            return parrafos, True
+        parrafos.append(p)
+        total += len(p)
+    return parrafos, False
+
+
+def _fuentes_de_norma(norma):
+    """Páginas oficiales donde se puede leer la norma (una por entidad, sin los PDF)."""
+    salida, vistos = [], set()
+    for nombre, url in normas_texto.FUENTES_OFICIALES.get(norma, []):
+        if nombre in vistos or '?pdf' in url or url.lower().endswith('.pdf'):
+            continue
+        vistos.add(nombre)
+        salida.append(('Ver en el ' + nombre if nombre.startswith('Archivo') else 'Ver en ' + nombre, url))
+    return salida
 
 
 def _norma_destacada(titulo, t, n):

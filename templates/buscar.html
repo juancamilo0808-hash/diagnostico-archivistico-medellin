@@ -34,6 +34,10 @@
   .bs-ir input { width: 11rem; border-radius: 8px; }
   .bs-aviso { margin-top: 1rem; padding: .85rem 1rem; border-radius: 12px; background: #fff8e6; border: 1px solid #f0dca8; }
   .bs-compilado { color: var(--cda-blue-dark); letter-spacing: .04em; }
+  .bs-completo { margin: .45rem 0 .2rem; padding: .85rem 1rem; background: #f6f9fc; border-left: 4px solid var(--cda-blue-mid, #2f6fa3);
+                 border-radius: 0 10px 10px 0; font-size: .95rem; line-height: 1.6; }
+  .bs-completo p { margin: 0 0 .5rem; }
+  .bs-completo p:last-child { margin-bottom: 0; }
 </style>
 <section class="tp-hero"><div class="container">
   <div class="k">Buscador</div>
@@ -121,8 +125,15 @@
             <div class="bs-tipo"><i class="bi {{ tipos[r.tipo][1] }} me-1" aria-hidden="true"></i>{{ tipos[r.tipo][0] }}{% if r.compilado %} · <span class="bs-compilado">Recoge {{ art_ref }} {{ nombre_ref }}</span>{% endif %}</div>
             <h2><a href="{{ r.url }}">{{ r.titulo }}</a></h2>
             {% if r.tipo == 'pagina' and r.titulo != r.pagina %}<div class="bs-donde">En: {{ r.pagina }}</div>{% endif %}
-            {% if r.fragmento %}<p class="bs-frag">{{ r.fragmento }}</p>{% endif %}
-            {% if r.pdf or r.externo or r.excel %}
+            {% if r.completo %}
+            <div class="bs-completo">{% for p in r.completo %}<p>{{ p }}</p>{% endfor %}{% if r.recortado %}<p class="bs-sigue">…</p>{% endif %}</div>
+            <div class="bs-acciones">
+              <a href="{{ r.url }}"><i class="bi bi-file-text me-1" aria-hidden="true"></i>{{ 'Seguir leyendo el artículo' if r.recortado else 'Abrir el artículo' }}<span class="visually-hidden"> {{ r.titulo }}</span></a>
+              {% for etiqueta, url in r.fuentes %}<a href="{{ url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ etiqueta }}<span class="visually-hidden"> (abre en una pestaña nueva)</span></a>{% endfor %}
+              {% if not r.fuentes and r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Fuente oficial<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+            </div>
+            {% elif r.fragmento %}<p class="bs-frag">{{ r.fragmento }}</p>{% endif %}
+            {% if not r.completo and (r.pdf or r.externo or r.excel) %}
             <div class="bs-acciones">
               {% if r.pdf %}<a href="{{ r.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Abrir PDF<span class="visually-hidden"> de {{ r.titulo }}</span></a>{% endif %}
               {% if r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ 'Fuente oficial' if r.tipo == 'articulo' else 'Ver la norma' }}<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
