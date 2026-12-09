@@ -29,11 +29,10 @@ for host in ['www.funcionpublica.gov.co', 'www.suin-juriscol.gov.co']:
     print(json.dumps(fila), flush=True)
 
 FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
+AGN = 'https://normativa.archivogeneral.gov.co/'
 CANDIDATAS = {
-    'Decreto 1080 de 2015': [FP + 'norma.php?i=76833'],
-    'Decreto 2358 de 2019': [FP + 'norma.php?i=104832'],
-    'Ley 594 de 2000': [FP + 'norma.php?i=4275'],
-    'Ley 1712 de 2014': [FP + 'norma.php?i=56882'],
+    'Circular Externa 001 de 2014': [AGN + 'circular-externa-001-de-2014/'],
+    'Circular Externa 001 de 2013': [AGN + 'circular-externa-001-de-2013/'],
 }
 AGENTE = 'Mozilla/5.0 (compatible; consulta-normativa/1.0)'
 for norma, urls in CANDIDATAS.items():
@@ -41,7 +40,7 @@ for norma, urls in CANDIDATAS.items():
     for i, url in enumerate(urls):
         host = url.split('/')[2]
         base = f'salida/crudos/{clave}_fp{i}'
-        r = run(f'curl -sS -L -m 180 --cacert /tmp/bundle_{host}.pem -A "{AGENTE}" '
+        r = run(f'curl -sS -L -m 180 -A "{AGENTE}" '
                 f'-o {base} -w "%{{http_code}} %{{size_download}} %{{content_type}}" "{url}"')
         fila = {'norma': norma, 'url': url, 'curl': (r.stdout + ' ' + r.stderr).strip()[:300]}
         if os.path.exists(base) and os.path.getsize(base) > 1000:
