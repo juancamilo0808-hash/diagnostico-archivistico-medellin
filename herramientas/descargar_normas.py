@@ -1,44 +1,53 @@
-"""Descarga de prueba de textos oficiales de normas (se ejecuta en GitHub Actions)."""
-import json, os, re, sys, time
+"""Descarga del Decreto 1080 de 2015 actualizado y del Decreto 2358 de 2019 desde Función Pública (GitHub Actions).
+Función Pública no envía su certificado intermedio: se descarga desde la dirección que indica el propio certificado
+(Authority Information Access) y se verifica la conexión con la cadena completa."""
+import json, os, re, subprocess, sys
 sys.path.insert(0, '.')
 import normas_texto as nt
 
-AGN = 'https://normativa.archivogeneral.gov.co/'
-MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
-CANDIDATAS = {
-    'Circular 012 de 2004': [AGN + 'circular-012-de-2004-2/'],
-    'Circular Externa 001 de 2006': [AGN + 'circular-externa-001-de-2006/'],
-    'Circular Externa 003 de 2010': [AGN + 'circular-externa-0003-de-2010/'],
-    'Circular Externa 002 de 2012': [AGN + 'circular-externa-002-de-2012/'],
-    'Circular Externa 001 de 2015': [AGN + 'circular-externa-001-de-2015/'],
-    'Circular Externa 003 de 2015': [AGN + 'circular-externa-003-de-2015/'],
-    'Circular Externa 001 de 2018': [AGN + 'circular-externa-001/', AGN + 'circular-externa-001-de-2018/'],
-    'Circular Externa 001 de 2019': [AGN + 'circular-externa-001-de-2019/'],
-    'Circular Externa 001 de 2020': [AGN + 'circular-externa-001-de-2020-1/'],
-    'Circular Externa 002 de 2020': [AGN + 'circular-externa-002-de-2020-2/'],
-    'Circular Externa 001 de 2021': [AGN + 'circular-externa-001-de-2021-1/'],
-    'Circular Externa 002 de 2021': [AGN + 'circular-externa-002-de-2021/', AGN + 'circular-externa-002-de-2021-1/'],
-    'Ley 1755 de 2015': [AGN + 'ley-1755-de-2015-2/'],
-}
+
+def run(cmd):
+    return subprocess.run(cmd, shell=True, capture_output=True, text=True)
+
+
 os.makedirs('salida/crudos', exist_ok=True)
 informe = []
+PAQUETE_CA = '/etc/ssl/certs/ca-certificates.crt'
+for host in ['www.funcionpublica.gov.co', 'www.suin-juriscol.gov.co']:
+    r = run(f'echo | openssl s_client -connect {host}:443 -servername {host} 2>/dev/null | openssl x509 -outform PEM > /tmp/{host}.pem; '
+            f'openssl x509 -in /tmp/{host}.pem -noout -text | grep -A3 "Authority Information Access"')
+    m = re.search(r'CA Issuers - URI:(\S+)', r.stdout)
+    fila = {'host': host, 'aia': m.group(1) if m else None}
+    if m:
+        run(f'curl -sSL -m 60 -o /tmp/{host}.inter "{m.group(1)}"')
+        run(f'(openssl x509 -inform DER -in /tmp/{host}.inter -out /tmp/{host}.inter.pem 2>/dev/null || '
+            f' openssl x509 -in /tmp/{host}.inter -out /tmp/{host}.inter.pem 2>/dev/null || '
+            f' openssl pkcs7 -inform DER -print_certs -in /tmp/{host}.inter -out /tmp/{host}.inter.pem)')
+        run(f'cat {PAQUETE_CA} /tmp/{host}.inter.pem > /tmp/bundle_{host}.pem')
+        fila['intermedio'] = run(f'openssl x509 -in /tmp/{host}.inter.pem -noout -subject -issuer').stdout.strip()
+    informe.append(fila)
+    print(json.dumps(fila), flush=True)
+
+FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
+CANDIDATAS = {
+    'Decreto 1080 de 2015': [FP + 'norma.php?i=76833'],
+    'Decreto 2358 de 2019': [FP + 'norma.php?i=104832'],
+    'Ley 594 de 2000': [FP + 'norma.php?i=4275'],
+    'Ley 1712 de 2014': [FP + 'norma.php?i=56882'],
+}
+AGENTE = 'Mozilla/5.0 (compatible; consulta-normativa/1.0)'
 for norma, urls in CANDIDATAS.items():
-    clave = re.sub(r'[^a-z0-9]+', '_', nt._plano(norma)).strip('_')[:50]
+    clave = re.sub(r'[^a-z0-9]+', '_', nt._plano(norma)).strip('_')
     for i, url in enumerate(urls):
-        base = f'salida/crudos/{clave}_{i}'
-        fila = {'norma': norma, 'url': url, 'archivo': base}
-        t = time.time()
-        try:
-            datos = nt.descargar(url)
-            fila['estado'] = f'ok {len(datos)} bytes en {time.time() - t:.1f} s'
-            open(base, 'wb').write(datos)
-            texto = nt.extraer_texto(datos, url.split('?')[0])
+        host = url.split('/')[2]
+        base = f'salida/crudos/{clave}_fp{i}'
+        r = run(f'curl -sS -L -m 180 --cacert /tmp/bundle_{host}.pem -A "{AGENTE}" '
+                f'-o {base} -w "%{{http_code}} %{{size_download}} %{{content_type}}" "{url}"')
+        fila = {'norma': norma, 'url': url, 'curl': (r.stdout + ' ' + r.stderr).strip()[:300]}
+        if os.path.exists(base) and os.path.getsize(base) > 1000:
+            texto = nt.extraer_texto(open(base, 'rb').read(), url.split('?')[0] + '.html')
             open(base + '.txt', 'w', encoding='utf-8').write(texto)
-            arts = nt.dividir_articulos(texto)
-            fila['articulos'] = len(arts)
-            fila['muestra'] = [a['numero'] for a in arts[:4]] + [a['numero'] for a in arts[-3:]]
-        except Exception as e:
-            fila['estado'] = f'FALLA {type(e).__name__}: {str(e)[:200]}'
+            fila['articulos'] = len(nt.dividir_articulos(texto))
         print(json.dumps(fila, ensure_ascii=False), flush=True)
         informe.append(fila)
 json.dump(informe, open('salida/informe.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
