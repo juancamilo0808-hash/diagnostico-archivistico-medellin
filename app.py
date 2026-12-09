@@ -945,9 +945,9 @@ def ayuda():
 @app.route('/patrimonio-documental')
 def patrimonio_documental():
     # Las citas de artículos de la página llevan al texto del Acuerdo 001 de 2024 y del Decreto 1080 de 2015.
-    ids = {t.norma: t.id for t in TextoNorma.query.filter(TextoNorma.estado == 'listo',
-                                                          TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015'])).all()}
-    return render_template('patrimonio.html', acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
+    ids = {t.norma: t.id for t in TextoNorma.query.filter(
+        TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997'])).all()}
+    return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
 @app.route('/archivos-derechos-humanos')
