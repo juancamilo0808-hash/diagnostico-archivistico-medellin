@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 {% set unico = a.numero == 'texto' %}
-{% block title %}{% if a.numero == 'texto' %}{{ t.norma }}{% else %}Artículo {{ a.numero }} · {{ t.norma }}{% endif %} | Consejo Distrital de Archivos de Medellín{% endblock %}
-{% block description %}{% if a.numero == 'texto' %}{{ t.norma }}{% else %}Artículo {{ a.numero }} de {{ t.norma }}{% endif %}{% if a.titulo %}: {{ a.titulo }}{% endif %}.{% endblock %}
+{% macro etiqueta(x) %}{% if guia %}{% set e = x.titulo.split(' · ', 1)[1] if ' · ' in x.titulo else x.titulo %}{{ e.split(': ', 1)[0] if '-' in x.numero and x.numero.split('-')[-1][:1] in ('f', 'i') else e }}{% else %}Artículo {{ x.numero }}{% endif %}{% endmacro %}
+{% block title %}{% if unico %}{{ t.norma }}{% elif guia %}{{ etiqueta(a) }} · {{ t.norma }}{% else %}Artículo {{ a.numero }} · {{ t.norma }}{% endif %} | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block description %}{% if unico %}{{ t.norma }}{% elif guia %}{{ a.titulo }}. {{ t.norma }}{% else %}Artículo {{ a.numero }} de {{ t.norma }}{% endif %}{% if a.titulo and not guia %}: {{ a.titulo }}{% endif %}.{% endblock %}
 {% block content %}
 <style>
   .ar-texto { font-size:1.02rem; line-height:1.7; color:var(--cda-text); }
   .ar-texto p { margin:0 0 .7rem; }
+  .ar-texto ul { margin:0 0 .9rem; padding-left:1.3rem; }
+  .ar-texto li { margin-bottom:.4rem; }
+  .ar-texto h2 { font-size:1.02rem; font-weight:800; color:var(--cda-blue-dark); margin:1.1rem 0 .5rem; }
   .ar-nav { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-top:1.4rem; padding-top:1rem; border-top:1px solid #eef2f6; }
   .ar-nav a { text-decoration:none; font-weight:700; }
+  .ar-nav > div { max-width:48%; }
   .ar-nav span { display:block; font-weight:400; font-size:.82rem; color:var(--cda-muted); }
 </style>
 <section class="tp-hero"><div class="container">
@@ -15,25 +20,46 @@
   <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › {{ t.norma }}</nav>
   <div class="k">{{ t.origen or 'Norma' }}</div>
   <h1>{{ t.norma }}</h1>
+  {% if a.titulo %}<p>{{ a.titulo }}</p>{% endif %}
+  {% elif guia %}
+  <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › <a href="{{ url_for('norma_articulos', texto_id=t.id) }}">{{ t.norma }}</a></nav>
+  <div class="k">Guía técnica · {{ t.origen or 'Archivo General de la Nación' }}</div>
+  <h1>{{ etiqueta(a) }}</h1>
+  <p>{{ t.norma }}</p>
   {% else %}
   <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › <a href="{{ url_for('norma_articulos', texto_id=t.id) }}">{{ t.norma }}</a> › Artículo {{ a.numero }}</nav>
   <div class="k">{{ t.norma }}</div>
   <h1>Artículo {{ a.numero }}</h1>
-  {% endif %}
   {% if a.titulo %}<p>{{ a.titulo }}</p>{% endif %}
+  {% endif %}
 </div></section>
 <div class="container tp-wrap">
   <article class="tp-card">
-    <div class="ar-texto">{% for parrafo in a.texto.split('\n') %}<p>{{ parrafo }}</p>{% endfor %}</div>
+    <div class="ar-texto">
+      {% for tipo, contenido in bloques %}
+      {% if tipo == 'lista' %}<ul>{% for item in contenido %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% elif tipo == 'subtitulo' %}<h2>{{ contenido }}</h2>
+      {% else %}<p>{{ contenido }}</p>{% endif %}
+      {% endfor %}
+    </div>
     <div class="d-flex flex-wrap gap-2 mt-3">
+      {% if guia %}
+      {% if t.fuente %}<a class="btn btn-sm btn-outline-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Descargar la guía completa (PDF)<span class="visually-hidden"> (abre en una pestaña nueva)</span></a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('norma_articulos', texto_id=t.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Índice de secciones</a>
+      {% else %}
       {% if t.fuente %}<a class="btn btn-sm btn-outline-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Ver la norma en la fuente oficial</a>{% endif %}
       {% if not unico %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('norma_articulos', texto_id=t.id) }}"><i class="bi bi-list-ol me-1" aria-hidden="true"></i>Índice de artículos</a>{% endif %}
+      {% endif %}
     </div>
-    {% if not unico %}    <nav class="ar-nav" aria-label="Artículos vecinos">
-      <div>{% if anterior %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=anterior.numero) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Artículo {{ anterior.numero }}{% if anterior.titulo %}<span>{{ anterior.titulo }}</span>{% endif %}</a>{% endif %}</div>
-      <div class="text-end">{% if siguiente %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=siguiente.numero) }}">Artículo {{ siguiente.numero }} <i class="bi bi-arrow-right" aria-hidden="true"></i>{% if siguiente.titulo %}<span>{{ siguiente.titulo }}</span>{% endif %}</a>{% endif %}</div>
+    {% if not unico %}    <nav class="ar-nav" aria-label="{{ 'Secciones vecinas' if guia else 'Artículos vecinos' }}">
+      <div>{% if anterior %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=anterior.numero) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {% if guia %}Sección anterior<span>{{ etiqueta(anterior) }}</span>{% else %}Artículo {{ anterior.numero }}{% if anterior.titulo %}<span>{{ anterior.titulo }}</span>{% endif %}{% endif %}</a>{% endif %}</div>
+      <div class="text-end">{% if siguiente %}<a href="{{ url_for('norma_articulo', texto_id=t.id, numero=siguiente.numero) }}">{% if guia %}Sección siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i><span>{{ etiqueta(siguiente) }}</span>{% else %}Artículo {{ siguiente.numero }} <i class="bi bi-arrow-right" aria-hidden="true"></i>{% if siguiente.titulo %}<span>{{ siguiente.titulo }}</span>{% endif %}{% endif %}</a>{% endif %}</div>
     </nav>{% endif %}
+    {% if guia %}
+    <p class="tp-meta mt-3 mb-0">Texto para consulta, tomado de la guía publicada por el {{ t.origen or 'Archivo General de la Nación' }} (2024). La versión oficial es el documento PDF.</p>
+    {% else %}
     <p class="tp-meta mt-3 mb-0">Texto para consulta{% if t.origen %}, tomado de {{ t.origen }} el {{ t.actualizado|hora_col('%d/%m/%Y') }}{% else %}, cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}{% endif %}. Verifique siempre la versión vigente y sus modificaciones en la fuente oficial.</p>
+    {% endif %}
   </article>
 </div>
 {% endblock %}

@@ -115,6 +115,16 @@ def es_documento_unico(norma):
     return norma.lower().startswith('circular')
 
 
+# Guías técnicas incluidas en el buscador, divididas por secciones en lugar de artículos (nombre corto para los resultados).
+GUIAS = {
+    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': 'Guía de instancias articuladoras (AGN, 2024)',
+}
+
+
+def es_guia(norma):
+    return norma in GUIAS or norma.lower().startswith('guía')
+
+
 def documento_completo(texto):
     """Documento sin artículos (una circular): un solo bloque con el asunto como título, sin encabezado ni firmas."""
     texto = texto.replace('\xa0', ' ')

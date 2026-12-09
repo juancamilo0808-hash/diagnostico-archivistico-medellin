@@ -240,6 +240,16 @@ NORMATIVIDAD=[
         "nivel": 5
     },
     {
+        "categoria": "Guía técnica del AGN · 2024",
+        "titulo": "Guía para la creación y funcionamiento de las instancias articuladoras en el territorio",
+        "descripcion": "Orienta la creación, el funcionamiento y las responsabilidades de los Archivos Generales Territoriales y de los Consejos Territoriales de Archivos: acciones propuestas para cada función, rol de cada integrante del Consejo y modelo de acto administrativo para crear el Archivo General.",
+        "estado": "Archivo General de la Nación",
+        "icono": "bi-diagram-3",
+        "web": "",
+        "pdf": "/static/documentos/guia-instancias-articuladoras-agn-2024.pdf",
+        "nivel": 6
+    },
+    {
         "categoria": "Guía y manual",
         "titulo": "Guías y manuales de gestión documental",
         "descripcion": "Material técnico de orientación para organizar, conservar y administrar documentos y archivos.",
@@ -935,7 +945,8 @@ def resultado(censo_id):
 @app.route('/normatividad')
 def normatividad():
     textos = {t.norma: t.id for t in TextoNorma.query.filter_by(estado='listo').all()}
-    return render_template('normatividad.html', normatividad=NORMATIVIDAD, niveles=NIVELES_NORMATIVOS, textos=textos)
+    return render_template('normatividad.html', normatividad=NORMATIVIDAD, niveles=NIVELES_NORMATIVOS, textos=textos,
+                           guias=normas_texto.GUIAS)
 
 @app.route('/ayuda')
 def ayuda():
@@ -2879,6 +2890,15 @@ def _docs_articulos(t):
     previo = _DOCS_ARTICULOS.get(t.id)
     if previo and previo[0] == t.actualizado:
         return previo[1]
+    if normas_texto.es_guia(t.norma):
+        # Guía técnica: cada sección es un resultado propio («3.2 · Función 6 de los Consejos Territoriales…»).
+        corto = normas_texto.GUIAS.get(t.norma, t.norma)
+        docs = [{'tipo': 'guia', 'pagina': t.norma, 'numero': a['numero'], 'orden': 1,
+                 'titulo': f"{a['titulo']} · {corto}", 'texto': a['texto'], 'extra': f"guía {corto} {a['titulo']}",
+                 'url': url_for('norma_articulo', texto_id=t.id, numero=a['numero']), 'pdf': t.fuente}
+                for a in _articulos_de(t)]
+        _DOCS_ARTICULOS[t.id] = (t.actualizado, docs)
+        return docs
     docs = [{'tipo': 'articulo', 'pagina': t.norma, 'numero': a['numero'], 'orden': 0,
              'titulo': (f"{t.norma} · {a['titulo']}" if a['numero'] == 'texto' else
                         f"Artículo {a['numero']} · {t.norma}" + (f" · {a['titulo']}" if a['titulo'] else '')),
@@ -3075,7 +3095,26 @@ def norma_articulos(texto_id):
     articulos = _articulos_de(t)
     if len(articulos) == 1 and articulos[0]['numero'] == 'texto':      # circular: se abre directamente su texto
         return redirect(url_for('norma_articulo', texto_id=t.id, numero='texto'))
-    return render_template('norma_articulos.html', t=t, articulos=articulos)
+    return render_template('norma_articulos.html', t=t, articulos=articulos, guia=normas_texto.es_guia(t.norma))
+
+
+def _bloques_texto(texto, guia=False):
+    """Párrafos del texto para mostrarlo: las líneas «• …» seguidas forman una lista y, en las guías, las líneas
+    cortas que terminan en «:» son subtítulos («Acciones propuestas:»)."""
+    bloques = []
+    for linea in (x.strip() for x in texto.split('\n')):
+        if not linea:
+            continue
+        if linea.startswith('• '):
+            if bloques and bloques[-1][0] == 'lista':
+                bloques[-1][1].append(linea[2:])
+            else:
+                bloques.append(('lista', [linea[2:]]))
+        elif guia and linea.endswith(':') and len(linea) < 120:
+            bloques.append(('subtitulo', linea[:-1]))
+        else:
+            bloques.append(('parrafo', linea))
+    return bloques
 
 
 @app.route('/normatividad/texto/<int:texto_id>/ir')
@@ -3098,7 +3137,8 @@ def norma_articulo(texto_id, numero):
     i = next((k for k, a in enumerate(articulos) if a['numero'] == numero), None)
     if i is None:
         abort(404)
-    return render_template('norma_articulo.html', t=t, a=articulos[i],
+    guia = normas_texto.es_guia(t.norma)
+    return render_template('norma_articulo.html', t=t, a=articulos[i], guia=guia, bloques=_bloques_texto(articulos[i]['texto'], guia),
                            anterior=articulos[i - 1] if i > 0 else None,
                            siguiente=articulos[i + 1] if i + 1 < len(articulos) else None)
 
@@ -3122,7 +3162,7 @@ PAGINAS_BUSCABLES = [
     ('politica_datos', 'Política de tratamiento de datos'), ('terminos', 'Términos y condiciones'),
     ('accesibilidad', 'Declaración de accesibilidad'),
 ]
-BUSQUEDA_TIPOS = {'articulo': ('Artículos de normas', 'bi-paragraph', 0),
+BUSQUEDA_TIPOS = {'articulo': ('Artículos de normas', 'bi-paragraph', 0), 'guia': ('Guías técnicas', 'bi-book', 1),
                   'pagina': ('Páginas', 'bi-file-earmark-text', 1), 'norma': ('Normatividad', 'bi-journal-text', 2),
                   'acta': ('Actas del Consejo', 'bi-journal-check', 3), 'documento': ('Planes, informes y reglamento', 'bi-folder2-open', 4),
                   'convalidacion': ('TRD y TVD convalidadas', 'bi-patch-check', 5)}
@@ -3243,7 +3283,10 @@ def buscar():
                 r['completo'], r['recortado'] = _parrafos_respuesta(r['texto'])
                 r['fuentes'] = _fuentes_de_norma(r['pagina'])
         vistos = {r['url'] for r in primeros}
-        resultados = primeros + [r for r in resultados if r['url'] not in vistos and r['tipo'] != 'articulo']
+        # Las secciones de guías solo acompañan al artículo si lo citan con su número («artículo 2.8.2.1.9»).
+        cita = re.compile(r'(?<![\d.])' + re.escape(numero) + r'(?![\d])') if '.' in numero else None
+        resultados = primeros + [r for r in resultados if r['url'] not in vistos and r['tipo'] != 'articulo'
+                                 and (r['tipo'] != 'guia' or (cita and cita.search(r['texto'])))]
         exactos = primeros
     elif compilados:
         vistos = {d['url'] for d in compilados}

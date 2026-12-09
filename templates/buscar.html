@@ -135,7 +135,7 @@
             {% elif r.fragmento %}<p class="bs-frag">{{ r.fragmento }}</p>{% endif %}
             {% if not r.completo and (r.pdf or r.externo or r.excel) %}
             <div class="bs-acciones">
-              {% if r.pdf %}<a href="{{ r.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Abrir PDF<span class="visually-hidden"> de {{ r.titulo }}</span></a>{% endif %}
+              {% if r.pdf %}<a href="{{ r.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>{{ 'Guía completa (PDF)' if r.tipo == 'guia' else 'Abrir PDF' }}<span class="visually-hidden"> de {{ r.titulo }}</span></a>{% endif %}
               {% if r.externo %}<a href="{{ r.externo }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ 'Fuente oficial' if r.tipo == 'articulo' else 'Ver la norma' }}<span class="visually-hidden"> {{ r.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
               {% if r.excel %}<a href="{{ r.excel }}"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Descargar el listado de la entidad<span class="visually-hidden"> {{ r.titulo }}</span></a>{% endif %}
             </div>

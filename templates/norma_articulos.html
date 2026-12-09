@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ t.norma }} · Artículos | Consejo Distrital de Archivos de Medellín{% endblock %}
-{% block description %}Artículos de {{ t.norma }} para consulta en el micrositio del Consejo Distrital de Archivos de Medellín.{% endblock %}
+{% block title %}{{ t.norma }} · {{ 'Secciones' if guia else 'Artículos' }} | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block description %}{{ 'Secciones' if guia else 'Artículos' }} de {{ t.norma }} para consulta en el micrositio del Consejo Distrital de Archivos de Medellín.{% endblock %}
 {% block content %}
 <style>
   .na-lista { list-style:none; padding:0; margin:0; columns:2; column-gap:2rem; }
@@ -15,33 +15,54 @@
   .na-ir label { flex-basis:100%; }
   .na-ir input { width:12rem; }
   .na-filtro input { width:18rem; max-width:100%; }
+  .na-guia { columns:1; }
+  .na-guia li.sub { padding-left:1.4rem; }
+  .na-guia li.sub a { font-weight:600; }
 </style>
 <section class="tp-hero"><div class="container">
   <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › {{ t.norma }}</nav>
   <h1>{{ t.norma }}</h1>
+  {% if guia %}
+  <p>{{ t.total_articulos }} secciones para consulta, con el texto de la guía publicada por el {{ t.origen or 'Archivo General de la Nación' }}.</p>
+  {% else %}
   <p>{{ '{:,}'.format(t.total_articulos).replace(',', '.') }} artículos para consulta. {% if t.origen %}Texto tomado de <a class="text-white fw-bold" href="{{ t.fuente or t.origen_url }}" target="_blank" rel="noopener">{{ t.origen }}</a> el {{ t.actualizado|hora_col('%d/%m/%Y') }}{% else %}Texto cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}{% if t.fuente %} desde la <a class="text-white fw-bold" href="{{ t.fuente }}" target="_blank" rel="noopener">fuente oficial</a>{% endif %}{% endif %}.</p>
+  {% endif %}
 </div></section>
 <div class="container tp-wrap">
   <section class="tp-card">
     {% if t.alcance %}<p class="alert alert-info small py-2 mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t.alcance }}</p>{% endif %}
     <div class="na-herr">
+      {% if guia %}
+      <div><a class="btn btn-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Descargar la guía completa (PDF)<span class="visually-hidden"> (abre en una pestaña nueva)</span></a></div>
+      {% else %}
       <form class="na-ir" method="get" action="{{ url_for('norma_ir', texto_id=t.id) }}">
         <label for="na-ir">Ir al artículo</label>
         <input class="form-control" id="na-ir" name="n" inputmode="decimal" maxlength="30" placeholder="Ej.: {{ articulos[(articulos|length) // 2].numero if articulos else '1' }}">
         <button class="btn btn-primary" type="submit">Abrir</button>
       </form>
+      {% endif %}
       <div class="na-filtro">
         <label for="na-filtro">Filtrar el índice</label>
-        <input class="form-control" id="na-filtro" type="search" placeholder="Número o palabra del título" aria-controls="na-lista" value="{{ request.args.get('f', '')[:40] }}">
+        <input class="form-control" id="na-filtro" type="search" placeholder="{{ 'Palabra del título' if guia else 'Número o palabra del título' }}" aria-controls="na-lista" value="{{ request.args.get('f', '')[:40] }}">
       </div>
     </div>
     <p class="small text-secondary mb-2" id="na-conteo" role="status" aria-live="polite"></p>
+    {% if guia %}
+    <ol class="na-lista na-guia" id="na-lista">
+      {% for a in articulos %}
+      {% set sub = '-' in a.numero and a.numero.split('-')[-1][:1] in ('f', 'i') %}
+      <li class="{{ 'sub' if sub }}"><a href="{{ url_for('norma_articulo', texto_id=t.id, numero=a.numero) }}">{{ (a.titulo.split(' · ', 1)[1] if ' · ' in a.titulo else a.titulo)|replace(' de los Archivos Generales Territoriales:', ':')|replace(' de los Consejos Territoriales de Archivos:', ':')|replace(' del Consejo Territorial de Archivos)', ')') }}</a></li>
+      {% endfor %}
+    </ol>
+    <p class="tp-meta mt-3 mb-0">Texto para consulta. La versión oficial es el documento publicado por el Archivo General de la Nación.</p>
+    {% else %}
     <ol class="na-lista" id="na-lista">
       {% for a in articulos %}
       <li><a href="{{ url_for('norma_articulo', texto_id=t.id, numero=a.numero) }}">Artículo {{ a.numero }}</a>{% if a.titulo %}<span>{{ a.titulo }}</span>{% endif %}</li>
       {% endfor %}
     </ol>
     <p class="tp-meta mt-3 mb-0">Texto para consulta. Verifique siempre la versión vigente y sus modificaciones en la fuente oficial.</p>
+    {% endif %}
   </section>
 </div>
 <script>
@@ -52,7 +73,7 @@
     function filtrar() {
       var q = plano(campo.value.trim()), n = 0;
       items.forEach(function (li, i) { var ver = !q || textos[i].indexOf(q) !== -1; li.hidden = !ver; if (ver) n++; });
-      conteo.textContent = q ? (n === 1 ? '1 artículo' : n + ' artículos') : '';
+      conteo.textContent = q ? (n === 1 ? '1 {{ "sección" if guia else "artículo" }}' : n + ' {{ "secciones" if guia else "artículos" }}') : '';
     }
     campo.addEventListener('input', filtrar);
     if (campo.value) filtrar();

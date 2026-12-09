@@ -56,7 +56,7 @@
             <span class="nm-links">
               {% if x.web %}<a class="btn btn-sm btn-outline-primary" href="{{ x.web }}" target="_blank" rel="noopener">Consultar<span class="visually-hidden"> {{ x.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
               {% if x.pdf %}<a class="btn btn-sm btn-outline-secondary" href="{{ x.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
-              {% if textos and textos.get(x.titulo) %}<a class="btn btn-sm btn-primary" href="{{ url_for('norma_articulos', texto_id=textos[x.titulo]) }}"><i class="bi bi-list-ol" aria-hidden="true"></i> Artículos<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
+              {% if textos and textos.get(x.titulo) %}<a class="btn btn-sm btn-primary" href="{{ url_for('norma_articulos', texto_id=textos[x.titulo]) }}"><i class="bi bi-list-ol" aria-hidden="true"></i> {{ 'Secciones' if x.titulo in guias else 'Artículos' }}<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
             </span>
           </div>
         </div>
