@@ -40,6 +40,7 @@ _MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
 # falla desde un servidor; van de últimas, por si lo corrigen.
 FUENTES_OFICIALES = {
     'Decreto 1080 de 2015': [
+        ('Función Pública', _FP + 'norma.php?i=76833'),
         ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/'),
         ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/?pdf=33'),
         ('Función Pública', _FP + 'norma.php?i=76833'),
@@ -212,12 +213,17 @@ def extraer_texto(datos, nombre=''):
     """Texto plano del archivo: PDF con texto (no escaneado), página HTML o .txt en UTF-8 o Latin-1."""
     cabeza = datos[:2000].lower()
     if not datos.startswith(b'%PDF') and (b'<html' in cabeza or b'<!doctype html' in cabeza or nombre.lower().endswith(('.htm', '.html'))):
+        # Primero UTF-8 estricto: hay páginas que declaran ISO-8859-1 pero vienen en UTF-8.
         m = re.search(rb'charset=["\']?([\w-]+)', cabeza)
-        codificacion = m.group(1).decode() if m else 'utf-8'
-        try:
-            html = datos.decode(codificacion)
-        except (LookupError, UnicodeDecodeError):
-            html = datos.decode('latin-1')
+        html = None
+        for codificacion in ('utf-8', m.group(1).decode() if m else None, 'cp1252', 'latin-1'):
+            if not codificacion:
+                continue
+            try:
+                html = datos.decode(codificacion)
+                break
+            except (LookupError, UnicodeDecodeError):
+                continue
         return texto_de_html(html)
     if nombre.lower().endswith('.txt') or not datos.startswith(b'%PDF'):
         for codificacion in ('utf-8-sig', 'cp1252', 'latin-1'):
@@ -343,6 +349,8 @@ def dividir_articulos(texto):
     simples = sum(1 for a in articulos if '.' not in a['numero'])
     if articulos and simples >= 0.6 * len(articulos):
         articulos = [a for a in articulos if '.' not in a['numero']]
+    elif articulos and simples <= 0.02 * len(articulos):
+        articulos = [a for a in articulos if '.' in a['numero']]      # erratas como «ARTÍCULO 2 7 .1.1.» en un decreto único
     return articulos
 
 
@@ -450,10 +458,41 @@ DEROGADOS_ACUERDO_001_2024 = [
 ]
 
 
+# Acuerdos del AGN que dejaron de regir antes del Acuerdo 001 de 2024.
+SUSTITUIDOS = {
+    ('003', '2017'): 'fue sustituido por el Acuerdo 006 de 2019, que a su vez fue derogado por el artículo 10.1 del Acuerdo 001 de 2024',
+}
+# Normas modificatorias cuyo texto ya está incorporado en la norma que modificaron.
+INCORPORADAS = {
+    ('decreto', '2358', '2019'): ('Decreto 1080 de 2015', 'modificó y adicionó el Decreto 1080 de 2015 en lo relacionado con el patrimonio '
+                                  'cultural material e inmaterial (Parte IV: bienes de interés cultural, declaratorias y PEMP)'),
+    ('ley', '2080', '2021'): ('Ley 1437 de 2011', 'reformó el Código de Procedimiento Administrativo y de lo Contencioso Administrativo (Ley 1437 de 2011)'),
+}
+
+
 def acuerdos_derogados(ref):
-    """Acuerdos del AGN derogados por el Acuerdo 001 de 2024 que corresponden a la consulta («Acuerdo 004 de 2019»,
-    «acuerdo 42»). Devuelve los nombres («Acuerdo 004 de 2019»)."""
+    """Avisos para acuerdos del AGN que ya no rigen y que corresponden a la consulta («Acuerdo 004 de 2019», «acuerdo 42»):
+    una frase por acuerdo, lista para mostrar."""
     if not ref or ref['tipo'] != 'acuerdo':
         return []
-    return [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024
-            if int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)]
+    coincide = lambda n, a: int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)
+    avisos = [f'El Acuerdo {n} de {a} del Archivo General de la Nación {frase}.' for (n, a), frase in SUSTITUIDOS.items() if coincide(n, a)]
+    derogados = [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024 if coincide(n, a)]
+    if len(derogados) == 1:
+        avisos.append(f'El Acuerdo {derogados[0]} del Archivo General de la Nación fue derogado por el artículo 10.1 del Acuerdo 001 de 2024, '
+                      'el Acuerdo Único de la Función Archivística, que regula hoy esos temas.')
+    elif derogados:
+        avisos.append(f"Los Acuerdos {', '.join(derogados[:-1])} y {derogados[-1]} del Archivo General de la Nación fueron derogados por el "
+                      'artículo 10.1 del Acuerdo 001 de 2024, el Acuerdo Único de la Función Archivística, que regula hoy esos temas.')
+    return avisos
+
+
+def norma_incorporada(ref):
+    """(norma que la recoge, aviso) si la consulta nombra una norma modificatoria ya incorporada en otra."""
+    if not ref:
+        return None
+    for (tipo, numero, anio), (destino, frase) in INCORPORADAS.items():
+        if ref['tipo'] == tipo and ref['numero'] == numero and (not ref['anio'] or ref['anio'] == anio):
+            nombre = nombre_norma({'tipo': tipo, 'numero': numero, 'anio': anio})
+            return destino, f'{"El" if tipo in ("decreto", "acuerdo") else "La"} {nombre} {frase}. Su texto ya está incorporado en {"el" if destino.startswith("Decreto") else "la"} {destino}, que puede consultar aquí artículo por artículo.'
+    return None

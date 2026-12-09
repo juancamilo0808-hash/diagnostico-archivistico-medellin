@@ -2,6 +2,8 @@
 {% block title %}Patrimonio documental: BIC-CDA | Consejo Distrital de Archivos de Medellín{% endblock %}
 {% block description %}Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA): qué son, cómo se declaran en Medellín, la lista indicativa, el plan especial de manejo y protección y el régimen especial de protección.{% endblock %}
 {% block content %}
+{% macro art(n, etiqueta) %}{% if acuerdo_id %}<a href="{{ url_for('norma_articulo', texto_id=acuerdo_id, numero=n) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
+
 <style>
   .pd-hero { position:relative; overflow:hidden; color:#fff; padding:2.6rem 0 2.8rem; }
   .pd-hero .container { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:2rem; align-items:center; }
@@ -122,14 +124,14 @@
 
   <section class="pd-sec pd-panel" id="p-declara" role="tabpanel" aria-labelledby="tab-declara" data-panel="declara">
     <h2>Cómo se declara un BIC-CDA en Medellín</h2>
-    <p class="sub">Los BIC-CDA del ámbito distrital los declara el Alcalde de Medellín mediante acto administrativo motivado, previo concepto favorable del Consejo Distrital de Archivos como órgano asesor (art. 8.2.1.2, num. 2). Los del ámbito nacional los declara el Archivo General de la Nación (art. 8.2.1.2, num. 1).</p>
+    <p class="sub">Los BIC-CDA del ámbito distrital los declara el Alcalde de Medellín mediante acto administrativo motivado, previo concepto favorable del Consejo Distrital de Archivos como órgano asesor ({{ art("8.2.1.2", "art. 8.2.1.2") }}, num. 2). Los del ámbito nacional los declara el Archivo General de la Nación ({{ art("8.2.1.2", "art. 8.2.1.2") }}, num. 1).</p>
     <ol class="pd-flow">
       <li><b>Solicitud e inclusión en la lista indicativa</b><span>El propietario o tenedor solicita incluir el bien en la Lista Indicativa de Candidatos (LICBIC-CDA). El Consejo emite concepto.</span><em>Hasta 90 días calendario</em><small>Arts. 8.2.3.1 y 8.2.3.3</small></li>
-      <li><b>Plan especial, si se requiere</b><span>Si el bien lo necesita, se formula el Plan Especial de Manejo y Protección (PEMP-CDA) y se presenta para aprobación.</span><em>Hasta 2 años, prorrogables una vez</em><small>Art. 8.2.4.4 y parágrafo</small></li>
-      <li><b>Concepto del Consejo</b><span>El Consejo Distrital de Archivos evalúa la solicitud y emite concepto de viabilidad de la declaratoria.</span><em>Evaluación en hasta 90 días calendario</em><small>Art. 8.2.2.2, num. 1</small></li>
-      <li><b>Declaratoria y registro</b><span>Con concepto favorable, la autoridad declara el bien por acto administrativo y lo incluye en el registro público de BIC-CDA.</span><em>Acto administrativo motivado</em><small>Art. 8.2.1.2, parágrafo, y art. 8.2.2.4</small></li>
+      <li><b>Plan especial, si se requiere</b><span>Si el bien lo necesita, se formula el Plan Especial de Manejo y Protección (PEMP-CDA) y se presenta para aprobación.</span><em>Hasta 2 años, prorrogables una vez</em><small>{{ art("8.2.4.4", "Art. 8.2.4.4") }} y parágrafo</small></li>
+      <li><b>Concepto del Consejo</b><span>El Consejo Distrital de Archivos evalúa la solicitud y emite concepto de viabilidad de la declaratoria.</span><em>Evaluación en hasta 90 días calendario</em><small>{{ art("8.2.2.2", "Art. 8.2.2.2") }}, num. 1</small></li>
+      <li><b>Declaratoria y registro</b><span>Con concepto favorable, la autoridad declara el bien por acto administrativo y lo incluye en el registro público de BIC-CDA.</span><em>Acto administrativo motivado</em><small>{{ art("8.2.1.2", "Art. 8.2.1.2") }}, parágrafo, y {{ art("8.2.2.4", "art. 8.2.2.4") }}</small></li>
     </ol>
-    <p class="pd-note mb-0"><strong>Segundo concepto:</strong> si el solicitante no está de acuerdo con las objeciones técnicas de una declaratoria territorial, puede pedir un segundo concepto al Archivo General de la Nación dentro de los 10 días hábiles siguientes a la notificación del acto (art. 8.2.2.2, parágrafo).</p>
+    <p class="pd-note mb-0"><strong>Segundo concepto:</strong> si el solicitante no está de acuerdo con las objeciones técnicas de una declaratoria territorial, puede pedir un segundo concepto al Archivo General de la Nación dentro de los 10 días hábiles siguientes a la notificación del acto ({{ art("8.2.2.2", "art. 8.2.2.2") }}, parágrafo).</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-lista" role="tabpanel" aria-labelledby="tab-lista" data-panel="lista">
@@ -168,7 +170,7 @@
 
   <p class="pd-note mt-4 mb-0"><i class="bi bi-people me-1" aria-hidden="true"></i>Conozca también cómo se identifican y protegen los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos, DIH y memoria histórica</a>.</p>
 
-  <p class="pd-src">Fuente: Acuerdo 001 de 2024 del Archivo General de la Nación, título 8, capítulo 2 (artículos 8.2.1.1 a 8.2.4.15), y Decreto 1080 de 2015.</p>
+  <p class="pd-src">Fuente: {% if acuerdo_id %}<a href="{{ url_for('norma_articulos', texto_id=acuerdo_id, f='8.2.') }}">Acuerdo 001 de 2024 del Archivo General de la Nación, título 8, capítulo 2 (artículos 8.2.1.1 a 8.2.4.15)</a>{% else %}Acuerdo 001 de 2024 del Archivo General de la Nación, título 8, capítulo 2 (artículos 8.2.1.1 a 8.2.4.15){% endif %}, y {% if decreto_id %}<a href="{{ url_for('norma_articulos', texto_id=decreto_id, f='2.8.9.') }}">Decreto 1080 de 2015 (artículos 2.8.9, patrimonio documental)</a>{% else %}Decreto 1080 de 2015{% endif %}.</p>
 </div>
 
 <script>

@@ -944,7 +944,10 @@ def ayuda():
 
 @app.route('/patrimonio-documental')
 def patrimonio_documental():
-    return render_template('patrimonio.html')
+    # Las citas de artículos de la página llevan al texto del Acuerdo 001 de 2024 y del Decreto 1080 de 2015.
+    ids = {t.norma: t.id for t in TextoNorma.query.filter(TextoNorma.estado == 'listo',
+                                                          TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015'])).all()}
+    return render_template('patrimonio.html', acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
 @app.route('/archivos-derechos-humanos')
@@ -2922,6 +2925,10 @@ def _descargar_textos_oficiales(solo=None, forzar=False):
                 if not _requiere_descarga(t, forzar):
                     continue
                 web = next((x.get('web') for x in NORMATIVIDAD if x['titulo'] == norma), None)
+                if t is not None and t.estado == 'listo' and t.origen_url:
+                    # Se renueva desde la misma fuente del texto que ya está: si no responde, se conserva el texto,
+                    # nunca se cambia por el de una fuente menos actualizada.
+                    fuentes = [(t.origen or 'Fuente oficial', t.origen_url)]
                 if t is None:
                     t = TextoNorma(norma=norma, fuente=web, estado='procesando', cargado=datetime.now(), actualizado=datetime.now())
                     db.session.add(t)
@@ -3203,11 +3210,17 @@ def buscar():
     derogados = normas_texto.acuerdos_derogados(ref) if ref and not destacadas else []
     vigente = None
     if derogados:
-        # Acuerdo del AGN derogado: se muestra el Acuerdo Único que lo reemplazó.
+        # Acuerdo del AGN que ya no rige: se muestra el Acuerdo Único que lo reemplazó.
         destacadas.append(_norma_destacada('Acuerdo No. 001 de 2024', textos.get('Acuerdo No. 001 de 2024'),
                                            next((n for n in NORMATIVIDAD if n['titulo'] == 'Acuerdo No. 001 de 2024'), {})))
         t_vigente = textos.get('Acuerdo No. 001 de 2024')
         vigente = url_for('norma_articulo', texto_id=t_vigente.id, numero='10.1') if t_vigente and t_vigente.estado == 'listo' else None
+    incorporada = normas_texto.norma_incorporada(ref) if ref and not destacadas else None
+    if incorporada:
+        # Norma modificatoria ya incorporada (Decreto 2358 de 2019 → Decreto 1080 de 2015).
+        destino = incorporada[0]
+        destacadas.append(_norma_destacada(destino, textos.get(destino), next((n for n in NORMATIVIDAD if n['titulo'] == destino), {})))
+        derogados = [incorporada[1]]
     if ref and not destacadas:
         # Norma que no está en el micrositio, pero cuyos artículos quedaron compilados en un decreto único
         # («artículo 8 del Decreto 2609 de 2012» → artículo 2.8.2.5.8 del Decreto 1080 de 2015).

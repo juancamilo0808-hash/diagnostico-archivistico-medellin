@@ -55,8 +55,8 @@
       {% else %}
         {% if derogados %}
         <div class="bs-aviso" role="status">
-          <p class="mb-0"><strong>{{ 'Los Acuerdos ' + derogados[:-1]|join(', ') + ' y ' + derogados[-1] if derogados|length > 1 else 'El Acuerdo ' + derogados[0] }} del Archivo General de la Nación {{ 'fueron derogados' if derogados|length > 1 else 'fue derogado' }}</strong>
-          por el {% if vigente %}<a href="{{ vigente }}">artículo 10.1 del Acuerdo 001 de 2024</a>{% else %}artículo 10.1 del Acuerdo 001 de 2024{% endif %}, el Acuerdo Único de la Función Archivística, que regula hoy esos temas.</p>
+          {% for aviso in derogados %}<p class="{{ 'mb-0' if loop.last else 'mb-1' }}"><strong>{{ aviso }}</strong></p>{% endfor %}
+          {% if vigente %}<p class="mb-0 mt-1 small"><a href="{{ vigente }}">Ver el artículo 10.1 del Acuerdo 001 de 2024 (derogatorias)</a></p>{% endif %}
         </div>
         {% endif %}
         {% for n in destacadas %}

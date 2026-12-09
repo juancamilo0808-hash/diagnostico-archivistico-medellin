@@ -195,6 +195,8 @@ def buscar(documentos, consulta, limite=80):
         resultados, vistos = [], set()
         for d in documentos:
             puntos = coincidencias(d, terminos, todos)
+            if puntos and d['tipo'] == 'pagina':
+                puntos = int(puntos * 1.6) + 4      # las páginas del micrositio explican el tema: van antes que los artículos sueltos
             if puntos and (d['url'], d['titulo']) not in vistos:
                 vistos.add((d['url'], d['titulo']))
                 r = dict(d)

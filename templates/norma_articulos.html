@@ -4,11 +4,13 @@
     var campo = document.getElementById('na-filtro'), items = document.querySelectorAll('#na-lista li'), conteo = document.getElementById('na-conteo');
     function plano(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
     var textos = Array.prototype.map.call(items, function (li) { return plano(li.textContent); });
-    campo.addEventListener('input', function () {
+    function filtrar() {
       var q = plano(campo.value.trim()), n = 0;
       items.forEach(function (li, i) { var ver = !q || textos[i].indexOf(q) !== -1; li.hidden = !ver; if (ver) n++; });
       conteo.textContent = q ? (n === 1 ? '1 artículo' : n + ' artículos') : '';
-    });
+    }
+    campo.addEventListener('input', filtrar);
+    if (campo.value) filtrar();
   })();
 </script>
 {% endblock %}
@@ -17,11 +19,13 @@
     var campo = document.getElementById('na-filtro'), items = document.querySelectorAll('#na-lista li'), conteo = document.getElementById('na-conteo');
     function plano(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
     var textos = Array.prototype.map.call(items, function (li) { return plano(li.textContent); });
-    campo.addEventListener('input', function () {
+    function filtrar() {
       var q = plano(campo.value.trim()), n = 0;
       items.forEach(function (li, i) { var ver = !q || textos[i].indexOf(q) !== -1; li.hidden = !ver; if (ver) n++; });
       conteo.textContent = q ? (n === 1 ? '1 artículo' : n + ' artículos') : '';
-    });
+    }
+    campo.addEventListener('input', filtrar);
+    if (campo.value) filtrar();
   })();
 </script>
 {% endblock %}
@@ -56,7 +60,7 @@
       </form>
       <div class="na-filtro">
         <label for="na-filtro">Filtrar el índice</label>
-        <input class="form-control" id="na-filtro" type="search" placeholder="Número o palabra del título" aria-controls="na-lista">
+        <input class="form-control" id="na-filtro" type="search" placeholder="Número o palabra del título" aria-controls="na-lista" value="{{ request.args.get('f', '')[:40] }}">
       </div>
     </div>
     <p class="small text-secondary mb-2" id="na-conteo" role="status" aria-live="polite"></p>
@@ -73,11 +77,13 @@
     var campo = document.getElementById('na-filtro'), items = document.querySelectorAll('#na-lista li'), conteo = document.getElementById('na-conteo');
     function plano(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
     var textos = Array.prototype.map.call(items, function (li) { return plano(li.textContent); });
-    campo.addEventListener('input', function () {
+    function filtrar() {
       var q = plano(campo.value.trim()), n = 0;
       items.forEach(function (li, i) { var ver = !q || textos[i].indexOf(q) !== -1; li.hidden = !ver; if (ver) n++; });
       conteo.textContent = q ? (n === 1 ? '1 artículo' : n + ' artículos') : '';
-    });
+    }
+    campo.addEventListener('input', filtrar);
+    if (campo.value) filtrar();
   })();
 </script>
 {% endblock %}
