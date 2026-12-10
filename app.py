@@ -602,7 +602,7 @@ def buscar_entidades_directorio(termino):
     return resultados
 
 
-CAMPOS_DIRECTORIO_PUBLICOS = {'Código', 'Entidad', 'Sigla', 'NIT', 'Grupo / relación con el Distrito',
+CAMPOS_DIRECTORIO_PUBLICOS = {'Código', 'Entidad', 'Sigla', 'NIT', 'Código SIGEP', 'Grupo / relación con el Distrito',
                                'Clasificación preliminar', 'Ámbito', 'Responsable de gestión documental',
                                'Cargo Responsable GD', 'Correo Responsable GD', 'Teléfono Responsable GD',
                                'Sitio web / fuente', 'Dirección'}
@@ -611,7 +611,7 @@ CAMPOS_CORREGIBLES = {'grupo_relacion': 'Grupo / relación', 'clasificacion_prel
                       'ambito': 'Ámbito', 'responsable_nombre': 'Responsable', 'responsable_cargo': 'Cargo',
                       'responsable_correo': 'Correo', 'telefono_responsable': 'Teléfono',
                       'sitio_web': 'Sitio web', 'direccion_entidad': 'Dirección',
-                      'nombre_entidad': 'Nombre de la entidad', 'nit_entidad': 'NIT'}
+                      'nombre_entidad': 'Nombre de la entidad', 'nit_entidad': 'NIT', 'codigo_sigep': 'Código SIGEP'}
 
 
 @app.route('/api/buscar-entidades')
@@ -2160,7 +2160,8 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
     anio = re.search(r'(\d{4})', _ficha_valor(r, 'fecha_inicial'))
     caracterizacion = [
         ('C1. Naturaleza jurídica', _ficha_valor(r, 'naturaleza'), []),
-        ('C2. Nombre de la entidad', _ficha_valor(r, 'nombre_entidad'), [('NIT', _ficha_valor(r, 'nit_entidad'))]),
+        ('C2. Nombre de la entidad', _ficha_valor(r, 'nombre_entidad'),
+         [('NIT', _ficha_valor(r, 'nit_entidad')), ('Código SIGEP', _ficha_valor(r, 'codigo_sigep'))]),
         ('C3. Sector', _ficha_valor(r, 'sector'), [('¿Cuál?', _ficha_valor(r, 'sector_otro'))]),
         ('C4. Dirección de la sede principal', _ficha_valor(r, 'direccion_entidad'), []),
         ('C5. Teléfono institucional', _ficha_valor(r, 'telefono_entidad'), []),

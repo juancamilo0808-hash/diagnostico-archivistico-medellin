@@ -24,7 +24,8 @@ FILA_DATOS = 9
 ALTO_FILA = 30             # dos líneas visibles; el texto completo se ve al seleccionar la celda
 
 GRUPOS_CARACTERIZACION = [
-    ('C1 a C6. Datos de la entidad', [('naturaleza', 'C1. Naturaleza jurídica', 18), ('sector', 'C3. Sector', 26),
+    ('C1 a C6. Datos de la entidad', [('naturaleza', 'C1. Naturaleza jurídica', 18), ('codigo_sigep', 'C2. Código SIGEP', 14),
+                                      ('sector', 'C3. Sector', 26),
                                       ('sector_otro', 'C3. Otro sector', 18), ('direccion_entidad', 'C4. Dirección', 28),
                                       ('telefono_entidad', 'C5. Teléfono institucional', 16), ('sitio_web', 'C6. Sitio web', 26)]),
     ('C7. Representante legal', [('rep_nombre', 'Nombre', 26), ('rep_cargo', 'Cargo', 22), ('rep_correo', 'Correo', 28),

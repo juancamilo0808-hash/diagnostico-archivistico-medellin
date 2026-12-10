@@ -176,8 +176,9 @@
         <div class="col-md-6"><label class="form-label dq-c" for="naturaleza"><b>C1.</b> Naturaleza jurídica de la entidad *</label><select id="naturaleza" class="form-select" name="naturaleza" required><option value="">Seleccione</option>{% for o in cuestionario.NATURALEZAS %}<option>{{ o }}</option>{% endfor %}</select></div>
         <div class="col-md-6"><label class="form-label dq-c" for="sector"><b>C3.</b> Sector al que pertenece la entidad *</label><select id="sector" class="form-select" name="sector" required><option value="">Seleccione</option>{% for o in cuestionario.SECTORES %}<option value="{{ o }}">{{ cuestionario.SECTOR_OTRO_ETIQUETA if o == 'Otro' else o }}</option>{% endfor %}</select>
           <div class="conditional mt-2" data-show="sector=Otro"><label class="form-label" for="sector_otro">¿Cuál?</label><input class="form-control" id="sector_otro" name="sector_otro" maxlength="150" data-req="1" placeholder="Escriba el sector"></div></div>
-        <div class="col-md-8"><label class="form-label dq-c" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
-        <div class="col-md-4"><label class="form-label dq-c" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
+        <div class="col-md-6"><label class="form-label dq-c" for="nombre_entidad"><b>C2.</b> Nombre completo de la entidad u organización *</label><input class="form-control" id="nombre_entidad" name="nombre_entidad" autocomplete="off" maxlength="250" required><div id="sugerencias" class="list-group position-relative"></div></div>
+        <div class="col-md-3"><label class="form-label dq-c" for="nit_entidad">NIT *</label><input class="form-control" id="nit_entidad" name="nit_entidad" required></div>
+        <div class="col-md-3"><label class="form-label dq-c" for="codigo_sigep">Código SIGEP</label><input class="form-control" id="codigo_sigep" name="codigo_sigep" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="codigo_sigep_ayuda"><div class="form-text" id="codigo_sigep_ayuda">Código de la entidad en el SIGEP II de Función Pública.</div></div>
         <input type="hidden" id="codigo_entidad" name="codigo_entidad"><input type="hidden" id="sigla_entidad" name="sigla_entidad"><input type="hidden" id="campos_corregidos" name="campos_corregidos">
         <input type="hidden" id="grupo_relacion" name="grupo_relacion"><input type="hidden" id="clasificacion_preliminar" name="clasificacion_preliminar"><input type="hidden" id="ambito" name="ambito">
         <div class="col-md-8"><label class="form-label dq-c" for="direccion_entidad"><b>C4.</b> Dirección de la sede principal *</label><input class="form-control" name="direccion_entidad" id="direccion_entidad" autocomplete="street-address" maxlength="250" required></div>
@@ -276,9 +277,9 @@
  /* Datos precargados del directorio: si la entidad los cambia, la corrección queda
     registrada (sin mostrarse en el formulario) para que el Consejo actualice el directorio. */
  const DIR_CORREGIBLES=['grupo_relacion','clasificacion_preliminar','ambito','responsable_nombre','responsable_cargo',
-   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad','nombre_entidad','nit_entidad'];
+   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad','nombre_entidad','nit_entidad','codigo_sigep'];
  /* Los datos que vienen del directorio quedan bloqueados, con un lápiz para corregirlos si alguno está mal. */
- const PRECARGADOS=['nit_entidad','direccion_entidad','sitio_web','responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable'];
+ const PRECARGADOS=['nit_entidad','codigo_sigep','direccion_entidad','sitio_web','responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable'];
  function etiquetaDe(el){const l=form.querySelector(`label[for="${el.id}"]`);const t=l?l.textContent.replace(/^C\d+\.\s*/,'').replace(/\s*\*\s*$/,'').trim():'';
    const sub=el.closest('.row')&&el.closest('.row').previousElementSibling;return (t||'el dato')+(sub&&sub.tagName==='H3'&&!/^C[24]/.test(t)?' ('+sub.textContent.replace(/^C\d+\.\s*/,'').trim()+')':'');}
  function bloquearPrecargado(el){
@@ -300,7 +301,7 @@
      return el&&el.dataset.dir!==undefined&&el.value.trim()!==el.dataset.dir.trim();}).join(',');
  }
  DIR_CORREGIBLES.forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener('input',actualizarCorregidos);});
- function aplicarEntidad(item){name.value=item.nombre;const d=item.datos||{};const map={'Código':'codigo_entidad','Sigla':'sigla_entidad','NIT':'nit_entidad','Grupo / relación con el Distrito':'grupo_relacion','Clasificación preliminar':'clasificacion_preliminar','Ámbito':'ambito','Responsable de gestión documental':'responsable_nombre','Cargo Responsable GD':'responsable_cargo','Correo Responsable GD':'responsable_correo','Teléfono Responsable GD':'telefono_responsable','Sitio web / fuente':'sitio_web','Dirección':'direccion_entidad'};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d[k]){
+ function aplicarEntidad(item){name.value=item.nombre;const d=item.datos||{};const map={'Código':'codigo_entidad','Sigla':'sigla_entidad','NIT':'nit_entidad','Código SIGEP':'codigo_sigep','Grupo / relación con el Distrito':'grupo_relacion','Clasificación preliminar':'clasificacion_preliminar','Ámbito':'ambito','Responsable de gestión documental':'responsable_nombre','Cargo Responsable GD':'responsable_cargo','Correo Responsable GD':'responsable_correo','Teléfono Responsable GD':'telefono_responsable','Sitio web / fuente':'sitio_web','Dirección':'direccion_entidad'};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d[k]){
   /* Si el directorio trae varios correos, se usa el primero; los saltos de línea se vuelven espacios. */
   let v=String(d[k]).trim(); v=id==='responsable_correo'?(v.split(/[\s,;]+/).find(s=>s.includes('@'))||v):v.replace(/\s*\n\s*/g,' · ');
   el.value=v;if(DIR_CORREGIBLES.includes(id)){el.dataset.dir=el.value;}}});box.innerHTML='';
@@ -310,7 +311,7 @@
   if(ENTIDAD_SESION){actualizarCorregidos();return;}
   // Si cambia el nombre después de seleccionar una entidad, limpia los datos
   // vinculados anteriores para evitar asociar por error el diagnóstico equivocado.
-  ['codigo_entidad','sigla_entidad','nit_entidad','grupo_relacion','clasificacion_preliminar','ambito',
+  ['codigo_entidad','sigla_entidad','nit_entidad','codigo_sigep','grupo_relacion','clasificacion_preliminar','ambito',
    'responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable','sitio_web','direccion_entidad']
    .forEach(id=>{const el=document.getElementById(id);if(el){desbloquear(el);el.value='';delete el.dataset.dir;}});
   actualizarCorregidos();
