@@ -277,9 +277,9 @@
  /* Datos precargados del directorio: si la entidad los cambia, la corrección queda
     registrada (sin mostrarse en el formulario) para que el Consejo actualice el directorio. */
  const DIR_CORREGIBLES=['grupo_relacion','clasificacion_preliminar','ambito','responsable_nombre','responsable_cargo',
-   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad','nombre_entidad','nit_entidad','codigo_sigep'];
+   'responsable_correo','telefono_responsable','sitio_web','direccion_entidad','nombre_entidad','nit_entidad','codigo_sigep','rep_nombre','rep_correo'];
  /* Los datos que vienen del directorio quedan bloqueados, con un lápiz para corregirlos si alguno está mal. */
- const PRECARGADOS=['nit_entidad','codigo_sigep','direccion_entidad','sitio_web','responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable'];
+ const PRECARGADOS=['nit_entidad','codigo_sigep','rep_nombre','rep_correo','direccion_entidad','sitio_web','responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable'];
  function etiquetaDe(el){const l=form.querySelector(`label[for="${el.id}"]`);const t=l?l.textContent.replace(/^C\d+\.\s*/,'').replace(/\s*\*\s*$/,'').trim():'';
    const sub=el.closest('.row')&&el.closest('.row').previousElementSibling;return (t||'el dato')+(sub&&sub.tagName==='H3'&&!/^C[24]/.test(t)?' ('+sub.textContent.replace(/^C\d+\.\s*/,'').trim()+')':'');}
  function bloquearPrecargado(el){
@@ -301,9 +301,9 @@
      return el&&el.dataset.dir!==undefined&&el.value.trim()!==el.dataset.dir.trim();}).join(',');
  }
  DIR_CORREGIBLES.forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener('input',actualizarCorregidos);});
- function aplicarEntidad(item){name.value=item.nombre;const d=item.datos||{};const map={'Código':'codigo_entidad','Sigla':'sigla_entidad','NIT':'nit_entidad','Código SIGEP':'codigo_sigep','Grupo / relación con el Distrito':'grupo_relacion','Clasificación preliminar':'clasificacion_preliminar','Ámbito':'ambito','Responsable de gestión documental':'responsable_nombre','Cargo Responsable GD':'responsable_cargo','Correo Responsable GD':'responsable_correo','Teléfono Responsable GD':'telefono_responsable','Sitio web / fuente':'sitio_web','Dirección':'direccion_entidad'};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d[k]){
+ function aplicarEntidad(item){name.value=item.nombre;const d=item.datos||{};const map={'Código':'codigo_entidad','Sigla':'sigla_entidad','NIT':'nit_entidad','Código SIGEP':'codigo_sigep','Gerente/Director de la entidad':'rep_nombre','Contacto Gerente/Director':'rep_correo','Grupo / relación con el Distrito':'grupo_relacion','Clasificación preliminar':'clasificacion_preliminar','Ámbito':'ambito','Responsable de gestión documental':'responsable_nombre','Cargo Responsable GD':'responsable_cargo','Correo Responsable GD':'responsable_correo','Teléfono Responsable GD':'telefono_responsable','Sitio web / fuente':'sitio_web','Dirección':'direccion_entidad'};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d[k]){
   /* Si el directorio trae varios correos, se usa el primero; los saltos de línea se vuelven espacios. */
-  let v=String(d[k]).trim(); v=id==='responsable_correo'?(v.split(/[\s,;]+/).find(s=>s.includes('@'))||v):v.replace(/\s*\n\s*/g,' · ');
+  let v=String(d[k]).trim(); if(id==='rep_correo'&&!v.includes('@'))return; v=(id==='responsable_correo'||id==='rep_correo')?(v.split(/[\s,;]+/).find(s=>s.includes('@'))||v):v.replace(/\s*\n\s*/g,' · ');
   el.value=v;if(DIR_CORREGIBLES.includes(id)){el.dataset.dir=el.value;}}});box.innerHTML='';
   PRECARGADOS.forEach(id=>bloquearPrecargado(document.getElementById(id)));actualizarCorregidos()}
  name.addEventListener('input',()=>{
@@ -311,7 +311,7 @@
   if(ENTIDAD_SESION){actualizarCorregidos();return;}
   // Si cambia el nombre después de seleccionar una entidad, limpia los datos
   // vinculados anteriores para evitar asociar por error el diagnóstico equivocado.
-  ['codigo_entidad','sigla_entidad','nit_entidad','codigo_sigep','grupo_relacion','clasificacion_preliminar','ambito',
+  ['codigo_entidad','sigla_entidad','nit_entidad','codigo_sigep','rep_nombre','rep_correo','grupo_relacion','clasificacion_preliminar','ambito',
    'responsable_nombre','responsable_cargo','responsable_correo','telefono_responsable','sitio_web','direccion_entidad']
    .forEach(id=>{const el=document.getElementById(id);if(el){desbloquear(el);el.value='';delete el.dataset.dir;}});
   actualizarCorregidos();
@@ -508,7 +508,10 @@
   setDraft(BORRADOR_ENTIDAD||(storedId&&VALID.test(storedId)?storedId:newDraftId()));
 
   function serializeForm(){const data={};new FormData(form).forEach((value,key)=>{if(key==='borrador_id')return;if(Object.prototype.hasOwnProperty.call(data,key)){if(!Array.isArray(data[key]))data[key]=[data[key]];data[key].push(value)}else data[key]=value});return data}
-  function restoreForm(data){Object.entries(data||{}).forEach(([name,value])=>{const controls=[...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)];if(!controls.length)return;controls.forEach(el=>{if(el.type==='checkbox'||el.type==='radio'){const vals=Array.isArray(value)?value:[value];el.checked=vals.includes(el.value)}else if(el.type!=='submit'&&el.type!=='reset'){el.value=Array.isArray(value)?value[0]:value}})});refreshConditional();}
+  function restoreForm(data){Object.entries(data||{}).forEach(([name,value])=>{const controls=[...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)];if(!controls.length)return;controls.forEach(el=>{if(el.type==='checkbox'||el.type==='radio'){const vals=Array.isArray(value)?value:[value];el.checked=vals.includes(el.value)}else if(el.type!=='submit'&&el.type!=='reset'){el.value=Array.isArray(value)?value[0]:value}})});
+   // Un dato precargado que el borrador trae vacío no queda bloqueado: la entidad lo puede escribir.
+   PRECARGADOS.forEach(id=>{const el=document.getElementById(id);if(el&&el.dataset.bloq&&!el.value.trim())desbloquear(el);});
+   refreshConditional();}
   // Solo cuenta como «guardado localmente» si el navegador realmente lo permite.
   function saveLocal(datos){return !!store&&sSet(dataKey(draftId),JSON.stringify({datos,guardadoLocal:Date.now()}));}
   function readLocal(id){try{const raw=sGet(dataKey(id));return raw?JSON.parse(raw):null}catch(e){return null}}

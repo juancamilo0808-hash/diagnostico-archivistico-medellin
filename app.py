@@ -502,6 +502,15 @@ def clave_entidad(texto):
     return ' '.join(texto.split())
 
 
+def _huella_directorio():
+    """Identifica la versión del directorio: si cambia, las sesiones de entidades abiertas antes se cierran
+    (un código del directorio anterior podría corresponder ahora a otra entidad)."""
+    try:
+        return hashlib.sha256((BASE_DIR / 'directorio_entidades.csv').read_bytes()).hexdigest()[:16]
+    except OSError:
+        return ''
+
+
 def _leer_directorio_csv():
     """Lee el directorio CSV ubicado junto a app.py."""
     ruta = BASE_DIR / 'directorio_entidades.csv'
@@ -603,6 +612,7 @@ def buscar_entidades_directorio(termino):
 
 
 CAMPOS_DIRECTORIO_PUBLICOS = {'Código', 'Entidad', 'Sigla', 'NIT', 'Código SIGEP', 'Grupo / relación con el Distrito',
+                               'Gerente/Director de la entidad', 'Contacto Gerente/Director',
                                'Clasificación preliminar', 'Ámbito', 'Responsable de gestión documental',
                                'Cargo Responsable GD', 'Correo Responsable GD', 'Teléfono Responsable GD',
                                'Sitio web / fuente', 'Dirección'}
@@ -611,7 +621,8 @@ CAMPOS_CORREGIBLES = {'grupo_relacion': 'Grupo / relación', 'clasificacion_prel
                       'ambito': 'Ámbito', 'responsable_nombre': 'Responsable', 'responsable_cargo': 'Cargo',
                       'responsable_correo': 'Correo', 'telefono_responsable': 'Teléfono',
                       'sitio_web': 'Sitio web', 'direccion_entidad': 'Dirección',
-                      'nombre_entidad': 'Nombre de la entidad', 'nit_entidad': 'NIT', 'codigo_sigep': 'Código SIGEP'}
+                      'nombre_entidad': 'Nombre de la entidad', 'nit_entidad': 'NIT', 'codigo_sigep': 'Código SIGEP',
+                      'rep_nombre': 'Representante legal', 'rep_correo': 'Correo del representante legal'}
 
 
 @app.route('/api/buscar-entidades')
@@ -3972,8 +3983,71 @@ def _registrar_ingreso_nit(clave_ent, nombre, usuario):
     db.session.commit()
     session.pop('acceso_pendiente', None)
     session['entidad'] = {'clave': clave_ent, 'nombre': nombre, 'correo': '', 'usuario': nit_base(usuario),
-                          't': time.time()}
+                          't': time.time(), 'dir': _huella_directorio()}
     app.logger.info('Ingreso por NIT de la entidad %s', clave_ent)
+
+
+class MigracionAplicada(db.Model):
+    """Migraciones de datos ya aplicadas: cada una corre una sola vez."""
+    __tablename__ = 'migracion_aplicada'
+    nombre = db.Column(db.String(120), primary_key=True)
+    aplicada = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+def _migrar_claves_directorio():
+    """Cuando un directorio nuevo cambia los códigos de las entidades (datos/directorio_cambios.json), pasa los
+    diagnósticos, borradores, accesos, acompañamientos y ubicaciones guardados al código nuevo de su entidad. Los de
+    entidades que salieron del directorio quedan marcados como «ret:» para que no se confundan con otra entidad que
+    ahora tenga ese código. Se aplica una sola vez."""
+    ruta = BASE_DIR / 'datos' / 'directorio_cambios.json'
+    if not ruta.exists():
+        return
+    datos = json.loads(ruta.read_text(encoding='utf-8'))
+    marca = ('claves:' + datos['id'])[:120]
+    if db.session.get(MigracionAplicada, marca):
+        return
+    try:
+        db.session.add(MigracionAplicada(nombre=marca))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()          # otro proceso ya la está aplicando
+        return
+    claves = datos.get('claves') or {}
+    tablas = [(Censo, Censo.codigo_entidad, 'nulo'), (BorradorDiagnostico, BorradorDiagnostico.entidad_clave, 'marca'),
+              (AccesoEntidad, AccesoEntidad.entidad_clave, 'marca'), (EntidadAcceso, EntidadAcceso.entidad_clave, 'marca'),
+              (AcompanamientoEntidad, AcompanamientoEntidad.entidad_clave, 'marca'),
+              (UbicacionEntidad, UbicacionEntidad.codigo_entidad, 'borrar')]
+    try:
+        movidos = 0
+        for modelo, col, retirada in tablas:
+            tabla = modelo.__table__
+            presentes = {v for (v,) in db.session.execute(db.select(col).where(col.in_(list(claves))))}
+            if not presentes:
+                continue
+            # En dos pasos (clave → temporal → nueva), porque un código nuevo puede ser el código anterior de otra entidad.
+            for vieja in presentes:
+                db.session.execute(tabla.update().where(col == vieja).values({col.name: 'mig:' + vieja[:100]}))
+            for vieja in presentes:
+                nueva, temporal = claves[vieja], 'mig:' + vieja[:100]
+                if nueva:
+                    db.session.execute(tabla.update().where(col == temporal).values({col.name: nueva}))
+                elif retirada == 'nulo':
+                    db.session.execute(tabla.update().where(col == temporal).values({col.name: None}))
+                elif retirada == 'borrar':
+                    db.session.execute(tabla.delete().where(col == temporal))
+                else:
+                    db.session.execute(tabla.update().where(col == temporal).values({col.name: 'ret:' + vieja[:110]}))
+                movidos += 1
+        db.session.commit()
+        app.logger.warning('Directorio %s: %s claves de entidad actualizadas en los registros guardados', datos['id'], movidos)
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No se pudieron actualizar las claves de entidad del directorio %s', datos['id'])
+        try:
+            MigracionAplicada.query.filter_by(nombre=marca).delete()
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
 
 class CodigoAcceso(db.Model):
@@ -4091,7 +4165,7 @@ def entidad_en_sesion():
     e = session.get('entidad')
     if not e:
         return None
-    if time.time() - e.get('t', 0) > ENTIDAD_INACTIVIDAD_SEG:
+    if time.time() - e.get('t', 0) > ENTIDAD_INACTIVIDAD_SEG or e.get('dir') != _huella_directorio():
         session.pop('entidad', None)
         return None
     e['t'] = time.time()
@@ -4113,7 +4187,7 @@ def _iniciar_sesion_entidad(correo, clave, nombre):
     acceso.ingresos = (acceso.ingresos or 0) + 1
     db.session.commit()
     session.pop('acceso_pendiente', None)
-    session['entidad'] = {'clave': clave, 'nombre': nombre, 'correo': correo, 't': time.time()}
+    session['entidad'] = {'clave': clave, 'nombre': nombre, 'correo': correo, 't': time.time(), 'dir': _huella_directorio()}
     app.logger.info('Ingreso de entidad %s con %s', clave, correo)
 
 
@@ -4431,6 +4505,8 @@ with app.app_context():
     # Neon). Aquí se compara cada tabla con su modelo y se agregan las columnas que
     # falten, sin borrar ni modificar datos. Ver sincronizar_esquema().
     sincronizar_esquema()
+    # Si el directorio de entidades cambió los códigos, los registros guardados pasan al código nuevo.
+    _migrar_claves_directorio()
     # Textos oficiales de las normas, por artículo, que vienen con el micrositio.
     _cargar_textos_incluidos()
 
