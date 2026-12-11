@@ -33,13 +33,9 @@ AGN = 'https://normativa.archivogeneral.gov.co/'
 MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
 SEN = 'http://www.secretariasenado.gov.co/senado/basedoc/'
 CANDIDATAS = {
-    'Ley 975 de 2005': [FP + 'norma.php?i=17161', SEN + 'ley_0975_2005.html'],
-    'Ley 1424 de 2010': [FP + 'norma.php?i=41055', SEN + 'ley_1424_2010.html'],
-    'Ley 1957 de 2019': [MT + 'ley_1957_2019.htm', FP + 'norma.php?i=94590'],
-    'Ley 2421 de 2024': [FP + 'norma.php?i=250056', SEN + 'ley_2421_2024.html'],
-    'Decreto 1084 de 2015': [MT + 'decreto_1084_2015.htm'],
-    'Decreto 4803 de 2011': [FP + 'norma.php?i=45078'],
-    'Circular Externa 001 de 2017': [AGN + 'circular-externa-001-de-2017/', MT + 'circular_archivo_0001_2017.htm'],
+    'Ley 975 de 2005': [SEN + 'ley_0975_2005.html', SEN + 'ley_0975_2005_pr001.html', SEN + 'ley_0975_2005_pr002.html',
+                        'https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0975_2005.htm',
+                        'https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/ley_0975_2005.htm'],
 }
 AGENTE = 'Mozilla/5.0 (compatible; consulta-normativa/1.0)'
 for norma, urls in CANDIDATAS.items():
