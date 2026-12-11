@@ -30,9 +30,16 @@ for host in ['www.funcionpublica.gov.co', 'www.suin-juriscol.gov.co']:
 
 FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
 AGN = 'https://normativa.archivogeneral.gov.co/'
+MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
+SEN = 'http://www.secretariasenado.gov.co/senado/basedoc/'
 CANDIDATAS = {
-    'Resolución 031 de 2017': [AGN + 'resolucion-031-de-2017/', AGN + 'resolucion-no-031-de-2017/', AGN + 'resolucion-conjunta-031-de-2017/',
-                               AGN + 'resolucion-31-de-2017/'],
+    'Ley 975 de 2005': [FP + 'norma.php?i=17161', SEN + 'ley_0975_2005.html'],
+    'Ley 1424 de 2010': [FP + 'norma.php?i=41055', SEN + 'ley_1424_2010.html'],
+    'Ley 1957 de 2019': [MT + 'ley_1957_2019.htm', FP + 'norma.php?i=94590'],
+    'Ley 2421 de 2024': [FP + 'norma.php?i=250056', SEN + 'ley_2421_2024.html'],
+    'Decreto 1084 de 2015': [MT + 'decreto_1084_2015.htm'],
+    'Decreto 4803 de 2011': [FP + 'norma.php?i=45078'],
+    'Circular Externa 001 de 2017': [AGN + 'circular-externa-001-de-2017/', MT + 'circular_archivo_0001_2017.htm'],
 }
 AGENTE = 'Mozilla/5.0 (compatible; consulta-normativa/1.0)'
 for norma, urls in CANDIDATAS.items():
@@ -40,7 +47,8 @@ for norma, urls in CANDIDATAS.items():
     for i, url in enumerate(urls):
         host = url.split('/')[2]
         base = f'salida/crudos/{clave}_fp{i}'
-        r = run(f'curl -sS -L -m 180 -A "{AGENTE}" '
+        ca = f'--cacert /tmp/bundle_{host}.pem ' if os.path.exists(f'/tmp/bundle_{host}.pem') else ''
+        r = run(f'curl -sS -L -m 180 {ca}-A "{AGENTE}" '
                 f'-o {base} -w "%{{http_code}} %{{size_download}} %{{content_type}}" "{url}"')
         fila = {'norma': norma, 'url': url, 'curl': (r.stdout + ' ' + r.stderr).strip()[:300]}
         if os.path.exists(base) and os.path.getsize(base) > 1000:

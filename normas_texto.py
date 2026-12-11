@@ -40,6 +40,7 @@ _MT = 'https://normograma.mintic.gov.co/mintic/compilacion/docs/'
 # falla desde un servidor; van de últimas, por si lo corrigen.
 FUENTES_OFICIALES = {
     'Decreto 1080 de 2015': [
+        ('Función Pública', _FP + 'norma.php?i=76833'),
         ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/'),
         ('Archivo General de la Nación', _AGN + 'decreto-1080-de-2015/?pdf=33'),
         ('Función Pública', _FP + 'norma.php?i=76833'),
@@ -66,6 +67,9 @@ FUENTES_OFICIALES = {
     'Ley 1755 de 2015': [('Ministerio TIC', _MT + 'ley_1755_2015.htm')],
     'Ley 397 de 1997': [('Ministerio TIC', _MT + 'ley_0397_1997.htm'), ('Archivo General de la Nación', _AGN + 'ley-397-de-1997/')],
     'Ley 1185 de 2008': [('Ministerio TIC', _MT + 'ley_1185_2008.htm'), ('Archivo General de la Nación', _AGN + 'ley-1185-de-2008/')],
+    'Constitución Política de Colombia': [('Ministerio TIC', _MT + 'constitucion_politica_1991.htm')],
+    'Resolución 031 de 2017': [('Unidad para las Víctimas', 'https://www.unidadvictimas.gov.co/wp-content/uploads/Documentos/resoluciones/'
+                                                            'RESOLUCI%c3%93N_31_2017.pdf')],
     'Ley 1448 de 2011': [('Ministerio TIC', _MT + 'ley_1448_2011.htm')],
     'Ley 80 de 1989': [('Ministerio TIC', _MT + 'ley_0080_1989.htm'), ('Archivo General de la Nación', _AGN + 'ley-80-de-1989/')],
     'Decreto 1081 de 2015': [('Ministerio TIC', _MT + 'decreto_1081_2015.htm')],
@@ -83,6 +87,7 @@ FUENTES_OFICIALES = {
 # Circulares del AGN (no tienen artículos: se guardan como un solo texto con su asunto).
 for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circular 012 de 2004', 'circular-012-de-2004-2/'),
                        ('Circular Externa 001 de 2006', 'circular-externa-001-de-2006/'), ('Circular Externa 003 de 2010', 'circular-externa-0003-de-2010/'),
+                       ('Circular Externa 001 de 2013', 'circular-externa-001-de-2013/'), ('Circular Externa 001 de 2014', 'circular-externa-001-de-2014/'),
                        ('Circular Externa 002 de 2012', 'circular-externa-002-de-2012/'), ('Circular Externa 005 de 2012', 'circular-externa-005-de-2012/'),
                        ('Circular Externa 001 de 2015', 'circular-externa-001-de-2015/'), ('Circular Externa 003 de 2015', 'circular-externa-003-de-2015/'),
                        ('Circular Externa 001 de 2018', 'circular-externa-001/'), ('Circular Externa 001 de 2019', 'circular-externa-001-de-2019/'),
@@ -92,12 +97,17 @@ for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circ
 
 # De los decretos únicos reglamentarios solo se toma la parte que tiene que ver con archivos y gestión de la información.
 FILTROS = {
+    # Con un conjunto se incluyen exactamente esos artículos; con una tupla, los que empiezan por esos prefijos.
+    'Constitución Política de Colombia': frozenset({'8', '15', '20', '23', '70', '71', '72', '74', '209'}),
     'Decreto 1081 de 2015': ('2.1.1.',),
     'Decreto 1083 de 2015': ('2.2.22.',),
     'Decreto 1074 de 2015': ('2.2.2.25.', '2.2.2.26.'),
     'Decreto 1078 de 2015': ('2.2.9.', '2.2.17.'),
 }
 ALCANCES = {
+    'Constitución Política de Colombia': 'Se incluyen los artículos sobre el patrimonio cultural de la Nación (8, 70, 71 y 72), el acceso '
+                                         'a la información y a los documentos públicos (15, 20, 23 y 74) y los principios de la función '
+                                         'administrativa (209).',
     'Decreto 1081 de 2015': 'Se incluye el título que reglamenta la Ley 1712 de 2014: transparencia y acceso a la información pública (artículos 2.1.1).',
     'Decreto 1083 de 2015': 'Se incluye el título del Modelo Integrado de Planeación y Gestión, MIPG (artículos 2.2.22).',
     'Decreto 1074 de 2015': 'Se incluyen los capítulos que reglamentan la protección de datos personales (artículos 2.2.2.25 y 2.2.2.26).',
@@ -107,11 +117,34 @@ ALCANCES = {
 
 def filtrar(norma, articulos):
     prefijos = FILTROS.get(norma)
+    if isinstance(prefijos, frozenset):
+        return [a for a in articulos if a['numero'] in prefijos]
     return [a for a in articulos if a['numero'].startswith(prefijos)] if prefijos else articulos
 
 
 def es_documento_unico(norma):
     return norma.lower().startswith('circular')
+
+
+# Guías técnicas incluidas en el buscador, divididas por secciones en lugar de artículos (nombre corto para los resultados).
+GUIAS = {
+    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': 'Guía de instancias articuladoras (AGN, 2024)',
+}
+# Documentos que estuvieron en el micrositio y se retiraron: se borran de la base de datos al arrancar.
+RETIRADOS = ['Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)']
+# Cómo se presenta cada documento: «guía» o «procedimiento», con su año si lo tiene.
+GUIAS_INFO = {
+    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio':
+        {'etiqueta': 'Guía técnica', 'de': 'de la guía publicada por el', 'anio': '2024'},
+}
+
+
+def info_guia(norma):
+    return GUIAS_INFO.get(norma, {'etiqueta': 'Guía técnica', 'de': 'de la guía publicada por el', 'anio': ''})
+
+
+def es_guia(norma):
+    return norma in GUIAS or norma.lower().startswith('guía')
 
 
 def documento_completo(texto):
@@ -145,6 +178,7 @@ ALIAS = {
     'ley de proteccion de datos': 'Ley 1581 de 2012', 'habeas data': 'Ley 1581 de 2012',
     'decreto unico reglamentario del sector cultura': 'Decreto 1080 de 2015', 'dur cultura': 'Decreto 1080 de 2015',
     'acuerdo unico de la funcion archivistica': 'Acuerdo No. 001 de 2024',
+    'protocolo de gestion documental de los archivos referidos': 'Resolución 031 de 2017',
 }
 
 # Firmas y fórmulas de cierre que quedan pegadas al último artículo.
@@ -212,12 +246,17 @@ def extraer_texto(datos, nombre=''):
     """Texto plano del archivo: PDF con texto (no escaneado), página HTML o .txt en UTF-8 o Latin-1."""
     cabeza = datos[:2000].lower()
     if not datos.startswith(b'%PDF') and (b'<html' in cabeza or b'<!doctype html' in cabeza or nombre.lower().endswith(('.htm', '.html'))):
+        # Primero UTF-8 estricto: hay páginas que declaran ISO-8859-1 pero vienen en UTF-8.
         m = re.search(rb'charset=["\']?([\w-]+)', cabeza)
-        codificacion = m.group(1).decode() if m else 'utf-8'
-        try:
-            html = datos.decode(codificacion)
-        except (LookupError, UnicodeDecodeError):
-            html = datos.decode('latin-1')
+        html = None
+        for codificacion in ('utf-8', m.group(1).decode() if m else None, 'cp1252', 'latin-1'):
+            if not codificacion:
+                continue
+            try:
+                html = datos.decode(codificacion)
+                break
+            except (LookupError, UnicodeDecodeError):
+                continue
         return texto_de_html(html)
     if nombre.lower().endswith('.txt') or not datos.startswith(b'%PDF'):
         for codificacion in ('utf-8-sig', 'cp1252', 'latin-1'):
@@ -343,6 +382,8 @@ def dividir_articulos(texto):
     simples = sum(1 for a in articulos if '.' not in a['numero'])
     if articulos and simples >= 0.6 * len(articulos):
         articulos = [a for a in articulos if '.' not in a['numero']]
+    elif articulos and simples <= 0.02 * len(articulos):
+        articulos = [a for a in articulos if '.' in a['numero']]      # erratas como «ARTÍCULO 2 7 .1.1.» en un decreto único
     return articulos
 
 
@@ -389,6 +430,10 @@ def norma_consultada(consulta):
     """Norma que nombra la búsqueda: «ley 594», «Decreto 1080 de 2015», «acuerdo No. 001 de 2024»,
     «ley general de archivos». Devuelve {'tipo', 'numero', 'anio'} o None."""
     plano = _plano(consulta)
+    # «artículo 74 de la Constitución», «Constitución Política»; no «constitución del bien» (criterio de valoración).
+    m = re.search(r'\bconstitucion(?:\s+(?:politica(?:\s+de\s+colombia)?|nacional|de\s+1991))?\b(?!\s+del?\b)', plano)
+    if m:
+        return dict(datos_norma('Constitución Política de Colombia'), resto=plano[:m.start()] + ' ' + plano[m.end():])
     for alias, norma in ALIAS.items():
         if alias in plano:
             return dict(datos_norma(norma), resto=plano.replace(alias, ' '))
@@ -400,6 +445,8 @@ def norma_consultada(consulta):
 
 
 def datos_norma(titulo):
+    if _plano(titulo).startswith('constitucion'):
+        return {'tipo': 'constitucion', 'numero': '1991', 'anio': None}
     m = PATRON_NORMA.search(_plano(titulo))
     return {'tipo': m.group(1), 'numero': str(int(m.group(2))), 'anio': m.group(3)} if m else None
 
@@ -414,6 +461,8 @@ def coincide_norma(titulo, ref):
 
 
 def nombre_norma(ref):
+    if ref['tipo'] == 'constitucion':
+        return 'Constitución Política de Colombia'
     nombres = {'ley': 'Ley', 'decreto': 'Decreto', 'acuerdo': 'Acuerdo', 'resolucion': 'Resolución', 'circular': 'Circular',
                'directiva': 'Directiva', 'ordenanza': 'Ordenanza'}
     return f"{nombres[ref['tipo']]} {ref.get('escrito') or ref['numero']}" + (f" de {ref['anio']}" if ref['anio'] else '')
@@ -450,10 +499,41 @@ DEROGADOS_ACUERDO_001_2024 = [
 ]
 
 
+# Acuerdos del AGN que dejaron de regir antes del Acuerdo 001 de 2024.
+SUSTITUIDOS = {
+    ('003', '2017'): 'fue sustituido por el Acuerdo 006 de 2019, que a su vez fue derogado por el artículo 10.1 del Acuerdo 001 de 2024',
+}
+# Normas modificatorias cuyo texto ya está incorporado en la norma que modificaron.
+INCORPORADAS = {
+    ('decreto', '2358', '2019'): ('Decreto 1080 de 2015', 'modificó y adicionó el Decreto 1080 de 2015 en lo relacionado con el patrimonio '
+                                  'cultural material e inmaterial (Parte IV: bienes de interés cultural, declaratorias y PEMP)'),
+    ('ley', '2080', '2021'): ('Ley 1437 de 2011', 'reformó el Código de Procedimiento Administrativo y de lo Contencioso Administrativo (Ley 1437 de 2011)'),
+}
+
+
 def acuerdos_derogados(ref):
-    """Acuerdos del AGN derogados por el Acuerdo 001 de 2024 que corresponden a la consulta («Acuerdo 004 de 2019»,
-    «acuerdo 42»). Devuelve los nombres («Acuerdo 004 de 2019»)."""
+    """Avisos para acuerdos del AGN que ya no rigen y que corresponden a la consulta («Acuerdo 004 de 2019», «acuerdo 42»):
+    una frase por acuerdo, lista para mostrar."""
     if not ref or ref['tipo'] != 'acuerdo':
         return []
-    return [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024
-            if int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)]
+    coincide = lambda n, a: int(n) == int(ref['numero']) and (not ref['anio'] or ref['anio'] == a)
+    avisos = [f'El Acuerdo {n} de {a} del Archivo General de la Nación {frase}.' for (n, a), frase in SUSTITUIDOS.items() if coincide(n, a)]
+    derogados = [f'{n} de {a}' for n, a in DEROGADOS_ACUERDO_001_2024 if coincide(n, a)]
+    if len(derogados) == 1:
+        avisos.append(f'El Acuerdo {derogados[0]} del Archivo General de la Nación fue derogado por el artículo 10.1 del Acuerdo 001 de 2024, '
+                      'el Acuerdo Único de la Función Archivística, que regula hoy esos temas.')
+    elif derogados:
+        avisos.append(f"Los Acuerdos {', '.join(derogados[:-1])} y {derogados[-1]} del Archivo General de la Nación fueron derogados por el "
+                      'artículo 10.1 del Acuerdo 001 de 2024, el Acuerdo Único de la Función Archivística, que regula hoy esos temas.')
+    return avisos
+
+
+def norma_incorporada(ref):
+    """(norma que la recoge, aviso) si la consulta nombra una norma modificatoria ya incorporada en otra."""
+    if not ref:
+        return None
+    for (tipo, numero, anio), (destino, frase) in INCORPORADAS.items():
+        if ref['tipo'] == tipo and ref['numero'] == numero and (not ref['anio'] or ref['anio'] == anio):
+            nombre = nombre_norma({'tipo': tipo, 'numero': numero, 'anio': anio})
+            return destino, f'{"El" if tipo in ("decreto", "acuerdo") else "La"} {nombre} {frase}. Su texto ya está incorporado en {"el" if destino.startswith("Decreto") else "la"} {destino}, que puede consultar aquí artículo por artículo.'
+    return None
