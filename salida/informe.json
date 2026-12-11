@@ -1,0 +1,42 @@
+[
+ {
+  "host": "www.funcionpublica.gov.co",
+  "aia": "http://yr1.i.lencr.org/",
+  "intermedio": "subject=C=US, O=Let's Encrypt, CN=YR1\nissuer=C=US, O=ISRG, CN=Root YR"
+ },
+ {
+  "host": "www.suin-juriscol.gov.co",
+  "aia": "http://crt.sectigo.com/SectigoPublicServerAuthenticationCAEVR36.crt",
+  "intermedio": "subject=C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA EV R36\nissuer=C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication Root R46"
+ },
+ {
+  "norma": "Ley 975 de 2005",
+  "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0975_2005.html",
+  "curl": "200 160175 text/html",
+  "articulos": 46
+ },
+ {
+  "norma": "Ley 975 de 2005",
+  "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0975_2005_pr001.html",
+  "curl": "200 65644 text/html",
+  "articulos": 23
+ },
+ {
+  "norma": "Ley 975 de 2005",
+  "url": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0975_2005_pr002.html",
+  "curl": "404 1515 text/html; charset=utf-8",
+  "articulos": 0
+ },
+ {
+  "norma": "Ley 975 de 2005",
+  "url": "https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0975_2005.htm",
+  "curl": "200 243996 text/html",
+  "articulos": 69
+ },
+ {
+  "norma": "Ley 975 de 2005",
+  "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/ley_0975_2005.htm",
+  "curl": "403 5243 text/html; charset=UTF-8",
+  "articulos": 0
+ }
+]

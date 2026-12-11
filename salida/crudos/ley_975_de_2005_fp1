@@ -1,0 +1,927 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<HTML xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<HEAD>
+	<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />
+	<meta name="Author" content="Avance Jurídico Casa Editorial S.A.S."> 
+	<meta name="Publisher" content="Senado de la República de Colombia"> 
+	<meta name="Copyright" content="© Avance Jurídico Casa Editorial S.A.S., Senado de la República de Colombia"> 
+	<meta name="Revisit-After" content="3 days"> 
+	<meta name="Keywords" content="SENADO DE LA REPUBLICA, Leyes, Vigencia expresa"> 
+	<meta name="Description" content="Leyes desde 1992 - Vigencia Expresa y Sentencias de Constitucionalidad. Senado de la República de Colombia"> 
+	<meta name="Pagetopic" content="Legal"> 
+	<meta name="Pagetype" content="Book"> 
+	<meta name="Audience" content=" All"> 
+	<meta name="Robots" content="all"> 
+	<meta name="Content-Language" content="Spanish"> 
+	 <!-- <link rel="shortcut icon" type="image/x-icon" href="http://www.cancilleria.gov.co/sites/default/files/framework_favicon.ico"> -->
+	<title>Leyes desde 1992 - Vigencia expresa y control de constitucionalidad [LEY_0975_2005_PR001]</title> <!-- Ajustado AJ - Nuevo -->
+    <style type="text/css">
+      <!--
+      	body {
+          text-align: justify;
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 12px;
+            	font-weight: normal;
+      		color: #4B4949;
+      	}
+      
+      	p {
+          text-align: justify; 
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif; 
+            	font-size: 12px;
+      		line-height: 18px;
+      		}
+      
+      	a {
+          color: #0073FF;
+            	text-decoration: none;
+      	}
+      
+      	a:hover {
+      		color: #FFC833;
+            	text-decoration: underline;
+      	}
+      
+      	a.antsig {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 10px;
+            	font-weight: normal;
+            	text-align: center;
+            	color: #5c5c5c;
+      	}
+      	
+      	b{
+          font-family: arial,helvetica,sans-serif;
+          font-weight: bold;
+          font-size: 12px;
+          color: rgb(0,132,0);
+            	}
+      		
+      	s{
+          color: #c00000;
+      	}
+      
+      	.b_aj {
+            	font-weight: bold;
+            	color: #000000;
+      	}
+      
+      	.i_aj {
+            	font-style: italic;
+      	}
+      
+      	.bi_aj {
+            	font-weight: bold;
+            	font-style: italic;
+      	}
+      
+      	#aj_data {
+      	width:600px;
+      	float:left;
+      	padding-top:10px;     
+      	padding-bottom:10px;
+      	text-align: justify;
+      	}
+      
+      	#aj_data_arbol {
+      	width:600px;
+      	float:left;
+      	margin-top: -10px;
+      	margin-bottom: 2px;
+      	padding-top:2px;     
+      	padding-bottom:2px;
+      	line-height: 120%;
+      	font-size: 11px; 
+      	text-align: justify;
+      	}
+      
+      	html>body #aj_data {
+      	margin-left:0px;
+      	margin-right:0px;     
+      	}
+      
+      	.art {
+      	margin-right:20px;     
+      	}
+      
+      	.hlk_inicio {
+            	color: #0e3f8b;
+            	text-decoration: none;
+      		width:600px;
+            	float:left;
+            	padding-left:20px;     
+            	padding-right:20px;     
+            	padding-top:4px;     
+            	font-size: 10px; 
+      	}
+      
+      	#logo_aj {
+      	font-family: Verdana, Arial, Helvetica, sans-serif;
+      	font-size: 8px;
+      	width:400px;
+      	float:left;
+      	padding-left:20px;     
+      	padding-right:20px;     
+      	padding-top:4px;     
+      	padding-bottom:4px;
+      	BORDER-LEFT: gray 1px solid; 
+      	BORDER-RIGHT: gray 1px solid; 
+      	BORDER-TOP: gray 1px solid; 
+      	BORDER-BOTTOM: gray 1px solid; 
+      	}
+      
+      	html>body #logo_aj {
+      	margin-left:30px;
+      	margin-right:20px;     
+      	margin-top:20px;     
+      	margin-bottom:20px;     
+      	}
+      	.bookmarkaj {
+            	font-weight: bold;
+            	color: #be9e55;
+      	}
+      
+      	.caja_vja {
+            	background-color: #FFCCCC;
+            	font-size: 10px;
+            	font-weight: normal;
+            	text-align: justify;
+            	margin-left: 1cm;
+            	margin-right: 1cm;
+            	}
+      
+      	.caja_vja_v {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_c {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_la {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_centrada {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 12pt;
+            	font-weight: normal;
+            	text-align: center;
+            	margin-left: 1cm;
+            	margin-right: 1cm;
+      	}
+      
+      	.caja_vja_encabezado {
+          background-color: #e6e6e6;
+          color: #188A8A;
+            	}
+      
+      	.caja_vja_encabezado_c {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	text-align: center;
+            	}
+      
+      	.leer {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif; 
+            	font-size: 10pt; 
+            	font-weight: bold;
+            	color: rgb(0, 102, 0); 
+            	padding-top: 5px; 
+            	padding-bottom: 5px; 
+            	text-decoration: none;
+            	text-align:justify;
+      	}
+      
+      	.centrado {
+      	text-align: center
+      	}
+      
+      	.centrado_margen_der_0punto5 {
+      	text-align: center
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_der_1punto0 {
+      	text-align: center
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_der_2punto0 {
+      	text-align: center
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_der_4punto0 {
+      	text-align: center
+      	margin-right: 4cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_1punto0 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_2punto0 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_1punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_2punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_izq_2punto0_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 2cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.indent_fl_1punto5 {
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_der_0punto5 {
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_der_1punto0 {
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_der_2punto0 {
+      	margin-right: 2cm;
+      	}
+      
+      	.margen_der_4punto0 {
+      	margin-right: 4cm;
+      	}
+      
+      	.margen_izq_0punto5 {
+      	margin-left: 0.5cm;
+      	}
+      
+      	.margen_izq_0punto5_indent_fl_1punto5 {
+      	margin-left: 0.5cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_0punto5 {
+      	margin-left: 0.5cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_1punto0 {
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_1punto0_indent_fl_1punto5 {
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_1punto0 {
+      	margin-left: 1cm;
+      	}
+      
+      	.margen_izq_1punto0_indent_fl_1punto5 {
+      	margin-left: 1cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_0punto5 {
+      	margin-left: 1cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_1punto0 {
+      	margin-left: 1cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_2punto0 {
+      	margin-left: 1cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.margen_izq_2punto0 {
+      	margin-left: 2cm;
+      	}
+      
+      	.margen_izq_2punto0_indent_fl_1punto5 {
+      	margin-left: 2cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_2punto0_margen_der_0punto5 {
+      	margin-left: 2cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_3punto0 {
+      	margin-left: 3cm;
+      	}
+      
+      	.margen_izq_4punto0 {
+      	margin-left: 4cm;
+      	}
+      
+      	.margen_izq_4punto0_indent_fl_1punto5 {
+      	margin-left: 4cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_5punto0 {
+      	margin-left: 5cm;
+      	}
+      
+      	.margen_izq_5punto0_indent_fl_1punto5 {
+      	margin-left: 5cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_6punto0 {
+      	margin-left: 6cm;
+      	}
+      
+      	.margen_izq_6punto0_margen_der_0punto5 {
+      	margin-left: 6cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_7punto0 {
+      	margin-left: 7cm;
+      	}
+      
+      	.margen_izq_7punto0_indent_fl_1punto5 {
+      	margin-left: 7cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.CourierLetra10pt {
+      	font-family: Courier, Courier New, Lucida Console;
+      	font-size: 10px;
+      	}
+      
+      	.Letra14pt {
+      	font-size: 11px;
+      	}
+      
+      	.Letra18pt {
+      	font-size: 14px;
+      	}
+      
+      	.Letra8pt {
+      	font-size: 8px;
+      	}
+      	
+      	#update_date {
+      		background-color: #FFFF00;
+          	color: #000000;
+          	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+           	font-size: 11px;
+            	font-weight: bold;
+            	width:400px;
+            	float:left;
+            	padding-left:20px;     
+            	padding-right:20px;     
+            	padding-top:4px;     
+            	padding-bottom:10px;
+            	BORDER-LEFT: gray 1px solid; 
+            	BORDER-RIGHT: gray 1px solid; 
+            	BORDER-TOP: gray 1px solid; 
+            	BORDER-BOTTOM: gray 1px solid; 
+            	}
+          #selector_aj {
+            	width:600px;
+            	float:right;
+            	}
+      -->
+    </style>
+	<script type="text/javascript" src="js/ley_0975_2005_pr001.js"></script>
+	<!-- Inicio JDC -->
+	<script src="js/busqueda.js" type="text/javascript"></script> <!-- Ajustado AJ - Nuevo -->
+	<!-- Fin JDC -->
+</HEAD>
+<div id="aj_data">
+		<div id="update_date">
+			<div>
+			&Uacute;ltima actualizaci&oacute;n: 30 de noviembre de 2026 - (Diario Oficial No. 53.698 - 22 de noviembre de 2026)<br/>
+			Derechos de autor reservados - Prohibida su reproducción
+			</div>
+		</div>
+<BODY onload="resaltar()">
+	<div id="aj_data">
+		<div><a class="hlk_inicio" href="arbol/1000.html">Inicio</a></div>
+		<div id="selector_aj" align="right"> 
+<form name="selectarticulo">
+    <select class="art" name="listabookmarks" size="1" onChange="gotobookmark()">
+    <option value="">Artículo</option>
+    <option value="çley_0975_2005ç.htmlç#CAPITULO I">CAPITULO I</option>
+    <option value="ç#1">1</option>
+    <option value="ç#2">2</option>
+    <option value="ç#3">3</option>
+    <option value="ç#4">4</option>
+    <option value="ç#5">5</option>
+    <option value="ç#7">7</option>
+    <option value="ç#8">8</option>
+    <option value="ç#9">9</option>
+    <option value="ç#CAPITULO II">CAPITULO II</option>
+    <option value="ç#10">10</option>
+    <option value="ç#11">11</option>
+    <option value="ç#CAPITULO III">CAPITULO III</option>
+    <option value="ç#12">12</option>
+    <option value="ç#13">13</option>
+    <option value="ç#14">14</option>
+    <option value="ç#15">15</option>
+    <option value="ç#CAPITULO IV">CAPITULO IV</option>
+    <option value="ç#16">16</option>
+    <option value="ç#17">17</option>
+    <option value="ç#18">18</option>
+    <option value="ç#20">20</option>
+    <option value="ç#21">21</option>
+    <option value="ç#23">23</option>
+    <option value="ç#24">24</option>
+    <option value="ç#26">26</option>
+    <option value="ç#27">27</option>
+    <option value="ç#28">28</option>
+    <option value="ç#CAPITULO V">CAPITULO V</option>
+    <option value="ç#29">29</option>
+    <option value="ç#CAPITULO VI">CAPITULO VI</option>
+    <option value="ç#30">30</option>
+    <option value="ç#31">31</option>
+    <option value="ç#CAPITULO VII">CAPITULO VII</option>
+    <option value="ç#33">33</option>
+    <option value="ç#34">34</option>
+    <option value="ç#35">35</option>
+    <option value="ç#36">36</option>
+    <option value="ç#CAPITULO VIII">CAPITULO VIII</option>
+    <option value="ç#37">37</option>
+    <option value="ç#38">38</option>
+    <option value="ç#39">39</option>
+    <option value="ç#40">40</option>
+    <option value="ç#41">41</option>
+    <option value="ç#CAPITULO IX">CAPITULO IX</option>
+    <option value="ç#42">42</option>
+    <option value="ç#43">43</option>
+    <option value="ç#45">45</option>
+    <option value="ç#46">46</option>
+    <option value="ç#46B">46B</option>
+    <option value="#47">47</option>
+    <option value="#48">48</option>
+    <option value="#49">49</option>
+    <option value="#50">50</option>
+    <option value="#51">51</option>
+    <option value="#52">52</option>
+    <option value="#53">53</option>
+    <option value="#54">54</option>
+    <option value="#55">55</option>
+    <option value="#CAPITULO X">CAPITULO X</option>
+    <option value="#56">56</option>
+    <option value="#56A">56A</option>
+    <option value="#57">57</option>
+    <option value="#58">58</option>
+    <option value="#CAPITULO XI">CAPITULO XI</option>
+    <option value="#59">59</option>
+    <option value="#60">60</option>
+    <option value="#61">61</option>
+    <option value="#CAPITULO XII">CAPITULO XII</option>
+    <option value="#62">62</option>
+    <option value="#63">63</option>
+    <option value="#64">64</option>
+    <option value="#65">65</option>
+    <option value="#66">66</option>
+    <option value="#67">67</option>
+    <option value="#68">68</option>
+    <option value="#69">69</option>
+    <option value="#70">70</option>
+    <option value="#71">71</option>
+    <option value="#72">72</option>
+    </select>
+</form>
+<script type=text/javascript language="JavaScript1.2">
+    var shortcut             = document.selectarticulo;
+    var listastrings         = new Array();
+    listastrings             = shortcut.listabookmarks.options[1].value.split('ç');
+    var filepath             = listastrings[0];
+    var filename             = listastrings[1];
+    var fileext              = listastrings[2];
+    var bookmarknameoriginal = listastrings[3];
+
+    function gotobookmark() {
+      if ( shortcut.listabookmarks.selectedIndex != 0 )
+      {
+         workstring = shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value;
+         poscorte   = workstring.indexOf('ç');
+         if ( poscorte == -1 )
+         {
+            location=shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value;
+
+         }
+         else
+         {
+            if ( shortcut.listabookmarks.selectedIndex != 1 )
+            {
+               listastrings  = shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value.split('ç');
+               partefilename = listastrings[0];
+               bookmarkname  = listastrings[1];
+               workstring    = filepath +
+                               filename +
+                               partefilename +
+                               fileext +
+                               bookmarkname;
+                               location=workstring;
+            }
+            else
+            {
+               workstring    = filepath +
+                               filename +
+                               fileext +
+                               bookmarknameoriginal;
+                               location=workstring;
+            }
+         }
+      }
+    }
+</script>
+		</div>
+<div id="imprimir" align="right">
+<table>
+<tr>&nbsp;
+</tr>
+<tr>
+<td>
+<a href="JavaScript:window.print();" title="Imprimir"  style="white-space:nowrap">
+<img src="../images/print.jpg" width="36" height="34" alt="Imprimir" border="0"/>
+</a>
+</td>
+</tr>
+</table>
+</div>
+<!--Inicio documento-->
+<p style="text-align:center;"><a class=antsig href="ley_0975_2005.html">Anterior</a></p>
+<p></p>
+<p><a class="bookmarkaj" name="47">ART&Iacute;CULO 47. REHABILITACI&Oacute;N.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible. Aparte subrayado CONDICIONALMENTE exequible&gt; La rehabilitaci&oacute;n deber&aacute; incluir la atenci&oacute;n m&eacute;dica y psicol&oacute;gica para las v&iacute;ctimas o sus parientes <U>en primer grado de consanguinidad de conformidad con el Presupuesto del Fondo para la Reparaci&oacute;n de las V&iacute;ctimas</U>.</p>
+<p>&lt;Inciso INEXEQUIBLE&gt; <S><span class="b_aj">Los servicios sociales brindados por el gobierno a las v&iacute;ctimas, de conformidad con las normas y leyes vigentes, hacen parte de la reparaci&oacute;n y de la rehabilitaci&oacute;n</span></S>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow1()">Notas de Vigencia</a></div>
+<table id="Table1" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow2()">Notas del Editor</a></div>
+<table id="Table2" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow3()">Jurisprudencia Vigencia</a></div>
+<table id="Table3" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="48">ART&Iacute;CULO 48. MEDIDAS DE SATISFACCI&Oacute;N Y GARANT&Iacute;AS DE NO REPETICI&Oacute;N.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible&gt; Las medidas de satisfacci&oacute;n y las garant&iacute;as de no repetici&oacute;n, adoptadas por las distintas autoridades directamente comprometidas en el proceso de reconciliaci&oacute;n nacional, deber&aacute;n incluir:</p>
+<p>49.1 &lt;sic&gt; &lt;Apartes subrayados CONDICIONALMENTE exequibles&gt; La verificaci&oacute;n de los hechos y la difusi&oacute;n p&uacute;blica y completa de la verdad judicial, en la medida en que no provoque <U>m&aacute;s da&ntilde;os innecesarios</U> a la v&iacute;ctima, los testigos u <U>otras personas</U>, ni cree un peligro para su seguridad.</p>
+<p>49.2 &lt;sic&gt; La b&uacute;squeda de los desaparecidos o de las personas muertas y la ayuda para identificarlas y volverlas a inhumar seg&uacute;n las tradiciones familiares y comunitarias. Esta tarea se encuentra principalmente a cargo de la Unidad Nacional de Fiscal&iacute;as para la Justicia y la Paz.</p>
+<p>49.3 &lt;sic&gt; &lt;Apartes subrayados CONDICIONALMENTE exequibles&gt; La decisi&oacute;n judicial que restablezca la dignidad, reputaci&oacute;n y derechos de la v&iacute;ctima y las de sus parientes <U>en primer grado de consanguinidad</U>.</p>
+<p>49.4 &lt;sic&gt; La disculpa, que incluya el reconocimiento p&uacute;blico de los hechos y la aceptaci&oacute;n de responsabilidades.</p>
+<p>49.5 &lt;sic&gt; La aplicaci&oacute;n de sanciones a los responsables de las violaciones, todo lo cual estar&aacute; a cargo de los &oacute;rganos judiciales que intervengan en los procesos de que trata la presente ley.</p>
+<p>49.6 &lt;sic&gt; La sala competente del Tribunal Superior de Distrito judicial podr&aacute; ordenar conmemoraciones, homenajes y reconocimiento a las v&iacute;ctimas de los grupos armados al margen de la ley. Adicionalmente, la Comisi&oacute;n Nacional de Reconciliaci&oacute;n y Reparaciones podr&aacute; recomendar a los &oacute;rganos pol&iacute;ticos o de gobierno de los distintos niveles, la adopci&oacute;n de este tipo de medidas.</p>
+<p>49.7 &lt;sic&gt; La prevenci&oacute;n de violaciones de derechos humanos.</p>
+<p>49.8 &lt;sic&gt; La asistencia a cursos de capacitaci&oacute;n en materia de derechos humanos a los responsables de las violaciones. Esta medida podr&aacute; ser impuesta a los condenados por la sala competente Tribunal Superior de Distrito Judicial.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow4()">Notas de Vigencia</a></div>
+<table id="Table4" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow5()">Jurisprudencia Vigencia</a></div>
+<table id="Table5" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="49">ART&Iacute;CULO 49. PROGRAMAS DE REPARACI&Oacute;N COLECTIVA.</A> El Gobierno, siguiendo las recomendaciones la Comisi&oacute;n Nacional de Reconciliaci&oacute;n y Reparaciones, deber&aacute; implementar un programa institucional de reparaci&oacute;n colectiva que comprenda acciones directamente orientadas a recuperar la institucionalidad propia del Estado Social de Derecho <U>particularmente en las zonas m&aacute;s afectadas por la violencia</U>; a recuperar y promover los derechos de los ciudadanos afectados por hechos de violencia, y a reconocer y dignificar a las v&iacute;ctimas de la violencia.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow6()">Notas de Vigencia</a></div>
+<table id="Table6" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow7()">Jurisprudencia Vigencia</a></div>
+<table id="Table7" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="50">ART&Iacute;CULO 50. COMISI&Oacute;N NACIONAL DE REPARACI&Oacute;N Y RECONCILIACI&Oacute;N.</A> &lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1448_2011_pr004.html#208" >208</A> de la Ley 1448 de 2011&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow8()">Notas de Vigencia</a></div>
+<table id="Table8" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow9()">Notas del Editor</a></div>
+<table id="Table9" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow10()">Jurisprudencia Vigencia</a></div>
+<table id="Table10" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow11()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table11" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="51">ART&Iacute;CULO 51. FUNCIONES DE LA COMISI&Oacute;N NACIONAL DE REPARACI&Oacute;N Y RECONCILIACI&Oacute;N.</A> &lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1448_2011_pr004.html#208" >208</A> de la Ley 1448 de 2011&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow12()">Notas de Vigencia</a></div>
+<table id="Table12" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow13()">Jurisprudencia Vigencia</a></div>
+<table id="Table13" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow14()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table14" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="52">ART&Iacute;CULO 52. COMISIONES REGIONALES PARA LA RESTITUCI&Oacute;N DE BIENES.</A> &lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1448_2011_pr004.html#208" >208</A> de la Ley 1448 de 2011&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow15()">Notas de Vigencia</a></div>
+<table id="Table15" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow16()">Jurisprudencia Vigencia</a></div>
+<table id="Table16" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow17()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table17" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="53">ART&Iacute;CULO 53. COMPOSICI&Oacute;N.</A> &lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1448_2011_pr004.html#208" >208</A> de la Ley 1448 de 2011&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow18()">Notas de Vigencia</a></div>
+<table id="Table18" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow19()">Jurisprudencia Vigencia</a></div>
+<table id="Table19" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow20()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table20" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="54">ART&Iacute;CULO 54. FONDO PARA LA REPARACI&Oacute;N DE LAS V&Iacute;CTIMAS.</A> &lt;Ver Notas del Editor&gt; Cr&eacute;ase el Fondo para la Reparaci&oacute;n de las V&iacute;ctimas, como una cuenta especial sin personer&iacute;a jur&iacute;dica, cuyo ordenador del gasto ser&aacute; el Director de la Red de Solidaridad Social. Los recursos del Fondo se ejecutar&aacute;n conforme a las reglas del derecho privado.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow21()">Notas del Editor</a></div>
+<table id="Table21" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>&lt;Inciso CONDICIONALMENTE exequible&gt; El Fondo estar&aacute; integrado por todos los bienes o recursos que a cualquier t&iacute;tulo se entreguen por las personas o grupos armados organizados ilegales a que se refiere la presente ley, por recursos provenientes del presupuesto nacional y donaciones en dinero o en especie, nacionales o extranjeras.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow22()">Jurisprudencia Vigencia</a></div>
+<table id="Table22" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>&lt;Inciso adicionado por el art&iacute;culo <A href="ley_1448_2011_pr003.html#177" >177</A> de la Ley 1448 de 2011. El nuevo texto es el siguiente:&gt; <span class="b_aj">Adicionalmente este Fondo estar&aacute; conformado por las siguientes fuentes: </span></p>
+<p><span class="b_aj">a) El producto de las multas impuestas a los individuos o a los grupos armados al margen de la ley en el marco de procesos judiciales y administrativos; </span></p>
+<p><span class="b_aj">b) Las contribuciones voluntarias efectuadas por gobiernos, organizaciones internacionales, particulares, sociedades y otras entidades; </span></p>
+<p><span class="b_aj">c) Las sumas recaudadas por entidades financieras como resultado de la opci&oacute;n de donaci&oacute;n voluntaria al finalizar las transacciones en cajeros electr&oacute;nicos y transacciones por Internet; </span></p>
+<p><span class="b_aj">d) Las sumas recaudadas por almacenes de cadena y grandes supermercados por concepto de donaci&oacute;n voluntaria de la suma requerida para el redondeo de las vueltas; </span></p>
+<p><span class="b_aj">e) El monto de la condena econ&oacute;mica de quienes han sido condenados por concierto para delinquir por organizar, promover, armar o financiar a grupos armados al margen de la ley. </span></p>
+<p><span class="b_aj">f) El monto establecido en la sentencia como consecuencia al apoyo brindado por las empresas que han financiado a grupos armados organizados al margen de la ley. </span></p>
+<p><span class="b_aj">g) Los recursos provenientes de los procesos de extinci&oacute;n de dominio que se surtan en virtud de la Ley </span><A href="ley_0793_2002.html#1" >793</A><span class="b_aj"> de 2002, en las cuant&iacute;as o porcentajes que </span>determine el Gobierno Nacional. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> Los bienes inmuebles rurales que han ingresado al Fondo de Reparaci&oacute;n para las V&iacute;ctimas de la Violencia, ser&aacute;n trasladados a petici&oacute;n de la Unidad Especial de Gesti&oacute;n de Tierras Despojadas, en los t&eacute;rminos y mediante el procedimiento que el Gobierno Nacional establecer&aacute; para el efecto. A partir de la expedici&oacute;n de la presente ley, los bienes inmuebles entregados en el marco del proceso de la Ley <A href="ley_0975_2005.html#1" >975</A> de 2005, ser&aacute;n transferidos directamente a la Unidad Administrativa Especial de Gesti&oacute;n de Tierras Despojadas a su solicitud, y siempre que ello no afecte destinaciones espec&iacute;ficas de reparaci&oacute;n seg&uacute;n lo establecido en la Ley 975 de 2005 y dem&aacute;s normas que regulan la materia. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> Las entidades financieras podr&aacute;n disponer las medidas necesarias para informar a sus usuarios y clientes de cajeros electr&oacute;nicos y portales de internet, sobre la opci&oacute;n de contribuir al Fondo de Reparaci&oacute;n del que trata el presente art&iacute;culo, mediante la donaci&oacute;n de una suma no menor del 1% del salario m&iacute;nimo diario vigente, por cada transacci&oacute;n realizada. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 3o.</span> Los almacenes de cadena y grandes supermercados dispondr&aacute;n las medidas necesarias para informar a sus clientes acerca de la opci&oacute;n de contribuir voluntariamente al Fondo de Reparaci&oacute;n del que trata el presente art&iacute;culo mediante la donaci&oacute;n de la suma requerida para el redondeo de las vueltas. Dichas sumas ser&aacute;n transferidas cada mes vencido al Fondo de Reparaciones y los costos de la transferencia ser&aacute;n directamente asumidos por los almacenes y grandes supermercados. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 4o.</span> La disposici&oacute;n de los bienes que integran el Fondo para la Reparaci&oacute;n de las V&iacute;ctimas a que se refiere el art&iacute;culo <A href="ley_0975_2005_pr001.html#54" >54</A> de la Ley 975 de 2005 se realizar&aacute; a trav&eacute;s del derecho privado. Para su conservaci&oacute;n podr&aacute;n ser objeto de comercializaci&oacute;n, enajenaci&oacute;n o disposici&oacute;n a trav&eacute;s de cualquier negocio jur&iacute;dico, salvo en los casos, en que exista solicitud de restituci&oacute;n, radicada formalmente en el proceso judicial, al cual est&aacute;n vinculados los bienes por orden judicial. </p>
+<p>La enajenaci&oacute;n o cualquier negocio jur&iacute;dico sobre los bienes del Fondo se realizar&aacute; mediante acto administrativo que se registra en la Oficina de Registro correspondiente, cuando la naturaleza jur&iacute;dica del bien lo exija.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow23()">Notas de Vigencia</a></div>
+<table id="Table23" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Los recursos administrados por este Fondo estar&aacute;n bajo la vigilancia de la Contralor&iacute;a General de la Rep&uacute;blica.</p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> Los bienes a que hacen referencia los art&iacute;culos <A href="ley_0975_2005.html#10" >10</A> y <A href="ley_0975_2005.html#11" >11</A>, se entregar&aacute;n directamente al Fondo para la Reparaci&oacute;n de las V&iacute;ctimas creado por esta ley. Igual procedimiento se observar&aacute; respecto de los bienes vinculados a investigaciones penales y acciones de extinci&oacute;n del derecho de dominio en curso al momento de la desmovilizaci&oacute;n, siempre que la conducta se haya realizado con ocasi&oacute;n de su pertenencia al grupo organizado al margen de la ley y con anterioridad a la vigencia de la presente ley.</p>
+<p>El Gobierno reglamentar&aacute; el funcionamiento de este Fondo y, en particular, lo concerniente a la reclamaci&oacute;n y entrega de bienes respecto de terceros de buena fe.</p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o. </span>&lt;Par&aacute;grafo adicionado por el art&iacute;culo <A href="ley_1151_2007.html#13" >13</A> de la Ley 1151 de 2007. El nuevo texto es el siguiente:&gt; Sin perjuicio de las causales de inexistencia del acto o contrato a que se refiere el art&iacute;culo <A href="codigo_comercio_pr027.html#898" >898</A> del C&oacute;digo de Comercio, la administradora de bienes incautados, o con extinci&oacute;n de dominio o comiso, o entregados para la reparaci&oacute;n de las v&iacute;ctimas, podr&aacute; ordenar su enajenaci&oacute;n o disposici&oacute;n cuando su naturaleza, uso o destino amenace deterioro o se imposibilite su administraci&oacute;n. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow24()">Notas de Vigencia</a></div>
+<table id="Table24" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o. </span>&lt;Par&aacute;grafo adicionado por el art&iacute;culo <A href="ley_1151_2007.html#13" >13</A> de la Ley 1151 de 2007. El nuevo texto es el siguiente:&gt; La Direcci&oacute;n Nacional de Estupefacientes, con cargo a los recursos del Fondo para la Rehabilitaci&oacute;n, Inversi&oacute;n Social y Lucha Contra el Crimen Organizado, Frisco, y la Agencia presidencial para la Acci&oacute;n Social y la Cooperaci&oacute;n Internacional - Acci&oacute;n Social, con cargo a los recursos del Fondo para la Reparaci&oacute;n de las V&iacute;ctimas, podr&aacute;n efectuar los gastos que sean necesarios para la protecci&oacute;n, administraci&oacute;n, conservaci&oacute;n y mantenimiento de los bienes a su cargo. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow25()">Notas de Vigencia</a></div>
+<table id="Table25" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 3o. </span>&lt;Par&aacute;grafo adicionado por el art&iacute;culo <A href="ley_1151_2007.html#13" >13</A> de la Ley 1151 de 2007. El nuevo texto es el siguiente:&gt; El pago de las obligaciones tributarias relacionadas con los bienes que administre la Direcci&oacute;n Nacional de Estupefacientes y Acci&oacute;n Social-Fondo para la Reparaci&oacute;n de las V&iacute;ctimas, que sean improductivos por no generar ingresos en raz&oacute;n a su situaci&oacute;n o estado, se suspender&aacute; hasta cuando ocurra alguno de los siguientes eventos:</p>
+<p>a) La enajenaci&oacute;n del bien o la generaci&oacute;n de ingresos suficientes por raz&oacute;n de su uso;</p>
+<p>b) La devoluci&oacute;n al propietario en virtud de decisi&oacute;n judicial definitiva, en el caso de la Direcci&oacute;n Nacional de Estupefacientes. </p>
+<p>En los eventos previstos en los dos anteriores literales, una vez cese la suspensi&oacute;n, el contribuyente deber&aacute; sufragar el importe de los tributos no pagados durante la suspensi&oacute;n. En todo caso, tal pago ser&aacute; condici&oacute;n necesaria para la devoluci&oacute;n del bien al propietario en el caso previsto en el literal b). </p>
+<p>La suspensi&oacute;n del pago de tributos, de que aqu&iacute; se trata, no impedir&aacute; la enajenaci&oacute;n de los bienes.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow26()">Notas de Vigencia</a></div>
+<table id="Table26" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 4o. </span>&lt;Par&aacute;grafo adicionado por el art&iacute;culo <A href="ley_1151_2007.html#13" >13</A> de la Ley 1151 de 2007. El nuevo texto es el siguiente:&gt; La enajenaci&oacute;n de los bienes sujetos a registro, se efectuar&aacute; mediante acto administrativo el cual una vez inscrito en la oficina correspondiente constituir&aacute; t&iacute;tulo traslaticio de dominio suficiente. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow27()">Notas de Vigencia</a></div>
+<table id="Table27" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 5o. </span>&lt;Par&aacute;grafo INEXEQUIBLE&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow28()">Notas de Vigencia</a></div>
+<table id="Table28" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow29()">Jurisprudencia Vigencia</a></div>
+<table id="Table29" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow30()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table30" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow31()">Jurisprudencia Vigencia</a></div>
+<table id="Table31" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="55">ART&Iacute;CULO 55. FUNCIONES DE LA RED DE SOLIDARIDAD SOCIAL.</A> &#160;&lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1592_2012.html#41" >41</A> de la Ley 1592 de 2012&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow32()">Notas de Vigencia</a></div>
+<table id="Table32" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow33()">Jurisprudencia Vigencia</a></div>
+<table id="Table33" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow34()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table34" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO X">CAPITULO X. </A></p>
+<p class="centrado"><span class="b_aj">CONSERVACI&Oacute;N DE ARCHIVOS. </span></p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="56">ART&Iacute;CULO 56. DEBER DE MEMORIA.</A> El conocimiento de la historia de las causas, desarrollos y consecuencias de la acci&oacute;n de los grupos armados al margen de la ley deber&aacute; ser mantenido mediante procedimientos adecuados, en cumplimiento del deber a la preservaci&oacute;n de la memoria hist&oacute;rica que corresponde al Estado.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow35()">Jurisprudencia Vigencia</a></div>
+<table id="Table35" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="56A">ART&Iacute;CULO 56A. DEBER JUDICIAL DE MEMORIA.</A> &lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#34" >34</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los Tribunales Superiores de Distrito Judicial, a trav&eacute;s de la correspondiente secretar&iacute;a, deber&aacute;n organizar, sistematizar y conservar los archivos de los hechos y circunstancias relacionados con las conductas de las personas objeto de cualquiera de las medidas de que trata la presente ley, con el fin de garantizar los derechos de las v&iacute;ctimas a la verdad y preservar la memoria judicial. Tambi&eacute;n deber&aacute;n garantizar el acceso p&uacute;blico a los registros de casos ejecutoriados y disponer de los medios necesarios para divulgar la verdad de lo acontecido, en coordinaci&oacute;n con el Centro de Memoria Hist&oacute;rica. </p>
+<p>Los Tribunales Superiores de Distrito Judicial, a trav&eacute;s de la correspondiente secretar&iacute;a, deber&aacute;n remitir copias de estos registros al Centro de Memoria Hist&oacute;rica. </p>
+<p>En virtud del art&iacute;culo <A href="ley_1448_2011_pr003.html#144" >144</A> de la Ley 1448 de 2011, los Tribunales Superiores de Distrito Judicial podr&aacute;n, a fin de fortalecer la construcci&oacute;n de la memoria hist&oacute;rica, encomendar la custodia de los archivos a los que se refiere el presente art&iacute;culo al Archivo General de la Naci&oacute;n o a los archivos de los entes territoriales. </p>
+<p>La Fiscal&iacute;a General de la Naci&oacute;n y el Centro de Memoria Hist&oacute;rica celebrar&aacute;n convenios con el fin de regular el flujo de informaci&oacute;n para la construcci&oacute;n de la memoria hist&oacute;rica. En desarrollo de estos convenios el Centro de Memoria Hist&oacute;rica podr&aacute; acceder a informaci&oacute;n reservada, sin que esta pierda tal car&aacute;cter. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow36()">Notas de Vigencia</a></div>
+<table id="Table36" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="57">ART&Iacute;CULO 57. MEDIDAS DE PRESERVACI&Oacute;N DE LOS ARCHIVOS.</A> El derecho a la verdad implica que sean preservados los archivos. Para ello los &oacute;rganos judiciales que los tengan a su cargo, as&iacute; como la Procuradur&iacute;a General de la Naci&oacute;n, deber&aacute;n adoptar las medidas para impedir la sustracci&oacute;n, la destrucci&oacute;n o la falsificaci&oacute;n de los archivos, que pretendan imponer la impunidad. Lo anterior sin perjuicio de la aplicaci&oacute;n de las normas penales pertinentes.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow37()">Jurisprudencia Vigencia</a></div>
+<table id="Table37" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="58">ART&Iacute;CULO 58. MEDIDAS PARA FACILITAR EL ACCESO A LOS ARCHIVOS.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible&gt; El acceso a los archivos debe ser facilitado en el inter&eacute;s de las v&iacute;ctimas <U>y de sus parientes</U> para hacer valer sus derechos.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow38()">Jurisprudencia Vigencia</a></div>
+<table id="Table38" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Cuando el acceso se solicite en inter&eacute;s de la investigaci&oacute;n hist&oacute;rica, las formalidades de autorizaci&oacute;n s&oacute;lo tendr&aacute;n la finalidad del control de acceso, custodia y adecuado mantenimiento del material, y no con fines de censura.</p>
+<p>En todo caso se deber&aacute;n adoptar las medidas necesarias para resguardar el derecho a la intimidad de las v&iacute;ctimas de violencia sexual y de las ni&ntilde;as, ni&ntilde;os y adolescentes v&iacute;ctimas de los grupos armados al margen de la ley, y para no provocar <U>m&aacute;s da&ntilde;os innecesarios</U> a la v&iacute;ctima, los testigos u <U>otras personas</U>, ni crear un peligro para su seguridad.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow39()">Jurisprudencia Vigencia</a></div>
+<table id="Table39" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow40()">Jurisprudencia Vigencia</a></div>
+<table id="Table40" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO XI">CAPITULO XI. </A></p>
+<p class="centrado"><span class="b_aj">ACUERDOS HUMANITARIOS. </span></p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="59">ART&Iacute;CULO 59.</A> Es obligaci&oacute;n del Gobierno garantizar el derecho a la paz conforme a los art&iacute;culos <A href="constitucion_politica_1991.html#2" >2</A>o., <A href="constitucion_politica_1991.html#22" >22</A>, <A href="constitucion_politica_1991_pr002.html#93" >93</A> y <A href="constitucion_politica_1991_pr006.html#189" >189</A> de la Constituci&oacute;n Pol&iacute;tica, habida consideraci&oacute;n de la situaci&oacute;n de orden p&uacute;blico que vive el pa&iacute;s y la amenaza contra la poblaci&oacute;n civil y las instituciones leg&iacute;timamente constituidas.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow41()">Jurisprudencia Vigencia</a></div>
+<table id="Table41" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="60">ART&Iacute;CULO 60.</A> Para el cumplimiento de lo dispuesto en el art&iacute;culo <A href="ley_0975_2005_pr001.html#61" >60</A> &lt;sic&gt; de la presente ley, el Presidente de la Rep&uacute;blica podr&aacute; autorizar a sus representantes o voceros, para adelantar contactos que permitan llegar a acuerdos humanitarios con los grupos armados organizados al margen de la ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow42()">Jurisprudencia Vigencia</a></div>
+<table id="Table42" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="61">ART&Iacute;CULO 61.</A> El Presidente de la Rep&uacute;blica tendr&aacute; la facultad de solicitar a la autoridad competente, para los efectos y en los t&eacute;rminos de la presente ley, la suspensi&oacute;n condicional de la pena, y el beneficio de la pena alternativa a favor de los miembros de los grupos armados organizados al margen de la ley con los cuales se llegue a acuerdos humanitarios.</p>
+<p>El Gobierno Nacional podr&aacute; exigir las condiciones que estime pertinentes para que estas decisiones contribuyan efectivamente a la b&uacute;squeda y logro de la paz.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow43()">Jurisprudencia Vigencia</a></div>
+<table id="Table43" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO XII">CAPITULO XII. </A></p>
+<p class="centrado"><span class="b_aj">VIGENCIA Y DISPOSICIONES COMPLEMENTARIAS. </span></p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="62">ART&Iacute;CULO 62. COMPLEMENTARIEDAD.</A> Para todo lo no dispuesto en la presente ley se aplicar&aacute; la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002 y el C&oacute;digo de <A href="ley_0906_2004.html#1" >Procedimiento</A> Penal.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow44()">Jurisprudencia Vigencia</a></div>
+<table id="Table44" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="63">ART&Iacute;CULO 63. LEY FUTURA M&Aacute;S FAVORABLE.</A> Si con posterioridad a la promulgaci&oacute;n de la presenta ley, se expiden leyes que concedan a miembros de grupos armados al margen de la ley beneficios m&aacute;s favorables que los establecidos en esta, las personas que hayan sido sujetos del mecanismo alternativo, podr&aacute;n acogerse a las condiciones que se establezcan en esas leyes posteriores.</p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="64">ART&Iacute;CULO 64. ENTREGA DE MENORES.</A> La entrega de menores por parte de miembros de Grupos armados al margen de la ley no ser&aacute;n causal de la p&eacute;rdida de los beneficios a que se refieren la presente ley y la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow45()">Jurisprudencia Vigencia</a></div>
+<table id="Table45" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="65">ART&Iacute;CULO 65.</A> El Gobierno Nacional, el Consejo Superior de la Judicatura y la Fiscal&iacute;a General de la Naci&oacute;n apropiar&aacute;n los recursos suficientes indispensables para la debida y oportuna aplicaci&oacute;n de la ley de extinci&oacute;n de dominio.</p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="66">ART&Iacute;CULO 66. RESOCIALIZACI&Oacute;N Y REINTEGRACI&Oacute;N DE POSTULADOS EN DETENCI&Oacute;N PREVENTIVA Y DE CONDENADOS A LA PENA ALTERNATIVA.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#35" >35</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; El Gobierno nacional velar&aacute; por la resocializaci&oacute;n de los postulados mientras permanezcan privados de la libertad, y por la reintegraci&oacute;n de aquellos que sean dejados en libertad por cumplimiento de la pena alternativa privativa de la libertad o por efecto de sustituci&oacute;n de la medida de aseguramiento. </p>
+<p>El Instituto Nacional Penitenciario y Carcelario dise&ntilde;ar&aacute; y ejecutar&aacute; un programa especial para la resocializaci&oacute;n de los postulados que se encuentren privados de la libertad en establecimientos penitenciarios o carcelarios. En estos casos, la finalidad de la detenci&oacute;n preventiva incluir&aacute; la resocializaci&oacute;n de los desmovilizados que hayan sido postulados por el Gobierno nacional al proceso penal de que trata la presente ley y que se encuentren activos en el mismo. El programa de resocializaci&oacute;n deber&aacute; incluir un componente de atenci&oacute;n psicosocial que les permita a los postulados participar de manera efectiva en los procesos penales especiales de justicia y paz. </p>
+<p>La Agencia Colombiana para la Reintegraci&oacute;n de Personas y Grupos Alzados en armas, dise&ntilde;ar&aacute; e implementar&aacute; en el marco de la pol&iacute;tica nacional de reintegraci&oacute;n social y econ&oacute;mica de personas y grupos alzados en armas, un proceso de reintegraci&oacute;n particular y diferenciado para los desmovilizados postulados a la presente ley que sean dejados en libertad, el cual tendr&aacute; como objetivo la contribuci&oacute;n de estos postulados a la reconciliaci&oacute;n nacional. Este programa de reintegraci&oacute;n no estar&aacute; supeditado a la prohibici&oacute;n establecida en el art&iacute;culo <A href="ley_0418_1997_pr001.html#50" >50</A> de la Ley 418 de 1997, y deber&aacute; incluir un componente de atenci&oacute;n psicosocial. Este programa en ning&uacute;n caso podr&aacute; incluir la financiaci&oacute;n de proyectos productivos. </p>
+<p>El proceso de reintegraci&oacute;n ser&aacute; de car&aacute;cter obligatorio para los desmovilizados postulados al proceso de la presente ley. </p>
+<p>Para el desarrollo e implementaci&oacute;n de la pol&iacute;tica nacional de reintegraci&oacute;n de personas y grupos alzados en armas, el fortalecimiento institucional y en general para el cumplimiento de sus funciones, la Agencia Colombiana para la Reintegraci&oacute;n de Personas y Grupos Alzados en Armas, podr&aacute; adelantar alianzas, suscribir convenios y celebrar contratos con entidades p&uacute;blicas o privadas, nacionales o extranjeras. </p>
+<p>El Gobierno nacional, a trav&eacute;s de las entidades competentes, determinar&aacute; y adoptar&aacute; las medidas de protecci&oacute;n para los postulados a la presente ley que quedaren en libertad por cumplimiento de la pena alternativa privativa de la libertad o por efecto de sustituci&oacute;n de la medida de aseguramiento, previo estudio del nivel de riesgo y de conformidad con la reglamentaci&oacute;n que para el efecto expida el Gobierno Nacional, con el fin de garantizar su proceso de reintegraci&oacute;n. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> Para efectos de las disposiciones contenidas en el presente art&iacute;culo, el Gobierno nacional realizar&aacute; los ajustes y las apropiaciones presupuestales necesarias durante las respectivas vigencias fiscales. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow46()">Notas de Vigencia</a></div>
+<table id="Table46" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow47()">Jurisprudencia Vigencia</a></div>
+<table id="Table47" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow48()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table48" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="67">ART&Iacute;CULO 67.</A> &lt;Ver Notas del Editor&gt; &lt;Inciso CONDICIONALMENTE exequible&gt; Los Magistrados de los Tribunales Superiores de Distrito judicial, que se creen en virtud de la presente ley, ser&aacute;n elegidos por la Sala Plena de la Corte Suprema de justicia, de listas enviadas por la Sala Administrativa del Consejo Superior de la Judicatura.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow49()">Notas del Editor</a></div>
+<table id="Table49" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Los requisitos exigidos para ser Magistrado de estos Tribunales, ser&aacute;n los mismos exigidos para desempe&ntilde;arse como Magistrado de los actuales Tribunales Superiores de Distrito Judicial.</p>
+<p>&lt;Inciso CONDICIONALMENTE exequible&gt; La Sala Administrativa del Consejo Superior de la Judicatura, podr&aacute; conformar los grupos de apoyo administrativo y social para estos Tribunales. La nominaci&oacute;n de los empleados, estar&aacute; a cargo de los Magistrados de los Tribunales creados por la presente ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow50()">Jurisprudencia Vigencia</a></div>
+<table id="Table50" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="68">ART&Iacute;CULO 68.</A> Los recursos de que trata la presente ley y cuyo tr&aacute;mite corresponde a la Corte Suprema de justicia, tendr&aacute;n prelaci&oacute;n sobre los dem&aacute;s asuntos de competencia de la Corporaci&oacute;n y deber&aacute;n ser resueltos dentro del t&eacute;rmino de treinta d&iacute;as.</p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="69">ART&Iacute;CULO 69.</A> &lt;Art&iacute;culo derogado por el art&iacute;culo <A href="ley_1592_2012.html#41" >41</A> de la Ley 1592 de 2012&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow51()">Notas de Vigencia</a></div>
+<table id="Table51" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow52()">Jurisprudencia Vigencia</a></div>
+<table id="Table52" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow53()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table53" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="70">ART&Iacute;CULO 70. REBAJA DE PENAS.</A> &lt;Art&iacute;culo INEXEQUIBLE&gt;</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow54()">Jurisprudencia Vigencia</a></div>
+<table id="Table54" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow55()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table55" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="71">ART&Iacute;CULO 71. SEDICI&Oacute;N.</A> &lt;Art&iacute;culo INEXEQUIBLE&gt;</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow56()">Jurisprudencia Vigencia</a></div>
+<table id="Table56" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow57()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table57" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="72">ART&Iacute;CULO 72. VIGENCIA, DEROGATORIAS Y &Aacute;MBITO DE APLICACI&Oacute;N TEMPORAL.</A><span class="i_aj"> </span>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#36" >36</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; La presente ley deroga todas las disposiciones que le sean contrarias y rige a partir de su promulgaci&oacute;n. <U>Para el caso de desmovilizados colectivos en el marco de acuerdos de paz con el Gobierno nacional, la presente ley se aplicar&aacute; &uacute;nicamente a hechos ocurridos con anterioridad a la fecha de su desmovilizaci&oacute;n</U>. </p>
+<p>En relaci&oacute;n con los desmovilizados individuales, es decir, aquellos cuyo acto de desmovilizaci&oacute;n sea certificado por el Comit&eacute; Operativo para la Dejaci&oacute;n de las Armas (CODA), el procedimiento y los beneficios consagrados en esta ley se aplicar&aacute;n &uacute;nicamente a hechos ocurridos <U>con anterioridad a su desmovilizaci&oacute;n y en todo caso con anterioridad al 31 de diciembre de 2012</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow58()">Notas de Vigencia</a></div>
+<table id="Table58" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow59()">Jurisprudencia Vigencia</a></div>
+<table id="Table59" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow60()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table60" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p class="centrado">El Presidente del honorable Senado de la Rep&uacute;blica,</p>
+<p class="centrado">Luis Humberto G&oacute;mez Gallo.</p>
+<p class="centrado">El Secretario General del honorable Senado de la Rep&uacute;blica,</p>
+<p class="centrado">Emilio Ram&oacute;n Otero Dajud.</p>
+<p class="centrado">La Presidenta de la honorable C&aacute;mara de Representantes,</p>
+<p class="centrado">Zulema Jattin Corrales.</p>
+<p class="centrado">El Secretario General de la honorable C&aacute;mara de Representantes,</p>
+<p class="centrado">Angelino Lizcano Rivera.</p>
+<p class="centrado">REPUBLICA DE COLOMBIA - GOBIERNO NACIONAL</p>
+<p class="centrado">Publ&iacute;quese y ejec&uacute;tese.</p>
+<p class="centrado">Dada en Bogot&aacute;, D. C., a 25 de julio de 2005.</p>
+<p class="centrado">&Aacute;LVARO URIBE V&Eacute;LEZ</p>
+<p class="centrado">El Ministro del Interior y de Justicia,</p>
+<p class="centrado">Sabas Pretelt de la Vega.</p>
+<p class="centrado">El Ministro de Hacienda y Cr&eacute;dito P&uacute;blico,</p>
+<p class="centrado">Alberto Carrasquilla Barrera.</p>
+<p class="centrado">El Ministro de Defensa Nacional,</p>
+<p class="centrado">Camilo Ospina Bernal.</p>
+<a href="ley_0975_2005_pr001.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p style="text-align:center;"><a class=antsig href="ley_0975_2005.html">Anterior</a></p>
+<p></p>
+<!--Fin documento-->
+		<div id="logo_aj">
+			<div><img src="../images/compiladopor.gif" width="100" height="25" alt="logoaj"/></div>
+			<div>Disposiciones analizadas por Avance Jur&iacute;dico Casa Editorial S.A.S.©<br />
+			"Leyes desde 1992 - Vigencia Expresa y Sentencias de Constitucionalidad"<br />
+			ISSN [1657-6241 (En linea)]<br />
+			&Uacute;ltima actualizaci&oacute;n: 30 de noviembre de 2026 - (Diario Oficial No. 53.698 - 22 de noviembre de 2026)<br />
+			<p>Las notas de vigencia, concordancias, notas del editor, forma de presentación y disposición de la compilación están protegidas por las normas sobre derecho de autor. En relación con estos valores jurídicos agregados, se encuentra prohibido por la normativa vigente su aprovechamiento en publicaciones similares y con fines comerciales, incluidas -pero no únicamente- la copia, adaptación, transformación, reproducción, utilización y divulgación masiva, así como todo otro uso prohibido expresamente por la normativa sobre derechos de autor, que sea contrario a la normativa sobre promoción de la competencia o que requiera autorización expresa y escrita de los autores y/o de los titulares de los derechos de autor. En caso de duda o solicitud de autorización puede comunicarse al teléfono 617-0729 en Bogotá, extensión 101. El ingreso a la página supone la aceptación sobre las normas de uso de la información aquí contenida. <p/>
+			
+			</div>
+		</div>
+	</div>
+</BODY>
+</HTML>

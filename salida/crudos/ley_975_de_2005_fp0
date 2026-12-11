@@ -1,0 +1,1375 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<HTML xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<HEAD>
+	<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" />
+	<meta name="Author" content="Avance Jurídico Casa Editorial S.A.S."> 
+	<meta name="Publisher" content="Senado de la República de Colombia"> 
+	<meta name="Copyright" content="© Avance Jurídico Casa Editorial S.A.S., Senado de la República de Colombia"> 
+	<meta name="Revisit-After" content="3 days"> 
+	<meta name="Keywords" content="SENADO DE LA REPUBLICA, Leyes, Vigencia expresa"> 
+	<meta name="Description" content="Leyes desde 1992 - Vigencia Expresa y Sentencias de Constitucionalidad. Senado de la República de Colombia"> 
+	<meta name="Pagetopic" content="Legal"> 
+	<meta name="Pagetype" content="Book"> 
+	<meta name="Audience" content=" All"> 
+	<meta name="Robots" content="all"> 
+	<meta name="Content-Language" content="Spanish"> 
+	 <!-- <link rel="shortcut icon" type="image/x-icon" href="http://www.cancilleria.gov.co/sites/default/files/framework_favicon.ico"> -->
+	<title>Leyes desde 1992 - Vigencia expresa y control de constitucionalidad [LEY_0975_2005]</title> <!-- Ajustado AJ - Nuevo -->
+    <style type="text/css">
+      <!--
+      	body {
+          text-align: justify;
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 12px;
+            	font-weight: normal;
+      		color: #4B4949;
+      	}
+      
+      	p {
+          text-align: justify; 
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif; 
+            	font-size: 12px;
+      		line-height: 18px;
+      		}
+      
+      	a {
+          color: #0073FF;
+            	text-decoration: none;
+      	}
+      
+      	a:hover {
+      		color: #FFC833;
+            	text-decoration: underline;
+      	}
+      
+      	a.antsig {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 10px;
+            	font-weight: normal;
+            	text-align: center;
+            	color: #5c5c5c;
+      	}
+      	
+      	b{
+          font-family: arial,helvetica,sans-serif;
+          font-weight: bold;
+          font-size: 12px;
+          color: rgb(0,132,0);
+            	}
+      		
+      	s{
+          color: #c00000;
+      	}
+      
+      	.b_aj {
+            	font-weight: bold;
+            	color: #000000;
+      	}
+      
+      	.i_aj {
+            	font-style: italic;
+      	}
+      
+      	.bi_aj {
+            	font-weight: bold;
+            	font-style: italic;
+      	}
+      
+      	#aj_data {
+      	width:600px;
+      	float:left;
+      	padding-top:10px;     
+      	padding-bottom:10px;
+      	text-align: justify;
+      	}
+      
+      	#aj_data_arbol {
+      	width:600px;
+      	float:left;
+      	margin-top: -10px;
+      	margin-bottom: 2px;
+      	padding-top:2px;     
+      	padding-bottom:2px;
+      	line-height: 120%;
+      	font-size: 11px; 
+      	text-align: justify;
+      	}
+      
+      	html>body #aj_data {
+      	margin-left:0px;
+      	margin-right:0px;     
+      	}
+      
+      	.art {
+      	margin-right:20px;     
+      	}
+      
+      	.hlk_inicio {
+            	color: #0e3f8b;
+            	text-decoration: none;
+      		width:600px;
+            	float:left;
+            	padding-left:20px;     
+            	padding-right:20px;     
+            	padding-top:4px;     
+            	font-size: 10px; 
+      	}
+      
+      	#logo_aj {
+      	font-family: Verdana, Arial, Helvetica, sans-serif;
+      	font-size: 8px;
+      	width:400px;
+      	float:left;
+      	padding-left:20px;     
+      	padding-right:20px;     
+      	padding-top:4px;     
+      	padding-bottom:4px;
+      	BORDER-LEFT: gray 1px solid; 
+      	BORDER-RIGHT: gray 1px solid; 
+      	BORDER-TOP: gray 1px solid; 
+      	BORDER-BOTTOM: gray 1px solid; 
+      	}
+      
+      	html>body #logo_aj {
+      	margin-left:30px;
+      	margin-right:20px;     
+      	margin-top:20px;     
+      	margin-bottom:20px;     
+      	}
+      	.bookmarkaj {
+            	font-weight: bold;
+            	color: #be9e55;
+      	}
+      
+      	.caja_vja {
+            	background-color: #FFCCCC;
+            	font-size: 10px;
+            	font-weight: normal;
+            	text-align: justify;
+            	margin-left: 1cm;
+            	margin-right: 1cm;
+            	}
+      
+      	.caja_vja_v {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_c {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_la {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	font-size: 11px;
+            	font-weight: normal;
+            	text-align: justify;
+            	}
+      
+      	.caja_vja_centrada {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+            	font-size: 12pt;
+            	font-weight: normal;
+            	text-align: center;
+            	margin-left: 1cm;
+            	margin-right: 1cm;
+      	}
+      
+      	.caja_vja_encabezado {
+          background-color: #e6e6e6;
+          color: #188A8A;
+            	}
+      
+      	.caja_vja_encabezado_c {
+            	background-color: #e6e6e6;
+            	color: #4a6c6d;
+            	text-align: center;
+            	}
+      
+      	.leer {
+            	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif; 
+            	font-size: 10pt; 
+            	font-weight: bold;
+            	color: rgb(0, 102, 0); 
+            	padding-top: 5px; 
+            	padding-bottom: 5px; 
+            	text-decoration: none;
+            	text-align:justify;
+      	}
+      
+      	.centrado {
+      	text-align: center
+      	}
+      
+      	.centrado_margen_der_0punto5 {
+      	text-align: center
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_der_1punto0 {
+      	text-align: center
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_der_2punto0 {
+      	text-align: center
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_der_4punto0 {
+      	text-align: center
+      	margin-right: 4cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_1punto0 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_izq_0punto5_margen_der_2punto0 {
+      	text-align: center
+      	margin-left: 0.5cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_1punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.centrado_margen_izq_1punto0_margen_der_2punto0 {
+      	text-align: center
+      	margin-left: 1cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.centrado_margen_izq_2punto0_margen_der_0punto5 {
+      	text-align: center
+      	margin-left: 2cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.indent_fl_1punto5 {
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_der_0punto5 {
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_der_1punto0 {
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_der_2punto0 {
+      	margin-right: 2cm;
+      	}
+      
+      	.margen_der_4punto0 {
+      	margin-right: 4cm;
+      	}
+      
+      	.margen_izq_0punto5 {
+      	margin-left: 0.5cm;
+      	}
+      
+      	.margen_izq_0punto5_indent_fl_1punto5 {
+      	margin-left: 0.5cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_0punto5 {
+      	margin-left: 0.5cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_1punto0 {
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_izq_0punto5_margen_der_1punto0_indent_fl_1punto5 {
+      	margin-left: 0.5cm;
+      	margin-right: 1cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_1punto0 {
+      	margin-left: 1cm;
+      	}
+      
+      	.margen_izq_1punto0_indent_fl_1punto5 {
+      	margin-left: 1cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_0punto5 {
+      	margin-left: 1cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_1punto0 {
+      	margin-left: 1cm;
+      	margin-right: 1cm;
+      	}
+      
+      	.margen_izq_1punto0_margen_der_2punto0 {
+      	margin-left: 1cm;
+      	margin-right: 2cm;
+      	}
+      
+      	.margen_izq_2punto0 {
+      	margin-left: 2cm;
+      	}
+      
+      	.margen_izq_2punto0_indent_fl_1punto5 {
+      	margin-left: 2cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_2punto0_margen_der_0punto5 {
+      	margin-left: 2cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_3punto0 {
+      	margin-left: 3cm;
+      	}
+      
+      	.margen_izq_4punto0 {
+      	margin-left: 4cm;
+      	}
+      
+      	.margen_izq_4punto0_indent_fl_1punto5 {
+      	margin-left: 4cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_5punto0 {
+      	margin-left: 5cm;
+      	}
+      
+      	.margen_izq_5punto0_indent_fl_1punto5 {
+      	margin-left: 5cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.margen_izq_6punto0 {
+      	margin-left: 6cm;
+      	}
+      
+      	.margen_izq_6punto0_margen_der_0punto5 {
+      	margin-left: 6cm;
+      	margin-right: 0.5cm;
+      	}
+      
+      	.margen_izq_7punto0 {
+      	margin-left: 7cm;
+      	}
+      
+      	.margen_izq_7punto0_indent_fl_1punto5 {
+      	margin-left: 7cm;
+      	text-indent: 1.5cm;
+      	}
+      
+      	.CourierLetra10pt {
+      	font-family: Courier, Courier New, Lucida Console;
+      	font-size: 10px;
+      	}
+      
+      	.Letra14pt {
+      	font-size: 11px;
+      	}
+      
+      	.Letra18pt {
+      	font-size: 14px;
+      	}
+      
+      	.Letra8pt {
+      	font-size: 8px;
+      	}
+      	
+      	#update_date {
+      		background-color: #FFFF00;
+          	color: #000000;
+          	font-family: Open Sans, Arial, Arial Unicode MS, Helvetica, sans-serif;
+           	font-size: 11px;
+            	font-weight: bold;
+            	width:400px;
+            	float:left;
+            	padding-left:20px;     
+            	padding-right:20px;     
+            	padding-top:4px;     
+            	padding-bottom:10px;
+            	BORDER-LEFT: gray 1px solid; 
+            	BORDER-RIGHT: gray 1px solid; 
+            	BORDER-TOP: gray 1px solid; 
+            	BORDER-BOTTOM: gray 1px solid; 
+            	}
+          #selector_aj {
+            	width:600px;
+            	float:right;
+            	}
+      -->
+    </style>
+	<script type="text/javascript" src="js/ley_0975_2005.js"></script>
+	<!-- Inicio JDC -->
+	<script src="js/busqueda.js" type="text/javascript"></script> <!-- Ajustado AJ - Nuevo -->
+	<!-- Fin JDC -->
+</HEAD>
+<div id="aj_data">
+		<div id="update_date">
+			<div>
+			&Uacute;ltima actualizaci&oacute;n: 30 de noviembre de 2026 - (Diario Oficial No. 53.698 - 22 de noviembre de 2026)<br/>
+			Derechos de autor reservados - Prohibida su reproducción
+			</div>
+		</div>
+<BODY onload="resaltar()">
+	<div id="aj_data">
+		<div><a class="hlk_inicio" href="arbol/1000.html">Inicio</a></div>
+		<div id="selector_aj" align="right"> 
+<form name="selectarticulo">
+    <select class="art" name="listabookmarks" size="1" onChange="gotobookmark()">
+    <option value="">Artículo</option>
+    <option value="çley_0975_2005ç.htmlç#CAPITULO I">CAPITULO I</option>
+    <option value="#1">1</option>
+    <option value="#2">2</option>
+    <option value="#3">3</option>
+    <option value="#4">4</option>
+    <option value="#5">5</option>
+    <option value="#7">7</option>
+    <option value="#8">8</option>
+    <option value="#9">9</option>
+    <option value="#CAPITULO II">CAPITULO II</option>
+    <option value="#10">10</option>
+    <option value="#11">11</option>
+    <option value="#CAPITULO III">CAPITULO III</option>
+    <option value="#12">12</option>
+    <option value="#13">13</option>
+    <option value="#14">14</option>
+    <option value="#15">15</option>
+    <option value="#CAPITULO IV">CAPITULO IV</option>
+    <option value="#16">16</option>
+    <option value="#17">17</option>
+    <option value="#18">18</option>
+    <option value="#20">20</option>
+    <option value="#21">21</option>
+    <option value="#23">23</option>
+    <option value="#24">24</option>
+    <option value="#26">26</option>
+    <option value="#27">27</option>
+    <option value="#28">28</option>
+    <option value="#CAPITULO V">CAPITULO V</option>
+    <option value="#29">29</option>
+    <option value="#CAPITULO VI">CAPITULO VI</option>
+    <option value="#30">30</option>
+    <option value="#31">31</option>
+    <option value="#CAPITULO VII">CAPITULO VII</option>
+    <option value="#33">33</option>
+    <option value="#34">34</option>
+    <option value="#35">35</option>
+    <option value="#36">36</option>
+    <option value="#CAPITULO VIII">CAPITULO VIII</option>
+    <option value="#37">37</option>
+    <option value="#38">38</option>
+    <option value="#39">39</option>
+    <option value="#40">40</option>
+    <option value="#41">41</option>
+    <option value="#CAPITULO IX">CAPITULO IX</option>
+    <option value="#42">42</option>
+    <option value="#43">43</option>
+    <option value="#45">45</option>
+    <option value="#46">46</option>
+    <option value="#46B">46B</option>
+    <option value="_pr001ç#47">47</option>
+    <option value="_pr001ç#48">48</option>
+    <option value="_pr001ç#49">49</option>
+    <option value="_pr001ç#50">50</option>
+    <option value="_pr001ç#51">51</option>
+    <option value="_pr001ç#52">52</option>
+    <option value="_pr001ç#53">53</option>
+    <option value="_pr001ç#54">54</option>
+    <option value="_pr001ç#55">55</option>
+    <option value="_pr001ç#CAPITULO X">CAPITULO X</option>
+    <option value="_pr001ç#56">56</option>
+    <option value="_pr001ç#56A">56A</option>
+    <option value="_pr001ç#57">57</option>
+    <option value="_pr001ç#58">58</option>
+    <option value="_pr001ç#CAPITULO XI">CAPITULO XI</option>
+    <option value="_pr001ç#59">59</option>
+    <option value="_pr001ç#60">60</option>
+    <option value="_pr001ç#61">61</option>
+    <option value="_pr001ç#CAPITULO XII">CAPITULO XII</option>
+    <option value="_pr001ç#62">62</option>
+    <option value="_pr001ç#63">63</option>
+    <option value="_pr001ç#64">64</option>
+    <option value="_pr001ç#65">65</option>
+    <option value="_pr001ç#66">66</option>
+    <option value="_pr001ç#67">67</option>
+    <option value="_pr001ç#68">68</option>
+    <option value="_pr001ç#69">69</option>
+    <option value="_pr001ç#70">70</option>
+    <option value="_pr001ç#71">71</option>
+    <option value="_pr001ç#72">72</option>
+    </select>
+</form>
+<script type=text/javascript language="JavaScript1.2">
+    var shortcut             = document.selectarticulo;
+    var listastrings         = new Array();
+    listastrings             = shortcut.listabookmarks.options[1].value.split('ç');
+    var filepath             = listastrings[0];
+    var filename             = listastrings[1];
+    var fileext              = listastrings[2];
+    var bookmarknameoriginal = listastrings[3];
+
+    function gotobookmark() {
+      if ( shortcut.listabookmarks.selectedIndex != 0 )
+      {
+         workstring = shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value;
+         poscorte   = workstring.indexOf('ç');
+         if ( poscorte == -1 )
+         {
+            location=shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value;
+
+         }
+         else
+         {
+            if ( shortcut.listabookmarks.selectedIndex != 1 )
+            {
+               listastrings  = shortcut.listabookmarks.options[shortcut.listabookmarks.selectedIndex].value.split('ç');
+               partefilename = listastrings[0];
+               bookmarkname  = listastrings[1];
+               workstring    = filepath +
+                               filename +
+                               partefilename +
+                               fileext +
+                               bookmarkname;
+                               location=workstring;
+            }
+            else
+            {
+               workstring    = filepath +
+                               filename +
+                               fileext +
+                               bookmarknameoriginal;
+                               location=workstring;
+            }
+         }
+      }
+    }
+</script>
+		</div>
+<div id="imprimir" align="right">
+<table>
+<tr>&nbsp;
+</tr>
+<tr>
+<td>
+<a href="JavaScript:window.print();" title="Imprimir"  style="white-space:nowrap">
+<img src="../images/print.jpg" width="36" height="34" alt="Imprimir" border="0"/>
+</a>
+</td>
+</tr>
+</table>
+</div>
+<!--Inicio documento-->
+<p style="text-align:center;"><a class=antsig href="ley_0975_2005_pr001.html">Siguiente</a></p>
+<p></p>
+
+<p class="centrado"><SPAN class="Letra14pt"><span class="b_aj">LEY 975 DE 2005</span></SPAN></p>
+<p class="centrado">(julio 25)</p>
+<p class="centrado">Diario Oficial No. 45.980 de 25 de julio de 2005</p>
+<p class="centrado">Por la cual se dictan disposiciones para la reincorporaci&oacute;n de miembros de grupos armados organizados al margen de la ley, que contribuyan de manera efectiva a la consecuci&oacute;n de la paz nacional y se dictan otras disposiciones para acuerdos humanitarios.</p>
+<div><a class="caja_vja_encabezado_c" href="javascript:insRow1()">Resumen de Notas de Vigencia</a></div>
+<table id="Table1" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><span class="b_aj">EL CONGRESO DE COLOMBIA, </span></p>
+<p class="centrado"><span class="b_aj">DECRETA:</span></p>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO I">CAPITULO I. </A></p>
+<p class="centrado"><span class="b_aj">PRINCIPIOS Y DEFINICIONES. </span></p>
+<p><a class="bookmarkaj" name="1">ART&Iacute;CULO 1o. OBJETO DE LA PRESENTE LEY.</A> La presente ley tiene por objeto facilitar los procesos de paz y la reincorporaci&oacute;n individual o colectiva a la vida civil de miembros de grupos armados al margen de la ley, garantizando los derechos de las v&iacute;ctimas a la verdad, la justicia y la reparaci&oacute;n.</p>
+<p>Se entiende por grupo armado organizado al margen de la ley, el grupo de guerrilla o de autodefensas, o una parte significativa e integral de los mismos como bloques, frentes u otras modalidades de esas mismas organizaciones, de las que trate la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow2()">Jurisprudencia Vigencia</a></div>
+<table id="Table2" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="2">ART&Iacute;CULO 2o. AMBITO DE LA LEY, INTERPRETACI&Oacute;N Y APLICACI&Oacute;N NORMATIVA.</A> </p>
+<p>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#1" >1</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; La presente ley regula lo concerniente a la investigaci&oacute;n, procesamiento, sanci&oacute;n y beneficios judiciales de las personas vinculadas a grupos armados organizados al margen de la ley, como autores o part&iacute;cipes de hechos delictivos cometidos durante y con ocasi&oacute;n de la pertenencia a esos grupos, que hubieren decidido desmovilizarse y contribuir decisivamente a la reconciliaci&oacute;n nacional, <U>aplicando criterios de priorizaci&oacute;n en la investigaci&oacute;n y el juzgamiento de esas conductas</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow3()">Jurisprudencia Vigencia</a></div>
+<table id="Table3" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La interpretaci&oacute;n y aplicaci&oacute;n de las disposiciones previstas en esta ley deber&aacute;n realizarse de conformidad con las normas constitucionales y los tratados internacionales ratificados por Colombia. La incorporaci&oacute;n de algunas disposiciones internacionales en la presente ley, no debe entenderse como la negaci&oacute;n de otras normas internacionales que regulan esta misma materia. </p>
+<p>La reintegraci&oacute;n a la vida civil de las personas que puedan ser favorecidas con indulto o cualquier otro beneficio jur&iacute;dico establecido en la Ley <A href="ley_0418_1997.html#Inicio" >418</A> de 1997 y las normas que la modifican, prorrogan o adicionan, se regir&aacute; por lo dispuesto en dicha ley. La reintegraci&oacute;n a la vida civil de quienes se sometan a los procedimientos de que trata la presente ley, se regir&aacute; exclusivamente por lo dispuesto en el art&iacute;culo <A href="ley_0975_2005_pr001.html#66" >66</A> de esta. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow4()">Notas de Vigencia</a></div>
+<table id="Table4" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow5()">Jurisprudencia Vigencia</a></div>
+<table id="Table5" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow6()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table6" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="3">ART&Iacute;CULO 3o. ALTERNATIVIDAD.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible&gt; Alternatividad es un beneficio consistente en suspender la ejecuci&oacute;n de la pena determinada en la respectiva sentencia, reemplaz&aacute;ndola por una pena alternativa que se concede por la contribuci&oacute;n del beneficiario a la consecuci&oacute;n de la paz nacional, la colaboraci&oacute;n con la justicia, la reparaci&oacute;n a las v&iacute;ctimas y su adecuada resocializaci&oacute;n. La concesi&oacute;n del beneficio se otorga seg&uacute;n las condiciones establecidas en la presente ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow7()">Jurisprudencia Vigencia</a></div>
+<table id="Table7" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="4">ART&Iacute;CULO 4o. DERECHO A LA VERDAD, LA JUSTICIA Y LA REPARACI&Oacute;N Y DEBIDO PROCESO.</A> El proceso de reconciliaci&oacute;n nacional al que d&eacute; lugar la presente ley, deber&aacute; <U>promover</U>, en todo caso, el derecho de las v&iacute;ctimas a la verdad, la justicia y la reparaci&oacute;n y respetar el derecho al debido proceso y las garant&iacute;as judiciales de los procesados.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow8()">Notas del Editor</a></div>
+<table id="Table8" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow9()">Jurisprudencia Vigencia</a></div>
+<table id="Table9" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="5">ART&Iacute;CULO 5o. DEFINICI&Oacute;N DE V&Iacute;CTIMA.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#2" >2</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Para los efectos de la presente ley se entiende por v&iacute;ctima la persona que individual o colectivamente haya sufrido da&ntilde;os directos tales como lesiones transitorias o permanentes que ocasionen alg&uacute;n tipo de discapacidad f&iacute;sica, ps&iacute;quica y/o sensorial (visual y/o auditiva), sufrimiento emocional, p&eacute;rdida financiera o menoscabo de sus derechos fundamentales. Los da&ntilde;os deber&aacute;n ser consecuencia de acciones que hayan transgredido la legislaci&oacute;n penal, realizadas por miembros de grupos armados organizados al margen de la ley. </p>
+<p>Tambi&eacute;n se tendr&aacute; por v&iacute;ctima al c&oacute;nyuge, compa&ntilde;ero o compa&ntilde;era permanente, y familiar en primer grado de consanguinidad, primero civil de la v&iacute;ctima directa, cuando a esta se le hubiere dado muerte o estuviere desaparecida. </p>
+<p>La condici&oacute;n de v&iacute;ctima se adquiere con independencia de que se identifique, aprehenda, procese o condene al autor de la conducta punible y sin consideraci&oacute;n a la relaci&oacute;n familiar existente entre el autor y la v&iacute;ctima.</p>
+<p>Igualmente, se considerar&aacute;n como v&iacute;ctimas a los miembros de la Fuerza P&uacute;blica que hayan sufrido lesiones transitorias o permanentes que ocasionen alg&uacute;n tipo de discapacidad f&iacute;sica, ps&iacute;quica y/o sensorial (visual o auditiva), o menoscabo de sus derechos fundamentales, como consecuencia de las acciones de alg&uacute;n miembro de los grupos armados organizados al margen de la ley. </p>
+<p>&lt;Aparte subrayado CONDICIONALMENTE exequible&gt; As&iacute; mismo, se tendr&aacute;n como v&iacute;ctimas <U>al c&oacute;nyuge, compa&ntilde;ero o compa&ntilde;era permanente y familiares en primer grado de consanguinidad</U>, de los miembros de la fuerza p&uacute;blica que hayan perdido la vida en desarrollo de actos del servicio, en relaci&oacute;n con el mismo, o fuera de &eacute;l, como consecuencia de los actos ejecutados por alg&uacute;n miembro de los grupos armados organizados al margen de la ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow10()">Jurisprudencia Vigencia</a></div>
+<table id="Table10" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Tambi&eacute;n ser&aacute;n v&iacute;ctimas los dem&aacute;s familiares que hubieren sufrido un da&ntilde;o como consecuencia de cualquier otra conducta violatoria de la ley penal cometida por miembros de grupos armados organizados al margen de la Ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow11()">Notas de Vigencia</a></div>
+<table id="Table11" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow12()">Notas de Vigencia</a></div>
+<table id="Table12" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow13()">Notas del Editor</a></div>
+<table id="Table13" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow14()">Jurisprudencia Vigencia</a></div>
+<table id="Table14" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow15()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table15" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="5A">ART&Iacute;CULO 5A. <span class="i_aj">ENFOQUE DIFERENCIAL.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#3" >3</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; El principio de enfoque diferencial reconoce que hay poblaciones con caracter&iacute;sticas particulares en raz&oacute;n de su edad, g&eacute;nero, raza, etnia, orientaci&oacute;n sexual y situaci&oacute;n de discapacidad. Por tal raz&oacute;n, la participaci&oacute;n de las v&iacute;ctimas en el proceso penal especial de que trata la presente ley, as&iacute; como el proceso judicial y la investigaci&oacute;n que se realice, deber&aacute;n contar con dicho enfoque, <U>sin perjuicio de la aplicaci&oacute;n de criterios de priorizaci&oacute;n</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow16()">Jurisprudencia Vigencia</a></div>
+<table id="Table16" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>El Estado ofrecer&aacute; especiales garant&iacute;as y medidas de protecci&oacute;n a los grupos expuestos a mayor riesgo de las violaciones a que se refiere el art&iacute;culo <A href="ley_0975_2005.html#5" >5</A>o de la presente ley, tales como mujeres, j&oacute;venes, ni&ntilde;os y ni&ntilde;as, adultos mayores, personas en situaci&oacute;n de discapacidad, campesinos/as, l&iacute;deres/lideresas sociales, miembros de organizaciones sindicales, defensores/as de Derechos Humanos, v&iacute;ctimas de desplazamiento forzado y miembros de pueblos o comunidades ind&iacute;genas, ROM, negras, afrocolombianas, raizales y palenqueras, cuando el riesgo se genere con ocasi&oacute;n de su participaci&oacute;n en el proceso judicial especial de que trata la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow17()">Notas de Vigencia</a></div>
+<table id="Table17" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow18()">Jurisprudencia Vigencia</a></div>
+<table id="Table18" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="6">ART&Iacute;CULO 6o. &#160;<span class="i_aj">DERECHOS DE LAS V&Iacute;CTIMAS.</span></A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#4" >4</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Las v&iacute;ctimas tienen derecho a la verdad, la justicia y la reparaci&oacute;n integral. La definici&oacute;n de estos derechos se encuentra desarrollada en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011. Para estos efectos las v&iacute;ctimas tendr&aacute;n derecho a participar de manera directa o por intermedio de su representante en todas las etapas del proceso a las que se refiere la presente ley, de conformidad con lo dispuesto en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011. La magistratura velar&aacute; porque as&iacute; sea. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow19()">Notas de Vigencia</a></div>
+<table id="Table19" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow20()">Notas del Editor</a></div>
+<table id="Table20" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow21()">Jurisprudencia Vigencia</a></div>
+<table id="Table21" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow22()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table22" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="7">ART&Iacute;CULO 7o. DERECHO A LA VERDAD.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible&gt; La sociedad, y en especial las v&iacute;ctimas, tienen el derecho inalienable, pleno y efectivo de conocer la verdad sobre los delitos cometidos por grupos armados organizados al margen de la ley, y sobre el paradero de las v&iacute;ctimas de secuestro y desaparici&oacute;n forzada.</p>
+<p>Las investigaciones y procesos judiciales a los que se aplique la presente ley deben <U>promover</U> la investigaci&oacute;n de lo sucedido a las v&iacute;ctimas de esas conductas <U>e informar a sus familiares lo pertinente</U>.</p>
+<p>Los procesos judiciales que se adelanten a partir de la vigencia de la presente ley no impedir&aacute;n que en el futuro puedan aplicarse otros mecanismos no judiciales de reconstrucci&oacute;n de la verdad.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow23()">Notas de Vigencia</a></div>
+<table id="Table23" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow24()">Notas del Editor</a></div>
+<table id="Table24" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow25()">Jurisprudencia Vigencia</a></div>
+<table id="Table25" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="8">ART&Iacute;CULO 8o. DERECHO A LA REPARACI&Oacute;N.</A> El derecho de las v&iacute;ctimas a la reparaci&oacute;n comprende las acciones que propendan por la restituci&oacute;n, indemnizaci&oacute;n, rehabilitaci&oacute;n, satisfacci&oacute;n; y las garant&iacute;as de no repetici&oacute;n de las conductas.</p>
+<p>Restituci&oacute;n es la realizaci&oacute;n de las acciones que propendan por regresar a la v&iacute;ctima a la situaci&oacute;n anterior a la comisi&oacute;n del delito.</p>
+<p>La indemnizaci&oacute;n consiste en compensar los perjuicios causados por el delito.</p>
+<p>La rehabilitaci&oacute;n consiste en realizar las acciones tendientes a la recuperaci&oacute;n de las v&iacute;ctimas que sufren traumas f&iacute;sicos y sicol&oacute;gicos como consecuencia del delito.</p>
+<p>La satisfacci&oacute;n o compensaci&oacute;n moral consiste en realizar las acciones tendientes a restablecer la dignidad de la v&iacute;ctima y difundir la verdad sobre lo sucedido.</p>
+<p>Las garant&iacute;as de no repetici&oacute;n comprenden, entre otras, la desmovilizaci&oacute;n y el desmantelamiento de los grupos armados al margen de la ley.</p>
+<p>Se entiende por reparaci&oacute;n simb&oacute;lica toda prestaci&oacute;n realizada a favor de las v&iacute;ctimas o de la comunidad en general que tienda a asegurar la preservaci&oacute;n de la memoria hist&oacute;rica, la no repetici&oacute;n de los hechos victimizantes, la aceptaci&oacute;n p&uacute;blica de los hechos, el perd&oacute;n p&uacute;blico y el restablecimiento de la dignidad de las v&iacute;ctimas.</p>
+<p>La reparaci&oacute;n colectiva debe orientarse a la reconstrucci&oacute;n sico-social de las poblaciones afectadas por la violencia. Este mecanismo se prev&eacute; de manera especial para las comunidades afectadas por la ocurrencia de hechos de violencia sistem&aacute;tica.</p>
+<p>Las autoridades judiciales competentes fijar&aacute;n las reparaciones individuales, colectivas o simb&oacute;licas que sean del caso, en los t&eacute;rminos de esta ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow26()">Notas de Vigencia</a></div>
+<table id="Table26" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow27()">Jurisprudencia Vigencia</a></div>
+<table id="Table27" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow28()">Jurisprudencia Unificaci&oacute;n</a></div>
+<table id="Table28" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="9">ART&Iacute;CULO 9o. DESMOVILIZACI&Oacute;N.</A> Se entiende por desmovilizaci&oacute;n el acto individual o colectivo de dejar las armas y abandonar el grupo armado organizado al margen de la ley, realizado ante autoridad competente.</p>
+<p>La desmovilizaci&oacute;n del grupo armado organizado al margen de la ley se realizar&aacute; de acuerdo con lo establecido en la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow29()">Jurisprudencia Vigencia</a></div>
+<table id="Table29" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO II">CAPITULO II. </A></p>
+<p class="centrado"><span class="b_aj">ASPECTOS PRELIMINARES. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="10">ART&Iacute;CULO 10. REQUISITOS DE ELEGIBILIDAD PARA LA DESMOVILIZACI&Oacute;N COLECTIVA.</A> Podr&aacute;n acceder a los beneficios que establece la presente ley los miembros de un grupo armado organizado al margen de la ley que hayan sido o puedan ser imputados, acusados o condenados como autores o part&iacute;cipes de hechos delictivos cometidos durante y con ocasi&oacute;n de la pertenencia a esos grupos, cuando no puedan ser beneficiarios de algunos de los mecanismos establecidos en la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002, <U>siempre que se encuentren en el listado que el Gobierno Nacional remita a la Fiscal&iacute;a General de la Naci&oacute;n</U> y re&uacute;nan, adem&aacute;s, las siguientes condiciones:</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow30()">Jurisprudencia Vigencia</a></div>
+<table id="Table30" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>10.1 Que el grupo armado organizado de que se trata se haya desmovilizado y desmantelado en cumplimiento de acuerdo con el Gobierno Nacional.</p>
+<p>10.2 &lt;Aparte subrayado CONDICIONALMENTE exequible&gt; Que se entreguen los bienes <U>producto de la actividad ilegal</U>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow31()">Jurisprudencia Vigencia</a></div>
+<table id="Table31" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>10.3 Que el grupo ponga a disposici&oacute;n del Instituto Colombiano de Bienestar Familiar la totalidad de menores de edad reclutados.</p>
+<p>10.4 Que el grupo cese toda interferencia al libre ejercicio de los derechos pol&iacute;ticos y libertades p&uacute;blicas y cualquiera otra actividad il&iacute;cita.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow32()">Jurisprudencia Vigencia</a></div>
+<table id="Table32" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>10.5 Que el grupo no se haya organizado para el tr&aacute;fico de estupefacientes o el enriquecimiento il&iacute;cito.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow33()">Jurisprudencia Vigencia</a></div>
+<table id="Table33" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>10.6 &lt;Numeral CONDICIONALMENTE exequible&gt; Que se liberen las personas secuestradas, que se hallen en su poder.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow34()">Jurisprudencia Vigencia</a></div>
+<table id="Table34" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> Los miembros del grupo armado organizado al margen de la ley que se encuentren privados de la libertad, podr&aacute;n acceder a los beneficios contenidos en la presente ley <U>y a los establecidos en la Ley <A href="ley_0782_2002.html#1" >782</A> de 2002</U>, siempre que en las providencias judiciales correspondientes se determine su pertenencia al respectivo grupo.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow35()">Jurisprudencia Vigencia</a></div>
+<table id="Table35" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow36()">Jurisprudencia Vigencia</a></div>
+<table id="Table36" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="11">ART&Iacute;CULO 11. REQUISITOS DE ELEGIBILIDAD PARA DESMOVILIZACI&Oacute;N INDIVIDUAL.</A> Los miembros de los grupos armados organizados al margen de la ley que se hayan desmovilizado individualmente y que contribuyan a la consecuci&oacute;n de la paz nacional, podr&aacute;n acceder a los beneficios que establece la presente ley, siempre que re&uacute;nan los siguientes requisitos:</p>
+<p>11.1 Que entregue informaci&oacute;n o colabore con el desmantelamiento del grupo al que pertenec&iacute;a.</p>
+<p>11.2 Que haya suscrito un acta de compromiso con el Gobierno Nacional.</p>
+<p>11.3 Que se haya desmovilizado y dejado las armas en los t&eacute;rminos establecidos por el Gobierno Nacional para tal efecto.</p>
+<p>11.4 Que cese toda actividad il&iacute;cita.</p>
+<p>11.5 &lt;Aparte tachado INEXEQUIBLE&gt; Que entregue los bienes <U>producto de la actividad ilegal</U>, para que se repare a la v&iacute;ctima <S><span class="b_aj">cuando se disponga de ellos</span></S>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow37()">Jurisprudencia Vigencia</a></div>
+<table id="Table37" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>11.6 Que su actividad no haya tenido como finalidad el tr&aacute;fico de estupefacientes o el enriquecimiento il&iacute;cito.</p>
+<p>Solamente podr&aacute;n acceder a los beneficios previstos en esta ley, las personas cuyos nombres e identidades presente el Gobierno Nacional ante la Fiscal&iacute;a General de la Naci&oacute;n.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow38()">Jurisprudencia Vigencia</a></div>
+<table id="Table38" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="11A">ART&Iacute;CULO 11A. <span class="i_aj">CAUSALES DE TERMINACI&Oacute;N DEL PROCESO DE JUSTICIA Y PAZ Y EXCLUSI&Oacute;N DE LA LISTA DE POSTULADOS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#5" >5</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los desmovilizados de grupos armados organizados al margen de la ley que hayan sido postulados por el Gobierno nacional para acceder a los beneficios previstos en la presente ley ser&aacute;n excluidos de la lista de postulados previa decisi&oacute;n motivada, proferida en audiencia p&uacute;blica por la correspondiente Sala de Conocimiento de Justicia y Paz del Tribunal Superior de Distrito Judicial, en cualquiera de los siguientes casos, sin perjuicio de las dem&aacute;s que determine la autoridad judicial competente: </p>
+<p>1. Cuando el postulado sea renuente a comparecer al proceso o incumpla los compromisos propios de la presente ley. </p>
+<p>2. Cuando se verifique que el postulado ha incumplido alguno de los requisitos de elegibilidad establecidos en la presente ley. </p>
+<p>3. Cuando se verifique que el postulado no haya entregado, ofrecido o denunciado bienes adquiridos por &eacute;l o por el grupo armado organizado al margen de la ley durante y con ocasi&oacute;n de su pertenencia al mismo, de forma directa o por interpuesta persona. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow39()">Jurisprudencia Vigencia</a></div>
+<table id="Table39" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>4. Cuando ninguno de los hechos confesados por el postulado haya sido cometido durante y con ocasi&oacute;n de su pertenencia a un grupo armado organizado al margen de la ley. </p>
+<p>5. Cuando el postulado haya sido condenado por delitos dolosos cometidos con posterioridad a su desmovilizaci&oacute;n, o cuando habiendo sido postulado estando privado de la libertad, se compruebe que ha delinquido desde el centro de reclusi&oacute;n. </p>
+<p>6. Cuando el postulado incumpla las condiciones impuestas en la audiencia de sustituci&oacute;n de la medida de aseguramiento de que trata el art&iacute;culo 18A de la presente ley. </p>
+<p>La solicitud de audiencia de terminaci&oacute;n procede en cualquier etapa del proceso y debe ser presentada por el fiscal del caso. En una misma audiencia podr&aacute; decidirse sobre la terminaci&oacute;n del proceso de varios postulados, <U>seg&uacute;n lo considere pertinente el fiscal del caso y as&iacute; lo manifieste en su solicitud</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow40()">Jurisprudencia Vigencia</a></div>
+<table id="Table40" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Una vez en firme la decisi&oacute;n de terminaci&oacute;n del proceso penal especial de Justicia y Paz, la Sala de Conocimiento ordenar&aacute; compulsar copias de lo actuado a la autoridad judicial competente para que esta adelante las respectivas investigaciones, de acuerdo con las leyes vigentes al momento de la comisi&oacute;n de los hechos atribuibles al postulado, o adopte las decisiones a que haya lugar. </p>
+<p>Si existieren requerimientos previos por investigaciones o procesos ordinarios suspendidos por virtud del proceso penal especial de Justicia y Paz, una vez terminado este, la Sala de Conocimiento, dentro de las treinta y seis (36) horas siguientes, comunicar&aacute; a la autoridad judicial competente a efectos de que se reactiven de manera inmediata las investigaciones, los procesos, las &oacute;rdenes de captura y/o las medidas de aseguramiento suspendidas, si a ello hubiere lugar. </p>
+<p>En todo caso, la terminaci&oacute;n del proceso de Justicia y Paz reactiva el t&eacute;rmino de prescripci&oacute;n de la acci&oacute;n penal. </p>
+<p>En firme la decisi&oacute;n de terminaci&oacute;n del proceso de justicia y paz, la autoridad competente remitir&aacute; copia de la decisi&oacute;n al Gobierno nacional, para lo de su competencia. El desmovilizado no podr&aacute; ser nuevamente postulado para acceder a los beneficios establecidos en la presente ley. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> En el evento en que el postulado no comparezca al proceso de justicia y paz, se seguir&aacute; el tr&aacute;mite establecido en el presente art&iacute;culo para la terminaci&oacute;n del proceso y la exclusi&oacute;n de la lista de postulados. Se entender&aacute; que el postulado no comparece al proceso de justicia y paz cuando se presente alguno de los siguientes eventos: </p>
+<p>1. No se logre establecer su paradero a pesar de las actividades realizadas por las autoridades con el fin de ubicarlo. </p>
+<p>2. No atienda, sin causa justificada, los emplazamientos p&uacute;blicos realizados a trav&eacute;s de medios de comunicaci&oacute;n audiovisuales o escritos, ni las citaciones efectuadas al menos en tres (3) oportunidades para lograr su comparecencia a la diligencia de versi&oacute;n libre de que trata la presente ley.</p>
+<p>3. No se presente, sin causa justificada, para reanudar su intervenci&oacute;n en la diligencia de versi&oacute;n libre o en las audiencias ante la magistratura, si estas se hubieren suspendido. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> &lt;Aparte subrayado CONDICIONALMENTE exequible&gt; En caso de muerte del postulado, el Fiscal Delegado solicitar&aacute; ante la Sala de Conocimiento de Justicia y Paz del Tribunal Superior de Distrito Judicial, <U>la preclusi&oacute;n de la investigaci&oacute;n como consecuencia de la extinci&oacute;n de la acci&oacute;n penal</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow41()">Jurisprudencia Vigencia</a></div>
+<table id="Table41" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 3o.</span> &lt;Aparte subrayado CONDICIONALMENTE exequible&gt; En todo caso, si el postulado fallece <U>con posterioridad a la entrega de los bienes</U>, el proceso continuar&aacute; respecto de la extinci&oacute;n del dominio de los bienes entregados, ofrecidos o denunciados para la contribuci&oacute;n a la reparaci&oacute;n integral de las v&iacute;ctimas, de conformidad con las normas establecidas en la presente ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow42()">Jurisprudencia Vigencia</a></div>
+<table id="Table42" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow43()">Notas de Vigencia</a></div>
+<table id="Table43" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="11B">ART&Iacute;CULO 11B. <span class="i_aj">RENUNCIA EXPRESA AL PROCESO DE JUSTICIA Y PAZ Y EXCLUSI&Oacute;N DE LA LISTA DE POSTULADOS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#6" >6</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Cuando el postulado decida voluntariamente retirarse del proceso de justicia y paz, podr&aacute; presentar su solicitud ante el fiscal o el magistrado del caso, en cualquier momento del proceso, incluso antes del inicio de la diligencia de versi&oacute;n libre de que trata la presente ley. El fiscal o el magistrado, seg&uacute;n el caso, resolver&aacute; la petici&oacute;n y adoptar&aacute; las medidas que correspondan respecto de su situaci&oacute;n jur&iacute;dica. De considerarla procedente, declarar&aacute; terminado el proceso y dispondr&aacute; el env&iacute;o de copia de la actuaci&oacute;n a la autoridad judicial competente, para que esta adelante las respectivas investigaciones, de acuerdo con las leyes vigentes al momento de la comisi&oacute;n de los hechos atribuibles al postulado, o adopte las decisiones a que haya lugar. Igualmente, remitir&aacute; al Gobierno nacional copia de la decisi&oacute;n con el fin de que el desmovilizado sea excluido formalmente de la lista de postulados. </p>
+<p>Una vez en firme la decisi&oacute;n de terminaci&oacute;n del proceso penal especial de Justicia y Paz, el fiscal o el magistrado del caso ordenar&aacute; compulsar copias de lo actuado a la autoridad judicial competente para que esta adelante las respectivas investigaciones, de acuerdo con las leyes vigentes al momento de la comisi&oacute;n de los hechos atribuibles al postulado, o adopte las decisiones a que haya lugar. </p>
+<p>Si existieren requerimientos previos por investigaciones o procesos ordinarios suspendidos por virtud del proceso penal especial de Justicia y Paz, una vez terminado este, la Sala de Conocimiento, dentro de las treinta y seis (36) horas siguientes, comunicar&aacute; a la autoridad judicial competente a efectos de que se reactiven de manera inmediata las investigaciones, los procesos, las &oacute;rdenes de captura y/o las medidas de aseguramiento suspendidas, si a ello hubiere lugar. </p>
+<p>En todo caso, la terminaci&oacute;n del proceso de Justicia y Paz reactiva el t&eacute;rmino de prescripci&oacute;n de la acci&oacute;n penal. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow44()">Notas de Vigencia</a></div>
+<table id="Table44" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="11C">ART&Iacute;CULO 11C. <span class="i_aj">VOCACI&Oacute;N REPARADORA DE LOS BIENES ENTREGADOS, OFRECIDOS O DENUNCIADOS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#7" >7</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los bienes entregados, ofrecidos o denunciados para su entrega por los postulados de que trata la presente ley, deben tener vocaci&oacute;n reparadora. Se entiende por vocaci&oacute;n reparadora la aptitud que deben tener todos los bienes entregados, ofrecidos o denunciados por los postulados en el marco de la presente ley para reparar de manen efectiva a las v&iacute;ctimas. </p>
+<p>Se entienden como bienes sin vocaci&oacute;n reparadora, los que no puedan ser identificados e individualizados, as&iacute; como aquellos cuya administraci&oacute;n o saneamiento resulte en perjuicio del derecho de las v&iacute;ctimas a la reparaci&oacute;n integral. </p>
+<p>&lt;Aparte subrayado CONDICIONALMENTE exequible&gt; El magistrado con funciones de control de garant&iacute;as de las Salas de Justicia y Paz al decidir la adopci&oacute;n de medidas cautelares, deber&aacute; determinar si el bien tiene o no vocaci&oacute;n reparadora, con fundamento en la informaci&oacute;n suministrada por <U>el fiscal delegado del caso y por la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211;</U>. Cuando el magistrado con funciones de control de garant&iacute;as considere que el bien no tiene vocaci&oacute;n reparadora, el bien no podr&aacute; ingresar al Fondo para la Reparaci&oacute;n de las V&iacute;ctimas bajo ning&uacute;n concepto. Excepcionalmente, la Fiscal&iacute;a entregar&aacute; en forma provisional al Fondo para la Reparaci&oacute;n de las V&iacute;ctimas los bienes entregados, ofrecidos o denunciados por los postulados que deban ser administrados en forma inmediata por esa entidad para evitar su deterioro, mientras se surte la audiencia preliminar de imposici&oacute;n de medidas cautelares. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow45()">Jurisprudencia Vigencia</a></div>
+<table id="Table45" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La Unidad Administrativa Especial de Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211; Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211;, previo al proceso de recepci&oacute;n del bien para su administraci&oacute;n, adelantar&aacute; de manera conjunta con la Fiscal&iacute;a General de la Naci&oacute;n y con las dem&aacute;s entidades que posean informaci&oacute;n relevante, una actualizaci&oacute;n del alistamiento del bien objeto de administraci&oacute;n que permita establecer sus condiciones f&iacute;sicas, jur&iacute;dicas, sociales y econ&oacute;micas. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> &lt;Par&aacute;grafo CONDICIONALMENTE exequible&gt; Cuando el bien ofrecido o denunciado por el postulado no pueda ser efectivamente entregado por inexistencia de vocaci&oacute;n reparadora, y se demuestre que el postulado no dispone de ning&uacute;n otro bien con vocaci&oacute;n reparadora, no se afectar&aacute; la evaluaci&oacute;n del requisito de elegibilidad ni la condici&oacute;n para acceder a la sustituci&oacute;n de la medida de aseguramiento de que trata el art&iacute;culo <A href="ley_0975_2005.html#18A" >18A</A> de la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow46()">Jurisprudencia Vigencia</a></div>
+<table id="Table46" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow47()">Notas de Vigencia</a></div>
+<table id="Table47" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="11D">ART&Iacute;CULO 11D<span class="i_aj">. DEBER DE LOS POSTULADOS DE CONTRIBUIR A LA REPARACI&Oacute;N INTEGRAL DE LAS V&Iacute;CTIMAS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#8" >8</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; &lt;Aparte tachado INEXEQUIBLE&gt; Para efectos del cumplimiento de los requisitos contemplados en los literales 10.2 y 11.5 de los art&iacute;culos <A href="ley_0975_2005.html#10" >10</A> y <A href="ley_0975_2005.html#11" >11</A> respectivamente de la presente ley, los desmovilizados deber&aacute;n entregar, ofrecer o denunciar todos los bienes adquiridos por ellos o por el grupo armado organizado al margen de la ley durante y con ocasi&oacute;n de su pertenencia al mismo, de forma directa o por interpuesta persona. <S><B>Estos bienes ser&aacute;n puestos a disposici&oacute;n de la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas y/o de la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n Tierras Despojadas para que sean destinados a los programas de reparaci&oacute;n integral y de restituci&oacute;n de tierras de que trata la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011, seg&uacute;n corresponda. Las v&iacute;ctimas que sean acreditadas en los procedimientos penales especiales de justicia y paz, tendr&aacute;n acceso preferente a estos programas</B></S>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow48()">Jurisprudencia Vigencia</a></div>
+<table id="Table48" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La Fiscal&iacute;a General de la Naci&oacute;n tomar&aacute; todas las medidas necesarias para perseguir los bienes a los que se refiere el presente art&iacute;culo, que no hayan sido entregados, ofrecidos o denunciados por el postulado. <U>El postulado que no entregue, ofrezca o denuncie todos los bienes adquiridos por &eacute;l o por el grupo armado organizado al margen de la ley durante y con ocasi&oacute;n de su pertenencia al mismo, de forma directa o por interpuesta persona, ser&aacute; excluido del proceso de justicia y paz o perder&aacute; el beneficio de la pena alternativa, seg&uacute;n corresponda</U>. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> &lt;Par&aacute;grafo CONDICIONALMENTE exequible&gt; En ning&uacute;n caso se afectar&aacute;n los bienes de los postulados adquiridos como resultado del proceso de reintegraci&oacute;n, los frutos de los mismos, ni aquellos adquiridos de forma l&iacute;cita con posterioridad a la desmovilizaci&oacute;n. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow49()">Jurisprudencia Vigencia</a></div>
+<table id="Table49" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow50()">Notas de Vigencia</a></div>
+<table id="Table50" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow51()">Jurisprudencia Vigencia</a></div>
+<table id="Table51" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO III">CAPITULO III. </A></p>
+<p class="centrado"><span class="b_aj">PRINCIPIOS PROCESALES. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="12">ART&Iacute;CULO 12. ORALIDAD.</A> La actuaci&oacute;n procesal ser&aacute; oral y en su realizaci&oacute;n se utilizar&aacute;n los medios t&eacute;cnicos id&oacute;neos que garanticen su reproducci&oacute;n fidedigna.</p>
+<p>La conservaci&oacute;n de los registros corresponder&aacute; al Secretario de la Unidad Nacional de Fiscal&iacute;a para la Justicia y la Paz creada por la presente ley, y al de la Sala del Tribunal Superior de Distrito judicial que conozca del juzgamiento, seg&uacute;n corresponda.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow52()">Jurisprudencia Vigencia</a></div>
+<table id="Table52" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="13">ART&Iacute;CULO 13. CELERIDAD.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#9" >9</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los asuntos que se debatan en audiencia ser&aacute;n resueltos dentro de la misma. Las decisiones se entender&aacute;n notificadas en estrados. </p>
+<p>Las audiencias preliminares se realizar&aacute;n ante el magistrado con funciones de control de garant&iacute;as que designe el tribunal respectivo. </p>
+<p>En audiencia preliminar se tramitar&aacute;n, entre otros, los siguientes asuntos: </p>
+<p>1. La pr&aacute;ctica de una prueba anticipada que por motivos fundados y de extrema necesidad se requiera para evitar la p&eacute;rdida o alteraci&oacute;n del medio probatorio. </p>
+<p>2. La adopci&oacute;n de medidas para la protecci&oacute;n de v&iacute;ctimas y testigos. </p>
+<p>3. La solicitud de imponer y sustituir medidas de aseguramiento. </p>
+<p>4. La solicitud de imponer medidas cautelares sobre bienes, para contribuir a la reparaci&oacute;n integral de las v&iacute;ctimas. </p>
+<p>5. La solicitud de ordenar la restituci&oacute;n de los bienes y/o la cancelaci&oacute;n de los t&iacute;tulos obtenidos fraudulentamente, siempre que se trate de bienes cuya restituci&oacute;n sea tramitada por la presente ley. </p>
+<p>6. La formulaci&oacute;n de imputaci&oacute;n. </p>
+<p>Las decisiones que resuelven asuntos sustanciales y las sentencias deber&aacute;n fundamentarse f&aacute;ctica, probatoria y jur&iacute;dicamente e indicar los motivos de estimaci&oacute;n o desestimaci&oacute;n de las pretensiones de las partes. </p>
+<p>El reparto de los asuntos a que se refiere la presente ley, deber&aacute; hacerse el mismo d&iacute;a en que se reciba la actuaci&oacute;n en el correspondiente despacho. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow53()">Notas de Vigencia</a></div>
+<table id="Table53" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow54()">Jurisprudencia Vigencia</a></div>
+<table id="Table54" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow55()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table55" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="14">ART&Iacute;CULO 14. DEFENSA.</A> La defensa estar&aacute; a cargo del defensor de confianza que libremente designe el imputado o acusado o, en su defecto, del asignado por el Sistema Nacional de Defensor&iacute;a P&uacute;blica.</p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="15">ART&Iacute;CULO 15. ESCLARECIMIENTO DE LA VERDAD.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#10" >10</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Dentro del procedimiento que establece la presente ley los servidores p&uacute;blicos dispondr&aacute;n lo necesario para que se asegure el esclarecimiento de la verdad sobre el patr&oacute;n de macrocriminalidad en el accionar de los grupos armados organizados al margen de la ley y se pueda develar los contextos, las causas y los motivos del mismo. </p>
+<p><U>La investigaci&oacute;n se surtir&aacute; conforme a los criterios de priorizaci&oacute;n que determine el Fiscal General de la Naci&oacute;n en desarrollo del art&iacute;culo <A href="ley_0975_2005.html#16A" >16A</A> de la presente ley</U>. En todo caso, se garantizar&aacute; el derecho de defensa de los procesados y la participaci&oacute;n efectiva de las v&iacute;ctimas. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow56()">Jurisprudencia Vigencia</a></div>
+<table id="Table56" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La informaci&oacute;n que surja de los procesos de Justicia y Paz deber&aacute; ser tenida en cuenta en las investigaciones que busquen esclarecer las redes de apoyo y financiaci&oacute;n de los grupos armados organizados al margen de la ley. </p>
+<p>Con la colaboraci&oacute;n de los desmovilizados, la Fiscal&iacute;a General de la Naci&oacute;n, con el apoyo de la polic&iacute;a judicial investigar&aacute; el paradero de personas secuestradas o desaparecidas, e informar&aacute; oportunamente a los familiares sobre los resultados obtenidos. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> En los eventos en los que haya lugar, la Fiscal&iacute;a General de la Naci&oacute;n velar&aacute; por la protecci&oacute;n de las v&iacute;ctimas, los testigos y los peritos que pretenda presentar en el juicio. La protecci&oacute;n de los testigos y los peritos que pretenda presentar la defensa estar&aacute; a cargo de la Defensor&iacute;a del Pueblo. La protecci&oacute;n de los Magistrados de los Tribunales Superiores de Distrito Judicial a los que se les asignen funciones para la implementaci&oacute;n de la presente ley, ser&aacute; responsabilidad del Consejo Superior de la Judicatura. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow57()">Jurisprudencia Vigencia</a></div>
+<table id="Table57" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow58()">Notas de Vigencia</a></div>
+<table id="Table58" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow59()">Jurisprudencia Vigencia</a></div>
+<table id="Table59" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow60()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table60" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="15A">ART&Iacute;CULO 15A. <span class="i_aj">ESCLARECIMIENTO DEL FEN&Oacute;MENO DE DESPOJO DE TIERRAS Y COOPERACI&Oacute;N ENTRE LA FISCAL&Iacute;A GENERAL DE LA NACI&Oacute;N Y LA UNIDAD ADMINISTRATIVA ESPECIAL DE GESTI&Oacute;N DE RESTITUCI&Oacute;N DE TIERRAS DESPOJADAS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#11" >11</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Cuando la v&iacute;ctima haya denunciado el despojo o abandono forzado de sus bienes por parte de los miembros de grupos armados organizados al margen de la ley, el fiscal delegado en coordinaci&oacute;n con las autoridades de polic&iacute;a judicial <U>y de conformidad con los criterios de priorizaci&oacute;n</U>, dispondr&aacute; la realizaci&oacute;n de las labores investigativas necesarias con el objetivo de esclarecer el patr&oacute;n de macrocriminalidad de despojo y abandono forzado de tierras. Lo mismo proceder&aacute; oficiosamente ante presuntos despojos o abandonos forzados de bienes identificados por la Fiscal&iacute;a General de la Naci&oacute;n. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow61()">Jurisprudencia Vigencia</a></div>
+<table id="Table61" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Cuando de los elementos materiales probatorios o de la informaci&oacute;n legalmente obtenida, la Fiscal&iacute;a General de la Naci&oacute;n encuentre informaci&oacute;n relevante para el proceso de restituci&oacute;n de tierras, <U>la pondr&aacute; a disposici&oacute;n de la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n de Tierras Despojadas, con el fin de contribuir a los procedimientos que esta adelanta para la restituci&oacute;n de los predios despojados o abandonados de conformidad con los procedimientos establecidos en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011</U>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow62()">Jurisprudencia Vigencia</a></div>
+<table id="Table62" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow63()">Notas de Vigencia</a></div>
+<table id="Table63" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO IV">CAPITULO IV. </A></p>
+<p class="centrado"><span class="b_aj">INVESTIGACI&Oacute;N Y JUZGAMIENTO. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="16">ART&Iacute;CULO 16. COMPETENCIA.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#12" >12</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Recibido por la Fiscal&iacute;a General de la Naci&oacute;n, el nombre o los nombres de los miembros de grupos armados organizados al margen de la ley dispuestos a contribuir de manera efectiva a lo dispuesto en la presente ley, el fiscal delegado que corresponda, <U>de acuerdo con los criterios de priorizaci&oacute;n que establezca el Fiscal General de la Naci&oacute;n de conformidad con el art&iacute;culo <A href="ley_0975_2005.html#16A" >16A</A> de la presente ley</U>, asumir&aacute; de manera inmediata la competencia para: </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow64()">Jurisprudencia Vigencia</a></div>
+<table id="Table64" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>1. Conocer de las investigaciones de los hechos delictivos cometidos durante y con ocasi&oacute;n de la pertenencia al grupo armado organizado al margen de la ley. </p>
+<p>2. Conocer de las investigaciones que cursen en contra de sus miembros. </p>
+<p>3. Conocer de las investigaciones que deban iniciarse y de las que se tenga conocimiento en el momento o con posterioridad a la desmovilizaci&oacute;n. </p>
+<p>El Tribunal Superior de Distrito Judicial que determine el Consejo Superior de la Judicatura, mediante acuerdo que expida antes de que se inicie cualquier tr&aacute;mite, ser&aacute; competente para conocer del juzgamiento de las conductas punibles a que se refiere la presente ley. </p>
+<p>En caso de conflicto o colisi&oacute;n de competencia entre los Tribunales Superiores de Distrito Judicial que conozcan de los casos a que se refiere la presente ley y cualquier otra autoridad judicial, primar&aacute; siempre la competencia de la Sala de conocimiento de justicia y paz, hasta tanto se determine que el hecho no se cometi&oacute; durante y con ocasi&oacute;n de la pertenencia del postulado al grupo armado organizado al margen de la ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow65()">Notas de Vigencia</a></div>
+<table id="Table65" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow66()">Jurisprudencia Vigencia</a></div>
+<table id="Table66" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow67()">Jurisprudencia Vigencia</a></div>
+<table id="Table67" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow68()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table68" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="16A">ART&Iacute;CULO 16A. <span class="i_aj">CRITERIOS <U>DE PRIORIZACI&Oacute;N</U> DE CASOS.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#13" >13</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Con el fin de garantizar los derechos de las v&iacute;ctimas, el Fiscal General de la Naci&oacute;n determinar&aacute; los criterios <U>de priorizaci&oacute;n</U> para el ejercicio de la acci&oacute;n penal que tendr&aacute;n car&aacute;cter vinculante y ser&aacute;n de p&uacute;blico conocimiento. </p>
+<p>Los criterios <U>de priorizaci&oacute;n</U> estar&aacute;n dirigidos a esclarecer el patr&oacute;n de macrocriminalidad en el accionar de los grupos armados organizados al margen de la ley y a develar los contextos, las causas y los motivos del mismo, <U>concentrando los esfuerzos de investigaci&oacute;n en los m&aacute;ximos responsables</U>. Para estos efectos, la Fiscal&iacute;a General de la Naci&oacute;n adoptar&aacute; mediante resoluci&oacute;n el &#8220;Plan Integral de Investigaci&oacute;n Priorizada. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow69()">Notas de Vigencia</a></div>
+<table id="Table69" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow70()">Jurisprudencia Vigencia</a></div>
+<table id="Table70" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="17">ART&Iacute;CULO 17. VERSI&Oacute;N LIBRE Y CONFESI&Oacute;N.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#14" >14</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los miembros del grupo armado organizado al margen de la ley, cuyos nombres someta el Gobierno nacional a consideraci&oacute;n de la Fiscal&iacute;a General de la Naci&oacute;n, que se acojan en forma expresa al procedimiento y beneficios de la presente ley, rendir&aacute;n versi&oacute;n libre ante el fiscal delegado quien los interrogar&aacute; sobre los hechos de que tengan conocimiento. </p>
+<p>En presencia de su defensor, manifestar&aacute;n las circunstancias de tiempo, modo y lugar en que hayan participado en los hechos delictivos cometidos con ocasi&oacute;n de su pertenencia a estos grupos, que sean anteriores a su desmovilizaci&oacute;n y por los cuales acogen a la presente ley. En la misma diligencia indicar&aacute;n la fecha y motivos de su ingreso al grupo y los bienes que entregar&aacute;n, ofrecer&aacute;n o denunciar&aacute;n para contribuir a la reparaci&oacute;n integral de las v&iacute;ctimas, que sean de su titularidad real o aparente o del grupo armado organizado al margen de la ley al que pertenecieron. </p>
+<p>La versi&oacute;n rendida por el desmovilizado y las dem&aacute;s actuaciones adelantadas en el proceso de desmovilizaci&oacute;n, se pondr&aacute;n en forma inmediata a disposici&oacute;n de la Unidad Nacional de Fiscal&iacute;as para la Justicia y la Paz con el fin de que el fiscal delegado y la Polic&iacute;a Judicial asignados al caso, <U>de conformidad con los criterios de priorizaci&oacute;n establecidos por el Fiscal General de la Naci&oacute;n</U>, elaboren y desarrollen el programa metodol&oacute;gico para iniciar la investigaci&oacute;n, comprobar la veracidad de la informaci&oacute;n suministrada y esclarecer los patrones y contextos de criminalidad y victimizaci&oacute;n. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow71()">Jurisprudencia Vigencia</a></div>
+<table id="Table71" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> La Fiscal&iacute;a General de la Naci&oacute;n podr&aacute; reglamentar y adoptar metodolog&iacute;as tendientes a la recepci&oacute;n de versiones libres <U>colectivas o conjuntas</U>, con el fin de que los desmovilizados que hayan pertenecido al mismo grupo puedan aportar un contexto claro y completo que contribuya a la reconstrucci&oacute;n de la verdad y al desmantelamiento del aparato de poder del grupo armado organizado al margen de la ley y sus redes de apoyo. La realizaci&oacute;n de estas audiencias permitir&aacute; hacer imputaci&oacute;n, formulaci&oacute;n y aceptaci&oacute;n de cargos <U>de manera colectiva</U> cuando se den plenamente los requisitos de ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow72()">Jurisprudencia Vigencia</a></div>
+<table id="Table72" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow73()">Notas de Vigencia</a></div>
+<table id="Table73" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow74()">Jurisprudencia Vigencia</a></div>
+<table id="Table74" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow75()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table75" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="17A">ART&Iacute;CULO 17A. <span class="i_aj">BIENES OBJETO DE EXTINCI&Oacute;N DE DOMINIO.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#15" >15</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Los bienes entregados, ofrecidos o denunciados por los postulados para contribuir a la reparaci&oacute;n integral de las v&iacute;ctimas, as&iacute; como aquellos identificados por la Fiscal&iacute;a General de la Naci&oacute;n en el curso de las investigaciones, podr&aacute;n ser cautelados de conformidad con el procedimiento dispuesto en el art&iacute;culo <A href="ley_0975_2005.html#17B" >17B</A> de la presente ley, para efectos de extinci&oacute;n de dominio. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> Se podr&aacute; extinguir el derecho de dominio de los bienes, aunque sean objeto de sucesi&oacute;n por causa de muerte o su titularidad est&eacute; en cabeza de los herederos de los postulados. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> La extinci&oacute;n de dominio de los bienes recaer&aacute; sobre los derechos reales principales y accesorios que tenga el bien, as&iacute; como sobre sus frutos y rendimientos. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow76()">Notas de Vigencia</a></div>
+<table id="Table76" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="17B">ART&Iacute;CULO 17B<span class="i_aj">. IMPOSICI&Oacute;N DE MEDIDAS CAUTELARES SOBRE BIENES PARA EFECTOS DE EXTINCI&Oacute;N DE DOMINIO.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#16" >16</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Cuando el postulado haya ofrecido bienes de su titularidad real o aparente o denunciado aquellos del grupo armado organizado al margen de la ley al que perteneci&oacute;, o la Fiscal&iacute;a haya identificado bienes no ofrecidos o denunciados por los postulados, el fiscal delegado dispondr&aacute; la realizaci&oacute;n de las labores investigativas pertinentes para la identificaci&oacute;n plena de esos bienes y la documentaci&oacute;n de las circunstancias relacionadas con la posesi&oacute;n, adquisici&oacute;n y titularidad de los mismos. La Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211; Fondo para la Reparaci&oacute;n de las V&iacute;ctimas &#8211; participar&aacute; en las labores de alistamiento de los bienes susceptibles de ser cautelados, de conformidad con lo establecido en el art&iacute;culo <A href="ley_0975_2005.html#11C" >11C</A>, y suministrar&aacute; toda la informaci&oacute;n disponible sobre los mismos. Esta informaci&oacute;n ser&aacute; soportada ante el magistrado con funci&oacute;n de control de garant&iacute;as en la respectiva audiencia para la decisi&oacute;n sobre la imposici&oacute;n de medidas cautelares. </p>
+<p>Cuando de los elementos materiales probatorios recaudados o de la informaci&oacute;n legalmente obtenida por la Fiscal&iacute;a, sea posible inferir la titularidad real o aparente del postulado o del grupo armado organizado al margen de la ley, respecto de los bienes objeto de persecuci&oacute;n, el fiscal delegado solicitar&aacute; al magistrado con funciones de control de garant&iacute;as la programaci&oacute;n de una audiencia preliminar para la solicitud y decisi&oacute;n de medidas cautelares, a la cual deber&aacute; convocarse a la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211;. </p>
+<p>En esta audiencia reservada, el fiscal delegado solicitar&aacute; sin dilaci&oacute;n al magistrado la adopci&oacute;n de medidas cautelares de embargo, secuestro o suspensi&oacute;n del poder dispositivo sobre los bienes; igualmente, proceder&aacute; la medida sobre dep&oacute;sitos en entidades financieras, en el interior y en el exterior del pa&iacute;s de conformidad con los acuerdos de cooperaci&oacute;n judicial en vigor. En el caso de bienes muebles como t&iacute;tulos valores y sus rendimientos, el fiscal delegado solicitar&aacute; la orden de no pagarlos, cuando fuere imposible su aprehensi&oacute;n f&iacute;sica. En el caso de personas jur&iacute;dicas, el magistrado al momento de decretar la medida cautelar ordenar&aacute; que la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas como administradora del Fondo para la Reparaci&oacute;n de las V&iacute;ctimas ejerza los derechos sociales que correspondan a las acciones, cuotas o partes de inter&eacute;s social objeto de la misma hasta que se produzca decisi&oacute;n judicial definitiva y mientras tanto quienes aparezcan inscritos como socios, miembros de los &oacute;rganos sociales y dem&aacute;s &oacute;rganos de administraci&oacute;n, representante legal o revisor fiscal, no podr&aacute;n ejercer ning&uacute;n acto de disposici&oacute;n, administraci&oacute;n o gesti&oacute;n sobre aquellas. Si el magistrado con funci&oacute;n de control de garant&iacute;as acepta la solicitud, las medidas cautelares ser&aacute;n adoptadas de manera inmediata. </p>
+<p>Los bienes afectados con medida cautelar ser&aacute;n puestos a disposici&oacute;n de la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211;, que tendr&aacute; la calidad de secuestre y estar&aacute; a cargo de la administraci&oacute;n provisional de los bienes, mientras se profiere sentencia de extinci&oacute;n de dominio. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> Si la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211; se encuentra administrando bienes que no tengan medida cautelar, podr&aacute; solicitar al magistrado con funci&oacute;n de control de garant&iacute;as, directamente o a trav&eacute;s de la Fiscal&iacute;a General de la Naci&oacute;n, la imposici&oacute;n de medidas cautelares sobre los bienes. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> Cuando la medida cautelar se decrete sobre bienes respecto de los cuales con posterioridad se eleve solicitud de restituci&oacute;n, tales bienes y la solicitud de restituci&oacute;n ser&aacute;n transferidos al Fondo de la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n de Tierras Despojadas, para efectos de su tr&aacute;mite a trav&eacute;s de los procedimientos establecidos en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011 y su normatividad complementaria, sin que se requiera el levantamiento de la medida cautelar por parte de la magistratura. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow77()">Jurisprudencia Vigencia</a></div>
+<table id="Table77" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 3o.</span> Si los bienes entregados, ofrecidos o denunciados por los postulados o identificados por la Fiscal&iacute;a General de la Naci&oacute;n en los t&eacute;rminos del presente art&iacute;culo, tuvieren solicitud de restituci&oacute;n ante la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n de Tierras Despojadas o ante la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de las V&iacute;ctimas&#8211;, el fiscal delegado solicitar&aacute; la medida cautelar sobre los mismos y una vez decretada ordenar&aacute; el traslado de la solicitud de restituci&oacute;n y los bienes de manera inmediata al Fondo de la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n de Tierras Despojadas, para efectos de su tr&aacute;mite a trav&eacute;s de los procedimientos establecidos en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011 y su normatividad complementaria. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow78()">Jurisprudencia Vigencia</a></div>
+<table id="Table78" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 4o.</span> &lt;Par&aacute;grafo modificado por el art&iacute;culo <A href="ley_1849_2017_pr001.html#53" >53</A> de la Ley 1849 de 2017. El nuevo texto es el siguiente:&gt; Cuando los bienes entregados, ofrecidos o denunciados por los postulados est&eacute;n involucrados en un tr&aacute;mite de extinci&oacute;n del derecho de dominio adelantado en el marco de la Ley <A href="ley_0793_2002.html#INICIO" >793</A> de 2002 y dem&aacute;s leyes que la modifican y adicionan, el Fiscal delegado de Justicia y Paz solicitar&aacute; la medida cautelar sobre el bien. Una vez decretada la medida, el Fiscal o el juez que conozca del tr&aacute;mite de extinci&oacute;n de dominio declarar&aacute; la improcedencia extraordinaria de la acci&oacute;n de extinci&oacute;n de dominio sobre este bien y ordenar&aacute; al Administrador del Fondo para la Rehabilitaci&oacute;n, Inversi&oacute;n Social y Lucha contra el Crimen Organizado (Frisco), o quien haga sus veces, que ponga de manera inmediata el bien a disposici&oacute;n del Fondo para la Reparaci&oacute;n de las V&iacute;ctimas. Esta decisi&oacute;n no ser&aacute; sometida al grado jurisdiccional de consulta. En este caso, de conformidad con lo establecido en el art&iacute;culo <A href="ley_0975_2005.html#11C" >11C</A>, los bienes sin vocaci&oacute;n reparadora no podr&aacute;n ingresar al Fondo para la Reparaci&oacute;n de las V&iacute;ctimas.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow79()">Notas de Vigencia</a></div>
+<table id="Table79" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow80()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table80" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 5o.</span> Excepcionalmente, el fiscal delegado, atendiendo las circunstancias de riesgo inminente, perjuicio irreparable o p&eacute;rdida de los bienes, podr&aacute; comparecer ante el magistrado con funciones de control de garant&iacute;as para que tome las medidas urgentes y necesarias para la conservaci&oacute;n de estos, a partir del momento mismo de 1a postulaci&oacute;n del desmovilizado al procedimiento de la presente ley. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 6o.</span> Con posterioridad a la imposici&oacute;n de medidas cautelares y previo a la recepci&oacute;n del bien para su administraci&oacute;n, la Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas &#8211;Fondo para la Reparaci&oacute;n de la V&iacute;ctimas&#8211; realizar&aacute; conjuntamente con la Fiscal&iacute;a General de la Naci&oacute;n y con las dem&aacute;s entidades que posean informaci&oacute;n relevante sobre el bien, la revisi&oacute;n del alistamiento de que trata el inciso final del art&iacute;culo <A href="ley_0975_2005.html#11C" >11C</A> de la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow81()">Notas de Vigencia</a></div>
+<table id="Table81" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="17C">ART&Iacute;CULO 17C. <span class="i_aj">INCIDENTE DE OPOSICI&Oacute;N DE TERCEROS A LA MEDIDA CAUTELAR.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#17" >17</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; En los casos en que haya terceros que se consideren de buena fe exenta de culpa con derechos sobre los bienes cautelados para efectos de extinci&oacute;n de dominio en virtud del art&iacute;culo <A href="ley_0975_2005.html#17B" >17B</A>, el magistrado con funci&oacute;n de control de garant&iacute;as, a instancia del interesado, dispondr&aacute; el tr&aacute;mite de un incidente que se desarrollar&aacute; as&iacute;: </p>
+<p>Presentada la solicitud por parte del interesado, en cualquier tiempo hasta antes de iniciarse la audiencia concentrada de formulaci&oacute;n y aceptaci&oacute;n de cargos, el Magistrado con funci&oacute;n de control de garant&iacute;as convocar&aacute; a una audiencia dentro de los cinco (5 d&iacute;as siguientes en la cual el solicitante aportar&aacute; las pruebas que pretenda hacer valer y cuyo traslado se dar&aacute; a la Fiscal&iacute;a y a los dem&aacute;s intervinientes por un t&eacute;rmino de 5 d&iacute;as h&aacute;biles para que ejerzan el derecho de contradicci&oacute;n. Vencido este t&eacute;rmino e magistrado decidir&aacute; el incidente y dispondr&aacute; las medidas a que haya lugar. </p>
+<p>&lt;Aparte subrayado CONDICIONALMENTE exequible&gt; <U>Si la decisi&oacute;n del incidente fuere favorable al interesado, el magistrado ordenar&aacute; el levantamiento de la medida cautelar</U>. En caso contrario, el tr&aacute;mite de extinci&oacute;n de dominio continuar&aacute; su curso y la decisi&oacute;n ser&aacute; parte de la sentencia que ponga fin al proceso de Justicia y Paz. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow82()">Jurisprudencia Vigencia</a></div>
+<table id="Table82" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Este incidente no suspende el curso del proceso. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow83()">Notas de Vigencia</a></div>
+<table id="Table83" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="18">ART&Iacute;CULO 18. FORMULACI&Oacute;N DE IMPUTACI&Oacute;N.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#18" >18</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; El fiscal delegado para el caso solicitar&aacute; a magistrado que ejerza las funciones de control de garant&iacute;as la programaci&oacute;n de un audiencia preliminar para formulaci&oacute;n de imputaci&oacute;n, cuando de los elementos materiales probatorios, evidencia f&iacute;sica, informaci&oacute;n legalmente obtenida, o de la versi&oacute;n libre pueda inferirse razonablemente que el desmovilizado es autor o part&iacute;cipe de uno o varios delitos que se investigan dentro del patr&oacute;n de macrocriminalidad en el accionar del grupo armado organizado al margen de la ley que se pretenda esclarecer. </p>
+<p>En esta audiencia, el fiscal har&aacute; la imputaci&oacute;n f&aacute;ctica de los cargos investigados y solicitar&aacute; al magistrado disponer la detenci&oacute;n preventiva del imputado en el centro de reclusi&oacute;n que corresponda, seg&uacute;n lo dispuesto en la presente ley. Igualmente, solicitar&aacute; la adopci&oacute;n de las medidas cautelares sobre los bienes para efectos de la contribuci&oacute;n a la reparaci&oacute;n integral de las v&iacute;ctimas. </p>
+<p>A partir de esta audiencia y dentro de los sesenta (60) d&iacute;as siguientes, la Fiscal&iacute;a General de la Naci&oacute;n, con el apoyo de su grupo de polic&iacute;a judicial, adelantar&aacute; las labores de investigaci&oacute;n y verificaci&oacute;n de los hechos admitidos por el imputado, y todos aquellos de los cuales tenga conocimiento dentro del &aacute;mbito de su competencia. Finalizado el t&eacute;rmino, o antes si fuere posible, el fiscal del caso solicitar&aacute; a la sala de conocimiento la programaci&oacute;n de una audiencia concentrada de formulaci&oacute;n y aceptaci&oacute;n de cargos. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow84()">Jurisprudencia Vigencia</a></div>
+<table id="Table84" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Con la formulaci&oacute;n de la imputaci&oacute;n se interrumpe la prescripci&oacute;n de la acci&oacute;n penal. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> Cuando los hechos por los que se impute al postulado hagan parte de un patr&oacute;n de macrocriminalidad que ya haya sido esclarecido por alguna sentencia de justicia y paz de conformidad con los criterios de priorizaci&oacute;n, y siempre que ya se hayan identificado las afectaciones causadas a las v&iacute;ctimas por tal patr&oacute;n de macrocriminalidad en la respectiva sentencia, el postulado podr&aacute; aceptar su responsabilidad por las conductas imputadas y solicitar la terminaci&oacute;n anticipada del proceso. En tales casos el magistrado de control de garant&iacute;as remitir&aacute; el expediente a la Sala de conocimiento, para que esta proceda a proferir sentencia de conformidad con el art&iacute;culo <A href="ley_0975_2005.html#24" >24</A> de la presente ley, en un t&eacute;rmino que no podr&aacute; exceder los quince (15) d&iacute;as contados a partir de la audiencia de formulaci&oacute;n de la imputaci&oacute;n. La terminaci&oacute;n anticipada del proceso no supondr&aacute;, en ning&uacute;n caso, el acceso a beneficios penales adicionales a la pena alternativa. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow85()">Jurisprudencia Vigencia</a></div>
+<table id="Table85" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow86()">Notas de Vigencia</a></div>
+<table id="Table86" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow87()">Jurisprudencia Vigencia</a></div>
+<table id="Table87" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow88()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table88" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="18A">ART&Iacute;CULO 18A. <span class="i_aj">SUSTITUCI&Oacute;N DE LA MEDIDA DE ASEGURAMIENTO Y DEBER DE LOS POSTULADOS DE CONTINUAR EN EL PROCESO.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#19" >19</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; El postulado que se haya desmovilizado estando en libertad podr&aacute; solicitar ante el magistrado con funciones de control de garant&iacute;as una audiencia de sustituci&oacute;n de la medida de aseguramiento de detenci&oacute;n preventiva en establecimiento carcelario por una medida de aseguramiento no privativa de la libertad, sujeta al cumplimiento de lo establecido en el presente art&iacute;culo y a las dem&aacute;s condiciones que establezca la autoridad judicial competente para garantizar su comparecencia al proceso del que trata la presente ley. El magistrado con funciones de control de garant&iacute;as podr&aacute; conceder la sustituci&oacute;n de la medida de aseguramiento en un t&eacute;rmino no mayor a veinte (20) d&iacute;as contados a partir de la respectiva solicitud, cuando el postulado haya cumplido con los siguientes requisitos: </p>
+<p>1. Haber permanecido como m&iacute;nimo ocho (8) a&ntilde;os en un establecimiento de reclusi&oacute;n con posterioridad a su desmovilizaci&oacute;n, por delitos cometidos durante y con ocasi&oacute;n de su pertenencia al grupo armado organizado al margen de la ley. Este t&eacute;rmino ser&aacute; contado a partir de la reclusi&oacute;n en un establecimiento sujeto integralmente a las normas jur&iacute;dicas sobre control penitenciario; </p>
+<p>2. Haber participado en las actividades de resocializaci&oacute;n disponibles, si estas fueren ofrecidas por el Instituto Nacional Penitenciario y Carcelario (Inpec) y haber obtenido certificado de buena conducta; </p>
+<p>3. Haber participado y contribuido al esclarecimiento de la verdad en las diligencias judiciales del proceso de Justicia y Paz; </p>
+<p>4. Haber entregado los bienes para contribuir a la reparaci&oacute;n integral de las v&iacute;ctimas, si a ello hubiere lugar de conformidad con lo dispuesto en la presente ley; </p>
+<p>5. No haber cometido delitos dolosos, con posterioridad a la desmovilizaci&oacute;n. </p>
+<p>Para verificar los anteriores requisitos el magistrado tendr&aacute; en cuenta la informaci&oacute;n aportada por el postulado y provista por las autoridades competentes. </p>
+<p>Una vez concedida, la sustituci&oacute;n de la medida de aseguramiento podr&aacute; ser revocada por el magistrado con funciones de control de garant&iacute;as a solicitud de la Fiscal&iacute;a General de la Naci&oacute;n o de las v&iacute;ctimas o de sus representantes, cuando se presente alguna de las siguientes circunstancias: </p>
+<p>1. Que el postulado deje de participar en las diligencias judiciales de su proceso de justicia y paz, o se compruebe que no ha contribuido al esclarecimiento de la verdad; </p>
+<p>2. Que el postulado incumpla las condiciones fijadas por la autoridad judicial competente; </p>
+<p>3. Que el postulado no participe del proceso de reintegraci&oacute;n dise&ntilde;ado por el Gobierno nacional para los postulados a la Ley de Justicia y Paz en desarrollo del art&iacute;culo 66 de la presente ley. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> En los casos en los que el postulado haya estado privado de la libertad al momento de la desmovilizaci&oacute;n del grupo al que perteneci&oacute;, el t&eacute;rmino previsto como requisito en el numeral 1 del inciso primero del presente art&iacute;culo ser&aacute; contado a partir de su postulaci&oacute;n a los beneficios que establece la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow89()">Jurisprudencia Vigencia</a></div>
+<table id="Table89" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow90()">Notas de Vigencia</a></div>
+<table id="Table90" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow91()">Jurisprudencia Vigencia</a></div>
+<table id="Table91" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="18B">ART&Iacute;CULO 18B. <span class="i_aj">SUSPENSI&Oacute;N CONDICIONAL DE LA EJECUCI&Oacute;N DE LA PENA IMPUESTA EN JUSTICIA ORDINARIA.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#20" >20</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; En la misma audiencia en la que se haya sustituido la medida de aseguramiento en los t&eacute;rminos del art&iacute;culo <A href="ley_0975_2005.html#18A" >18A</A>, el postulado que adem&aacute;s estuviere previamente condenado en la justicia penal ordinaria, podr&aacute; solicitar al magistrado de control de garant&iacute;as de Justicia y Paz la suspensi&oacute;n condicional de la ejecuci&oacute;n de la pena respectiva, siempre que las conductas que dieron lugar a la condena hubieren sido cometidas durante y con ocasi&oacute;n de su pertenencia al grupo armado organizado al margen de la ley. </p>
+<p>Si el Magistrado de Control de Garant&iacute;as de Justicia y Paz puede inferir razonablemente que las conductas que dieron lugar a la condena en la justicia penal ordinaria fueron cometidas durante y con ocasi&oacute;n de la pertenencia del postulado al grupo armado organizado al margen de la ley, remitir&aacute; en un t&eacute;rmino no superior a quince (15) d&iacute;as contados a partir de la solicitud, copias de todo lo actuado al juez de ejecuci&oacute;n de penas y medidas de seguridad que tenga a su cargo la vigilancia de la condena respectiva, quien suspender&aacute; condicionalmente la ejecuci&oacute;n de la pena ordinaria. </p>
+<p>La suspensi&oacute;n de la ejecuci&oacute;n de la pena ser&aacute; revocada a solicitud del magistrado de control garant&iacute;as de Justicia y Paz, cuando el postulado incurra en cualquiera de las causales de revocatoria establecidas en el art&iacute;culo <A href="ley_0975_2005.html#18A" >18A</A>. </p>
+<p>En el evento de que no se acumulen en la sentencia de Justicia y Paz las penas impuestas en procesos de justicia ordinaria, o que habi&eacute;ndose acumulado, la sala de conocimiento de Justicia y Paz no haya otorgado la pena alternativa, se revocar&aacute; la suspensi&oacute;n condicional de la ejecuci&oacute;n de la pena que en virtud del presente art&iacute;culo se haya decretado. Para estos efectos, se suspender&aacute; el t&eacute;rmino de prescripci&oacute;n de la pena en la justicia ordinaria, hasta cuando cobre ejecutoria la sentencia de Justicia y Paz. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow92()">Notas de Vigencia</a></div>
+<table id="Table92" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow93()">Jurisprudencia Vigencia</a></div>
+<table id="Table93" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="19">ART&Iacute;CULO 19. <span class="i_aj">AUDIENCIA DE FORMULACI&Oacute;N Y ACEPTACI&Oacute;N DE CARGOS.</span></A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#21" >21</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; En la audiencia concentrada de formulaci&oacute;n y aceptaci&oacute;n de cargos, el postulado podr&aacute; aceptar los cargos que le fueron imputados por la Fiscal&iacute;a General de la Naci&oacute;n. </p>
+<p>Para su validez tendr&aacute; que hacerlo de manera libre, voluntaria, espont&aacute;nea y asistido por su defensor. En este evento, la sala de conocimiento del Tribunal de Justicia y Paz continuar&aacute; con la audiencia y realizar&aacute; el respectivo control material y formal de la aceptaci&oacute;n total o parcial de cargos por parte del postulado y continuar&aacute; con el tr&aacute;mite dispuesto en el art&iacute;culo <A href="ley_0975_2005.html#23" >23</A> de la presente ley. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> Si en esta audiencia el postulado no acepta los cargos o se retracta de los admitidos en la versi&oacute;n libre, la Sala de Conocimiento ordenar&aacute; compulsar copias de lo actuado al funcionario competente conforme a la ley vigente al momento de la comisi&oacute;n de las conductas investigadas. Para el efecto, la Sala tendr&aacute; en cuenta lo dispuesto en los incisos tercero, cuarto y quinto del art&iacute;culo <A href="ley_0975_2005.html#11A" >11A</A> de la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow94()">Notas de Vigencia</a></div>
+<table id="Table94" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow95()">Jurisprudencia Vigencia</a></div>
+<table id="Table95" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow96()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table96" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="20">ART&Iacute;CULO 20. ACUMULACI&Oacute;N DE PROCESOS Y PENAS.</A> Para los efectos procesales de la presente ley, se acumular&aacute;n los procesos que se hallen en curso por hechos delictivos cometidos durante y con ocasi&oacute;n de la pertenencia del desmovilizado a un grupo armado organizado al margen de la ley. En ning&uacute;n caso proceder&aacute; la acumulaci&oacute;n por conductas punibles cometidas con anterioridad a la pertenencia del desmovilizado al grupo armado organizado al margen de la ley.</p>
+<p>&lt;Aparte tachado INEXEQUIBLE&gt; Cuando el desmovilizado haya sido previamente condenado por hechos delictivos cometidos durante y con ocasi&oacute;n de su pertenencia a un grupo armado organizado al margen de la ley, se tendr&aacute; en cuenta lo dispuesto en el C&oacute;digo Penal sobre acumulaci&oacute;n jur&iacute;dica de penas <S><span class="b_aj">pero en ning&uacute;n caso, la pena alternativa podr&aacute; ser superior a la prevista en la presente ley</span></S>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow97()">Jurisprudencia Vigencia</a></div>
+<table id="Table97" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="21">ART&Iacute;CULO 21. RUPTURA DE LA UNIDAD PROCESAL.</A> Si el imputado o acusado acepta parcialmente los cargos se romper&aacute; la unidad procesal respecto de los no admitidos. En este caso la investigaci&oacute;n y el juzgamiento de los cargos no aceptados se tramitar&aacute;n por las autoridades competentes y las leyes procedimentales vigentes al momento de su comisi&oacute;n. Respecto de los cargos aceptados se otorgar&aacute;n los beneficios de que trata la presente ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow98()">Jurisprudencia Vigencia</a></div>
+<table id="Table98" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="22">ART&Iacute;CULO 22. <span class="i_aj">SUSPENSI&Oacute;N DE INVESTIGACIONES</span>.</A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#22" >22</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Una vez en firme la medida de aseguramiento y hasta antes de proferir sentencia en la justicia ordinaria contra un postulado al proceso de justicia y paz, respecto de un hecho cometido durante y con ocasi&oacute;n de su pertenencia al grupo armado organizado al margen de la ley, el fiscal que estuviere conociendo el caso en la jurisdicci&oacute;n ordinaria suspender&aacute; la investigaci&oacute;n. Si el proceso en la jurisdicci&oacute;n ordinaria estuviere en etapa de juicio, el juez respectivo ordenar&aacute; la suspensi&oacute;n. La investigaci&oacute;n o el juicio &uacute;nicamente ser&aacute;n suspendidos respecto de la persona vinculada y del hecho que fundament&oacute; su vinculaci&oacute;n. El fiscal o el juez de la justicia ordinaria informar&aacute;n a la Unidad Nacional de Fiscal&iacute;as para la Justicia y la Paz enviando copia de la decisi&oacute;n de fondo adoptada y de la suspensi&oacute;n. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> La suspensi&oacute;n del proceso en la jurisdicci&oacute;n ordinaria ser&aacute; provisional hasta la terminaci&oacute;n de la audiencia <U>concentrada</U> de formulaci&oacute;n y aceptaci&oacute;n de cargos realizada ante la Sala de Conocimiento de Justicia y Paz del Tribunal Superior del Distrito Judicial correspondiente, y ser&aacute; definitiva, para efectos de acumulaci&oacute;n, si el postulado acepta los cargos. Para estos efectos, tambi&eacute;n se suspender&aacute; el t&eacute;rmino de prescripci&oacute;n del ejercicio de la acci&oacute;n penal en la jurisdicci&oacute;n ordinaria, hasta la terminaci&oacute;n de la audiencia concentrada de formulaci&oacute;n y aceptaci&oacute;n de cargos. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow99()">Jurisprudencia Vigencia</a></div>
+<table id="Table99" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow100()">Notas de Vigencia</a></div>
+<table id="Table100" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow101()">Jurisprudencia Vigencia</a></div>
+<table id="Table101" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow102()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table102" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="23">ART&Iacute;CULO 23. INCIDENTE DE REPARACI&Oacute;N INTEGRAL.</A> En la misma audiencia en la que la Sala del Tribunal Superior de Distrito judicial correspondiente declare la legalidad de la aceptaci&oacute;n de cargos, previa, solicitud expresa de la v&iacute;ctima, o del fiscal del caso, o del Ministerio P&uacute;blico a instancia de ella, el magistrado ponente abrir&aacute; inmediatamente el incidente de reparaci&oacute;n integral de los da&ntilde;os causados con la conducta criminal y convocar&aacute; a audiencia p&uacute;blica dentro de los cinco (5) d&iacute;as siguientes.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow103()">Jurisprudencia Vigencia</a></div>
+<table id="Table103" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Dicha audiencia se iniciar&aacute; con la intervenci&oacute;n de la v&iacute;ctima o de su representante legal o abogado de oficio, para que exprese de manera concreta la forma de reparaci&oacute;n que pretende, e indique las pruebas que har&aacute; valer para fundamentar sus pretensiones.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow104()">Jurisprudencia Vigencia</a></div>
+<table id="Table104" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La Sala examinar&aacute; la pretensi&oacute;n y la rechazar&aacute; si quien la promueve no es v&iacute;ctima o est&aacute; acreditado el pago efectivo de los perjuicios y este fuere la &uacute;nica pretensi&oacute;n formulada, decisi&oacute;n que podr&aacute; ser objeto de impugnaci&oacute;n en los t&eacute;rminos de esta ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow105()">Jurisprudencia Vigencia</a></div>
+<table id="Table105" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Admitida la pretensi&oacute;n, la Sala la pondr&aacute; en conocimiento del imputado que ha aceptado los cargos y a continuaci&oacute;n invitar&aacute; a los intervinientes a conciliar. Si hubiere acuerdo su contenido lo incorporar&aacute; a la decisi&oacute;n que falla el incidente; en caso contrario dispondr&aacute; la pr&aacute;ctica de la prueba ofrecida por las partes, oir&aacute; el fundamento de sus respectivas pretensiones y en el mismo acto fallar&aacute; el incidente. La decisi&oacute;n en uno u otro sentido se incorporar&aacute; a la sentencia condenatoria.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow106()">Jurisprudencia Vigencia</a></div>
+<table id="Table106" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> Exclusivamente para efectos de la conciliaci&oacute;n prevista en este art&iacute;culo, la v&iacute;ctima, el imputado o su defensor, el fiscal que haya conocido del caso o el ministerio p&uacute;blico, podr&aacute;n solicitar la citaci&oacute;n del Director de la Red de Solidaridad Social en su condici&oacute;n de ordenador del gasto del Fondo para la Reparaci&oacute;n de las V&iacute;ctimas.</p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> No podr&aacute; negarse la concesi&oacute;n de la pena alternativa en el evento de que la v&iacute;ctima no ejerza su derecho en el incidente de reparaci&oacute;n integral.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow107()">Jurisprudencia Vigencia</a></div>
+<table id="Table107" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow108()">Notas de Vigencia</a></div>
+<table id="Table108" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow109()">Jurisprudencia Vigencia</a></div>
+<table id="Table109" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow110()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table110" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="23A">ART&Iacute;CULO 23A. <span class="i_aj">REPARACI&Oacute;N INTEGRAL.</span></A> </B>&lt;Art&iacute;culo INEXEQUIBLE&gt; </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow111()">Notas de Vigencia</a></div>
+<table id="Table111" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow112()">Jurisprudencia Vigencia</a></div>
+<table id="Table112" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow113()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table113" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="24">ART&Iacute;CULO 24. CONTENIDO DE LA SENTENCIA.</A> De acuerdo con los criterios establecidos en la ley, en la sentencia condenatoria se fijar&aacute;n la pena principal y las accesorias. Adicionalmente se incluir&aacute;n la pena alternativa prevista en la presente ley, los compromisos de comportamiento por el t&eacute;rmino que disponga el Tribunal, las <U>obligaciones de reparaci&oacute;n moral y econ&oacute;mica</U> a las v&iacute;ctimas y la extinci&oacute;n del dominio de los bienes que se destinar&aacute;n a la reparaci&oacute;n.</p>
+<p>La Sala correspondiente se ocupar&aacute; de evaluar el cumplimiento de los requisitos previstos en esta ley para acceder a la pena alternativa.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow114()">Notas de Vigencia</a></div>
+<table id="Table114" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow115()">Jurisprudencia Vigencia</a></div>
+<table id="Table115" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow116()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table116" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="25">ART&Iacute;CULO 25. <span class="i_aj">CONDENAS POSTERIORES A LA PENA ALTERNATIVA Y BIENES ENCONTRADOS CON POSTERIORIDAD.</span></A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#26" >26</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Si a los beneficiarios de la pena alternativa de conformidad con esta ley, con posterioridad a la concesi&oacute;n de la pena alternativa se les llegare a imputar delitos cometidos durante y con ocasi&oacute;n de la pertenencia a los grupos armados organizados al margen de la ley y antes de su desmovilizaci&oacute;n, y que no hubieren sido reconocidos o aceptados por el postulado en el marco del proceso especial de que trata la presente ley, estas conductas ser&aacute;n investigadas y juzgadas por las autoridades competentes y las leyes vigentes al momento de la comisi&oacute;n de las mismas. </p>
+<p>Adicionalmente, si con posterioridad a la sentencia emitida como consecuencia del procedimiento excepcional de que trata la presente ley, y hasta el t&eacute;rmino de la condena ordinaria all&iacute; establecida, la autoridad judicial competente determinare que el beneficiario de la pena alternativa no entreg&oacute;, no ofreci&oacute; o no denunci&oacute; todos los bienes adquiridos por &eacute;l o por el grupo armado organizado al margen de la ley durante y con ocasi&oacute;n de su pertenencia al mismo, de forma directa o por interpuesta persona, perder&aacute; el beneficio de la pena alternativa. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow117()">Jurisprudencia Vigencia</a></div>
+<table id="Table117" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Cuando la autoridad judicial competente compruebe cualquiera de los incumplimientos que se refiere el presente art&iacute;culo, proceder&aacute; a la revocatoria de los beneficios jur&iacute;dicos y ordenar&aacute; la ejecuci&oacute;n de la pena principal contenida en la sentencia de Justicia y Paz. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow118()">Jurisprudencia Vigencia</a></div>
+<table id="Table118" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> Las causales de revocatoria de la pena alternativa contenidas en el presente art&iacute;culo, se dar&aacute;n a conocer al desmovilizado postulado durante el proceso y estar&aacute;n contenidas en la sentencia. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> Lo dispuesto en el presente art&iacute;culo se aplicar&aacute; siempre y cuando no se trate de procedimientos parciales de imputaci&oacute;n, terminaci&oacute;n anticipada del proceso, formulaci&oacute;n y aceptaci&oacute;n de cargos, o de sentencias parciales proferidas en el marco de los procedimientos de Justicia y Paz. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow119()">Notas de Vigencia</a></div>
+<table id="Table119" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow120()">Jurisprudencia Vigencia</a></div>
+<table id="Table120" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow121()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table121" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="26">ART&Iacute;CULO 26. RECURSOS.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#27" >27</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; La apelaci&oacute;n <U>solo </U>procede contra la sentencia y contra los autos que resuelvan asuntos <U>de fondo</U> durante el desarrollo de las audiencias, sin necesidad de interposici&oacute;n previa del recurso de reposici&oacute;n. En estos casos, se proceder&aacute; de conformidad con lo previsto en los art&iacute;culos <A href="ley_0906_2004_pr004.html#178" >178</A> y siguientes de la Ley 906 de 2004 y las normas que los modifiquen, sustituyan y adicionen. </p>
+<p>Para las <U>dem&aacute;s </U>decisiones en el curso del procedimiento especial de la presente ley, <U>solo </U>habr&aacute; lugar a interponer el recurso de reposici&oacute;n que se sustentar&aacute; y resolver&aacute; de manera oral e inmediata en la respectiva audiencia. </p>
+<p>&lt;Aparte tachado INEXEQUIBLE&gt; La apelaci&oacute;n se conceder&aacute; en el efecto suspensivo cuando se interponga contra la sentencia, contra el auto que resuelva sobre nulidad absoluta, contra el que decreta y rechaza la solicitud de preclusi&oacute;n del procedimiento, contra el que niega la pr&aacute;ctica de una prueba en el juicio, contra el que decide sobre la exclusi&oacute;n de una prueba, contra el que decide sobre la terminaci&oacute;n del proceso de Justicia y Paz <S><span class="b_aj">y contra el fallo del incidente de identificaci&oacute;n de las afectaciones causadas</span></S>. En los dem&aacute;s casos se otorgar&aacute; en el efecto devolutivo. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow122()">Jurisprudencia Vigencia</a></div>
+<table id="Table122" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 1o.</span> El tr&aacute;mite de los recursos de apelaci&oacute;n de que trata la presente ley, tendr&aacute; prelaci&oacute;n sobre los dem&aacute;s asuntos de competencia de la Sala Penal de la Corte Suprema de Justicia, excepto lo relacionado con acciones de tutela. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 2o.</span> De la acci&oacute;n extraordinaria de revisi&oacute;n conocer&aacute; la Sala Penal de la Corte Suprema de Justicia, en los t&eacute;rminos previstos en el C&oacute;digo de Procedimiento Penal vigente. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO 3o.</span> Contra la decisi&oacute;n de segunda instancia no procede el recurso de casaci&oacute;n. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow123()">Jurisprudencia Vigencia</a></div>
+<table id="Table123" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO 4o.</span> La Unidad Administrativa Especial para la Atenci&oacute;n y Reparaci&oacute;n Integral a las V&iacute;ctimas podr&aacute; recurrir las decisiones relacionadas con los bienes que administra el Fondo para la Reparaci&oacute;n de las V&iacute;ctimas. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow124()">Jurisprudencia Vigencia</a></div>
+<table id="Table124" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow125()">Notas de Vigencia</a></div>
+<table id="Table125" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow126()">Jurisprudencia Vigencia</a></div>
+<table id="Table126" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow127()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table127" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="27">ART&Iacute;CULO 27. ARCHIVO DE LAS DILIGENCIAS.</A> &lt;Art&iacute;culo CONDICIONALMENTE exequible&gt; Si en relaci&oacute;n con los hechos admitidos o no admitidos por el desmovilizado en su versi&oacute;n libre o en posterior actuaci&oacute;n, seg&uacute;n el caso, antes de la audiencia de imputaci&oacute;n, el fiscal delegado llegare a constatar que no existen motivos o circunstancias f&aacute;cticas que permitan su caracterizaci&oacute;n como delito o que indiquen la posible existencia, dispondr&aacute; de inmediato el archivo de la actuaci&oacute;n. Sin embargo, si surgieren nuevos elementos probatorios se reanudar&aacute; la averiguaci&oacute;n conforme con el procedimiento establecido en la presente ley, mientras no se haya extinguido la acci&oacute;n penal.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow128()">Jurisprudencia Vigencia</a></div>
+<table id="Table128" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="28">ART&Iacute;CULO 28. INTERVENCI&Oacute;N DEL MINISTERIO P&Uacute;BLICO.</A> En los t&eacute;rminos del art&iacute;culo <A href="constitucion_politica_1991_pr009.html#277" >277</A> de la Constituci&oacute;n Pol&iacute;tica, el Ministerio P&uacute;blico intervendr&aacute; cuando sea necesario, en defensa del orden jur&iacute;dico, del patrimonio p&uacute;blico, o de los derechos y garant&iacute;as fundamentales.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow129()">Jurisprudencia Vigencia</a></div>
+<table id="Table129" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO V">CAPITULO V. </A></p>
+<p class="centrado"><span class="b_aj">PENA ALTERNATIVA. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="29">ART&Iacute;CULO 29. PENA ALTERNATIVA.</A> La Sala competente del Tribunal Superior de Distrito Judicial determinar&aacute; la pena que corresponda por los delitos cometidos, de acuerdo con las reglas del C&oacute;digo Penal.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow130()">Jurisprudencia Vigencia</a></div>
+<table id="Table130" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>En caso que el condenado haya cumplido las condiciones previstas en esta ley, la Sala le impondr&aacute; una pena alternativa que consiste en privaci&oacute;n de la libertad por un per&iacute;odo m&iacute;nimo de cinco (5) a&ntilde;os y no superior a ocho (8) a&ntilde;os, tasada de acuerdo con la gravedad de los delitos y su colaboraci&oacute;n efectiva en el esclarecimiento de los mismos.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow131()">Jurisprudencia Vigencia</a></div>
+<table id="Table131" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Para tener derecho a la pena alternativa se requerir&aacute; que el beneficiario se comprometa a contribuir con su resocializaci&oacute;n a trav&eacute;s del trabajo, estudio o ense&ntilde;anza durante el tiempo que permanezca privado de la libertad, y a promover actividades orientadas a la desmovilizaci&oacute;n del grupo armado al margen de la ley al cual perteneci&oacute;.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow132()">Jurisprudencia Vigencia</a></div>
+<table id="Table132" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>&lt;Apartes tachados INEXEQUIBLES&gt; Cumplida la pena alternativa y las condiciones impuestas en la sentencia se le conceder&aacute; la libertad a prueba por un t&eacute;rmino igual a la mitad de la pena alternativa impuesta, per&iacute;odo durante el cual el beneficiado se compromete a no reincidir en <S><span class="b_aj">los</span></S> delitos <S><span class="b_aj">por los cuales fue condenado en el marco de la presente ley</span></S>, a presentarse peri&oacute;dicamente ante el Tribunal Superior del Distrito Judicial que corresponda y a informar cualquier cambio de residencia.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow133()">Jurisprudencia Vigencia</a></div>
+<table id="Table133" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>&lt;Inciso CONDICIONALMENTE exequible&gt; Cumplidas estas obligaciones y transcurrido el periodo de prueba, se declarar&aacute; extinguida la pena principal. En caso contrario, se revocar&aacute; la libertad a prueba y se deber&aacute; cumplir la pena inicialmente determinada, sin perjuicio de los subrogados previstos en el C&oacute;digo Penal que correspondan.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow134()">Jurisprudencia Vigencia</a></div>
+<table id="Table134" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> En ning&uacute;n caso se aplicar&aacute;n subrogados penales, beneficios adicionales o rebajas complementarias a la pena alternativa.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow135()">Jurisprudencia Vigencia</a></div>
+<table id="Table135" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO VI">CAPITULO VI. </A></p>
+<p class="centrado"><span class="b_aj">R&Eacute;GIMEN DE LA PRIVACI&Oacute;N DE LA LIBERTAD. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="30">ART&Iacute;CULO 30. ESTABLECIMIENTO DE RECLUSI&Oacute;N.</A> El Gobierno Nacional determinar&aacute; el establecimiento de reclusi&oacute;n donde debe cumplirse la pena efectiva.</p>
+<p>&lt;Inciso CONDICIONALMENTE exequible&gt; Los establecimientos de reclusi&oacute;n deben reunir condiciones de seguridad y austeridad propios de los establecimientos administrados por el Inpec.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow136()">Jurisprudencia Vigencia</a></div>
+<table id="Table136" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>La pena podr&aacute; cumplirse en el exterior.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow137()">Jurisprudencia Vigencia</a></div>
+<table id="Table137" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow138()">Jurisprudencia Vigencia</a></div>
+<table id="Table138" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="31">ART&Iacute;CULO 31. TIEMPO DE PERMANENCIA EN LAS ZONAS DE CONCENTRACI&Oacute;N.</A> &lt;Art&iacute;culo INEXEQUIBLE&gt;</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow139()">Jurisprudencia Vigencia</a></div>
+<table id="Table139" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow140()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table140" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO VII">CAPITULO VII. </A></p>
+<p class="centrado"><span class="b_aj">INSTITUCIONES PARA LA EJECUCI&Oacute;N DE LA PRESENTE LEY. </span></p>
+<p><B><A name="32">ART&Iacute;CULO 32. <span class="i_aj">COMPETENCIA FUNCIONAL DE LOS MAGISTRADOS DE LOS TRIBUNALES SUPERIORES DE DISTRITO JUDICIAL EN MATERIA DE JUSTICIA Y LA PAZ.</span></A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#28" >28</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Adem&aacute;s de las competencias establecidas en otras leyes, los Tribunales Superiores de Distrito Judicial designados por el Consejo Superior de la Judicatura ser&aacute;n competentes para adelantar la etapa de juzgamiento de los procesos de los que trata la presente ley. </p>
+<p>El juzgamiento en los procesos a los que se refiere la presente ley, en cada una de las fases del procedimiento, se llevar&aacute; a cabo por las siguientes autoridades judiciales: </p>
+<p>1. Los Magistrados con funciones de control de garant&iacute;as. </p>
+<p>2. Los Magistrados con funciones de conocimiento de las salas de Justicia y Paz de los Tribunales Superiores de Distrito Judicial. </p>
+<p>3. Los jueces con funciones de ejecuci&oacute;n de sentencias de las salas de Justicia y Paz de los Tribunales Superiores de Distrito Judicial, quienes estar&aacute;n a cargo de vigilar el cumplimiento de las penas y de las obligaciones impuestas a los condenados, de acuerdo con la distribuci&oacute;n de trabajo que disponga el Consejo Superior de la Judicatura en cada una de las salas de Justicia y Paz. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> &lt;Aparte tachado INEXEQUIBLE y aparte subrayado CONDICIONALMENTE exequible&gt; El Consejo Superior de la Judicatura adoptar&aacute; las decisiones conducentes y proveer&aacute; los cargos que sean necesarios para garantizar que las funciones de las autoridades judiciales mencionadas en el presente art&iacute;culo, sean ejercidas por magistrados diferentes. <U>La Sala Plena de la Corte Suprema de Justicia proveer&aacute; los cargos de magistrados de Tribunal Superior de Distrito Judicial a los que se refiere esta ley a partir de las listas enviadas por la Sala Administrativa del Consejo Superior de la Judicatura</U>, <S><span class="b_aj">las cuales ser&aacute;n elaboradas de acuerdo con el procedimiento se&ntilde;alado en el art&iacute;culo <A href="ley_0270_1996_pr002.html#53" >53</A> de la Ley 270 de 1996</span></S>. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow141()">Jurisprudencia Vigencia</a></div>
+<table id="Table141" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow142()">Notas de Vigencia</a></div>
+<table id="Table142" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow143()">Jurisprudencia Vigencia</a></div>
+<table id="Table143" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow144()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table144" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="33">ART&Iacute;CULO 33. UNIDAD NACIONAL DE FISCAL&Iacute;A PARA LA JUSTICIA Y LA PAZ.</A> Cr&eacute;ase la Unidad Nacional de Fiscal&iacute;a para la Justicia y la Paz, delegada ante los Tribunales Superiores de Distrito Judicial, con competencia nacional e integrada en la forma que se se&ntilde;ala en la presente ley.</p>
+<p>Esta unidad ser&aacute; la responsable de adelantar las diligencias que por raz&oacute;n de su competencia, le corresponden a la Fiscal&iacute;a General de la Naci&oacute;n, en los procedimientos establecidos en la presente ley.</p>
+<p>La Unidad Nacional de Fiscal&iacute;a para la Justicia y la Paz tendr&aacute; el apoyo permanente de una unidad especial de polic&iacute;a judicial, conformada por miembros de las autoridades que corresponda, con dedicaci&oacute;n exclusiva, permanente y con competencia en todo el territorio nacional.</p>
+<p>Adicionar a la planta de cargos de la Fiscal&iacute;a General de la Naci&oacute;n, para el a&ntilde;o 2005 establecida en el art&iacute;culo transitorio <A href="ley_0938_2004.html#1" >1</A>&deg; de la Ley 938 de 2004, los siguientes cargos:</p>
+<p>150 Investigador Criminal&iacute;stico VII</p>
+<p>15 Secretario IV</p>
+<p>15 Asistente Judicial IV</p>
+<p>20 Conductor III</p>
+<p>40 Escolta III</p>
+<p>15 Asistente de Investigaci&oacute;n Criminal&iacute;stica IV</p>
+<p>20 Asistente de Fiscal II.</p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> La Fiscal&iacute;a General de la Naci&oacute;n destacar&aacute; de su planta de personal, para conformar la Unidad Nacional de Fiscal&iacute;a para la Justicia y la Paz, los siguientes cargos: 20 Fiscal Delegado ante Tribunal</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow145()">Jurisprudencia Vigencia</a></div>
+<table id="Table145" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="34">ART&Iacute;CULO 34. DEFENSOR&Iacute;A P&Uacute;BLICA.</A> El Estado garantizar&aacute; a imputados, acusados y condenados el ejercicio del derecho de defensa, mediante los mecanismos de la Defensor&iacute;a P&uacute;blica y en los t&eacute;rminos se&ntilde;alados en la ley.</p>
+<p>&lt;Aparte tachado INEXEQUIBLE&gt; La Defensor&iacute;a del Pueblo <span class="i_aj">asistir&aacute;</span> a las v&iacute;ctimas en el ejercicio de sus derechos <U>y en el marco de la</U><S><B> presente </B></S><U>ley</U>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow146()">Jurisprudencia Vigencia</a></div>
+<table id="Table146" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="35">ART&Iacute;CULO 35. PROCURADUR&Iacute;A JUDICIAL PARA LA JUSTICIA Y LA PAZ.</A> El Procurador General de la Naci&oacute;n crear&aacute;, para los efectos de la presente ley, una Procuradur&iacute;a Judicial para la Justicia y la Paz, con competencia nacional, para el cumplimiento de sus funciones constitucionales y legales.</p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="36">ART&Iacute;CULO 36. PARTICIPACI&Oacute;N DE LAS ORGANIZACIONES SOCIALES DE ASISTENCIA A LAS V&Iacute;CTIMAS.</A> Para el cumplimiento de lo previsto en la presente ley, la Procuradur&iacute;a General de la Naci&oacute;n, <U>impulsar&aacute;</U> mecanismos para la participaci&oacute;n de las organizaciones sociales para la <U>asistencia</U> a las v&iacute;ctimas.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow147()">Jurisprudencia Vigencia</a></div>
+<table id="Table147" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO VIII">CAPITULO VIII. </A></p>
+<p class="centrado"><span class="b_aj">DERECHOS DE LAS V&Iacute;CTIMAS FRENTE A LA ADMINISTRACI&Oacute;N DE JUSTICIA. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="37">ART&Iacute;CULO 37. DERECHOS DE LAS V&Iacute;CTIMAS.</A> El Estado garantizar&aacute; el acceso de las v&iacute;ctimas a la administraci&oacute;n de justicia. En desarrollo de lo anterior, las v&iacute;ctimas tendr&aacute;n derecho:</p>
+<p>38.1 &lt;sic&gt; Recibir todo el procedimiento un trato humano digno.</p>
+<p>38.2 &lt;sic&gt; A la protecci&oacute;n de su intimidad y garant&iacute;a de su seguridad, la de sus familiares y testigos a favor, <U>cuando quiera que resulten amenazadas</U>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow148()">Jurisprudencia Vigencia</a></div>
+<table id="Table148" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.3 &lt;sic&gt; &lt;Aparte subrayado CONDICIONALMENTE exequible&gt; A una pronta e integral reparaci&oacute;n de los da&ntilde;os sufridos, <U>a cargo del autor o part&iacute;cipe del delito</U>.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow149()">Jurisprudencia Vigencia</a></div>
+<table id="Table149" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.4 &lt;sic&gt; A ser o&iacute;das y que se les <U>facilite</U> el aporte de pruebas.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow150()">Jurisprudencia Vigencia</a></div>
+<table id="Table150" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.5 &lt;sic&gt; &lt;Aparte subrayado CONDICIONALMENTE exequible&gt; A recibir desde el primer contacto con las autoridades <U>y en los t&eacute;rminos establecidos en el C&oacute;digo de Procedimiento Penal</U>, informaci&oacute;n pertinente para la protecci&oacute;n de sus intereses; y conocer la verdad de los hechos que conforman las circunstancias del delito del cual han sido v&iacute;ctimas.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow151()">Jurisprudencia Vigencia</a></div>
+<table id="Table151" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.6 &lt;sic&gt; A ser informadas sobre la decisi&oacute;n <U>definitiva</U> relativa a la persecuci&oacute;n penal y a interponer los recursos cuando ello hubiere lugar.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow152()">Jurisprudencia Vigencia</a></div>
+<table id="Table152" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.7 &lt;sic&gt; A ser asistidas <U>durante el juicio</U> por un abogado de confianza o por la Procuradur&iacute;a Judicial de que trata la presente ley.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow153()">Jurisprudencia Vigencia</a></div>
+<table id="Table153" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>38.8 &lt;sic&gt; A recibir asistencia integral para su recuperaci&oacute;n.</p>
+<p>38.9 &lt;sic&gt; A ser asistidas gratuitamente por un traductor o int&eacute;rprete, en el evento de no conocer el idioma, o de no poder percibir el lenguaje por los &oacute;rganos de los sentidos.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow154()">Notas del Editor</a></div>
+<table id="Table154" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow155()">Jurisprudencia Vigencia</a></div>
+<table id="Table155" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="38">ART&Iacute;CULO 38. PROTECCI&Oacute;N A V&Iacute;CTIMAS Y TESTIGOS.</A> Los funcionarios a los que se refiere esta ley adoptar&aacute;n las medidas adecuadas y todas las acciones pertinentes para proteger la seguridad, el bienestar f&iacute;sico y psicol&oacute;gico, la dignidad y la vida privada de las v&iacute;ctimas y los testigos, as&iacute; como, la de las dem&aacute;s partes del proceso.</p>
+<p>Para ello se tendr&aacute;n en cuenta todos los factores pertinentes, incluidos la edad, el g&eacute;nero y la salud, as&iacute; como la &iacute;ndole del delito, en particular cuando este entra&ntilde;e violencia sexual, irrespeto a la igualdad de g&eacute;nero o violencia contra ni&ntilde;os y ni&ntilde;as.</p>
+<p>Se dar&aacute; capacitaci&oacute;n especial a los funcionarios que trabajan con este tipo de v&iacute;ctimas.</p>
+<p>Estas medidas no podr&aacute;n redundar en perjuicio de los derechos del acusado o de un juicio justo e imparcial, ni ser&aacute;n incompatibles con estos.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow156()">Notas del Editor</a></div>
+<table id="Table156" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow157()">Jurisprudencia Vigencia</a></div>
+<table id="Table157" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="39">ART&Iacute;CULO 39. EXCEPCI&Oacute;N A LA PUBLICIDAD EN EL JUICIO.</A> Como excepci&oacute;n al principio del car&aacute;cter p&uacute;blico de las audiencias de juzgamiento, el Tribunal Superior del Distrito judicial, a fin de proteger a las v&iacute;ctimas, los testigos, o a un acusado, podr&aacute; ordenar que una parte del juicio se celebre a puerta cerrada. Podr&aacute; ordenar la pr&aacute;ctica de testimonio a trav&eacute;s del sistema de audiovideo para permitir su contradicci&oacute;n y confrontaci&oacute;n por las partes.</p>
+<p>En particular, se aplicar&aacute;n estas medidas respecto de v&iacute;ctimas de agresi&oacute;n sexual o de ni&ntilde;os, ni&ntilde;as y adolescentes que sean v&iacute;ctimas o testigo.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow158()">Jurisprudencia Vigencia</a></div>
+<table id="Table158" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="40">ART&Iacute;CULO 40. OTRAS MEDIDAS DE PROTECCI&Oacute;N DURANTE EL PROCESO.</A> Cuando la publicidad de elementos materiales probatorios, evidencia f&iacute;sica o informaci&oacute;n legalmente obtenida entra&ntilde;e peligro grave para la seguridad de un testigo o de su familia, el Fiscal deber&aacute; abstenerse de presentarlos en cualquier diligencia anterior al juicio. En su reemplazo har&aacute; un resumen de dichos elementos de conocimiento. En ning&uacute;n caso, esas medidas podr&aacute;n redundar en perjuicio de los derechos del acusado o de un juicio justo e imparcial, ni ser&aacute;n incompatibles con estos.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow159()">Jurisprudencia Vigencia</a></div>
+<table id="Table159" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="41">ART&Iacute;CULO 41. ATENCI&Oacute;N A NECESIDADES ESPECIALES.</A> Tanto los &oacute;rganos judiciales como las entidades de apoyo t&eacute;cnico y la Procuradur&iacute;a Judicial para la Justicia y la Paz, tendr&aacute;n en cuenta las necesidades especiales de las mujeres, de las ni&ntilde;as, ni&ntilde;os, personas mayores de edad o con discapacidad que participen en el proceso.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow160()">Jurisprudencia Vigencia</a></div>
+<table id="Table160" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p class="centrado"><a class="bookmarkaj" name="CAPITULO IX">CAPITULO IX. </A></p>
+<p class="centrado"><span class="b_aj">DERECHO A LA REPARACI&Oacute;N DE LAS V&Iacute;CTIMAS. </span></p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="42">ART&Iacute;CULO 42. DEBER GENERAL DE REPARAR.</A> Los miembros de los grupos armados que resulten beneficiados con las disposiciones previstas en esta ley tienen el deber de reparar a las v&iacute;ctimas de aquellas conductas punibles por las que fueren condenados mediante sentencia judicial.</p>
+<p>Igualmente, cuando no se haya logrado individualizar al sujeto activo pero se compruebe el da&ntilde;o y el nexo causal con las actividades del Grupo Armado Ilegal Beneficiario por las disposiciones de la presente ley, el Tribunal directamente o por remisi&oacute;n de la Unidad de Fiscal&iacute;a, ordenar&aacute; la reparaci&oacute;n a cargo del Fondo de Reparaci&oacute;n.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow161()">Notas de Vigencia</a></div>
+<table id="Table161" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow162()">Jurisprudencia Vigencia</a></div>
+<table id="Table162" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="43">ART&Iacute;CULO 43. REPARACI&Oacute;N.</A> El Tribunal Superior de Distrito Judicial al proferir sentencia, ordenar&aacute; la reparaci&oacute;n a las v&iacute;ctimas y fijar&aacute; las medidas pertinentes.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow163()">Notas de Vigencia</a></div>
+<table id="Table163" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow164()">Jurisprudencia Vigencia</a></div>
+<table id="Table164" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p><B><A name="44">ART&Iacute;CULO 44. <span class="i_aj">ACTOS DE CONTRIBUCI&Oacute;N A LA REPARACI&Oacute;N INTEGRAL.</span></A> </B>&lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#29" >29</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Al momento de emitir sentencia como consecuencia del procedimiento excepcional de que trata la presente ley, la Sala de Conocimiento podr&aacute; ordenar al postulado llevar a cabo cualquiera de lo siguientes actos de contribuci&oacute;n a la reparaci&oacute;n integral: </p>
+<p>1. La declaraci&oacute;n p&uacute;blica que restablezca la dignidad de la v&iacute;ctima y de las personas vinculadas con ella. </p>
+<p>2. El reconocimiento p&uacute;blico de responsabilidad, la declaraci&oacute;n p&uacute;blica de arrepentimiento y el compromiso de no incurrir en conductas punibles. </p>
+<p>3. La participaci&oacute;n en los actos simb&oacute;licos de resarcimiento y redignificaci&oacute;n de las v&iacute;ctimas a los que haya lugar de conformidad con los programas que sean ofrecidos, para tal efecto. </p>
+<p>4. La colaboraci&oacute;n eficaz para la localizaci&oacute;n de personas secuestradas o desaparecidas y la localizaci&oacute;n de los cad&aacute;veres de las v&iacute;ctimas, de los que tenga conocimiento.</p>
+<p>5. Llevar a cabo acciones de servicio social. </p>
+<p><span class="b_aj">PAR&Aacute;GRAFO.</span> La libertad a prueba estar&aacute; sujeta a la ejecuci&oacute;n de los actos de contribuci&oacute;n a la reparaci&oacute;n integral que hayan sido ordenados en la sentencia. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow165()">Notas de Vigencia</a></div>
+<table id="Table165" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow166()">Jurisprudencia Vigencia</a></div>
+<table id="Table166" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow167()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table167" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="45">ART&Iacute;CULO 45. SOLICITUD DE REPARACI&Oacute;N.</A> Las v&iacute;ctimas de los grupos armados al margen de la ley pueden obtener reparaci&oacute;n acudiendo al Tribunal Superior de Distrito judicial, en relaci&oacute;n con los hechos que sean de su conocimiento.</p>
+<p>Nadie podr&aacute; recibir dos veces reparaci&oacute;n por el mismo concepto.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow168()">Notas de Vigencia</a></div>
+<table id="Table168" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow169()">Jurisprudencia Vigencia</a></div>
+<table id="Table169" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>Decreto 1290 de 2008</p>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="46">ART&Iacute;CULO 46. RESTITUCI&Oacute;N.</A> &lt;Art&iacute;culo modificado por el art&iacute;culo <A href="ley_1592_2012.html#30" >30</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; La restituci&oacute;n jur&iacute;dica y material de las tierras a los despojados y desplazados se llevar&aacute; a cabo mediante el proceso establecido en la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011 y las normas que la modifiquen, sustituyan o adicionen. </p>
+<p>Con el objeto de integrar las medidas de justicia transicional, no habr&aacute; restituci&oacute;n directa en el desarrollo de los procesos judiciales de que trata la presente ley. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow170()">Notas de Vigencia</a></div>
+<table id="Table170" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow171()">Jurisprudencia Vigencia</a></div>
+<table id="Table171" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow172()">Legislaci&oacute;n Anterior</a></div>
+<table id="Table172" class="caja_vja_la" cellPadding=10 width="100%"></table>
+<p><B><A name="46A">ART&Iacute;CULO 46A. <U><span class="i_aj">DE LOS POSTULADOS EXTRADITADOS</span></U><span class="i_aj">.</span></A> </B>&lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#31" >31</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Para contribuir a la efectividad del derecho a la justicia, el Estado colombiano promover&aacute; la adopci&oacute;n de medidas conducentes a facilitar la participaci&oacute;n en los procesos judiciales de los postulados que se encuentren en jurisdicci&oacute;n extranjera por <U>efecto de extradici&oacute;n concedida</U>. Para ello, el Estado debe procurar la adopci&oacute;n de medidas conducentes a la colaboraci&oacute;n de estos postulados con la administraci&oacute;n de justicia, a trav&eacute;s de testimonios dirigidos a esclarecer hechos y conductas cometidas con ocasi&oacute;n y en desarrollo del conflicto armado interno. </p>
+<p>En particular, se deben adoptar medidas para que <U>los postulados extraditados </U>revelen los motivos y las circunstancias en que se cometieron las conductas investigadas y, en caso de fallecimiento o desaparici&oacute;n, la suerte que corri&oacute; la v&iacute;ctima. </p>
+<p>Entre estas medidas se podr&aacute;n promover la transmisi&oacute;n de las diligencias que se realicen con los postulados, garantizar medidas de protecci&oacute;n para las familias de estos, as&iacute; como todas aquellas que conduzcan a una materializaci&oacute;n efectiva de los derechos de las v&iacute;ctimas. </p>
+<p>Para contribuir a la efectividad del derecho a la reparaci&oacute;n integral, se deben adoptar medidas tendientes a facilitar que los bienes entregados, ofrecidos o denunciados <U>por los postulados extraditados</U> sean incautados con destino al Fondo para la Reparaci&oacute;n de las V&iacute;ctimas de que trata la presente ley, o a la Unidad Administrativa Especial de Gesti&oacute;n de Restituci&oacute;n de Tierras Despojadas, seg&uacute;n corresponda. Para el cumplimiento de esta medida, en el marco de los diferentes acuerdos de cooperaci&oacute;n judicial internacional, la Fiscal&iacute;a General de la Naci&oacute;n realizar&aacute; las labores de investigaci&oacute;n necesarias para la identificaci&oacute;n y alistamiento de los bienes de conformidad con lo establecido en el art&iacute;culo <A href="ley_0975_2005.html#17B" >17B</A> de la presente ley, as&iacute; como para la identificaci&oacute;n y persecuci&oacute;n de bienes ubicados en el exterior.</p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow173()">Notas de Vigencia</a></div>
+<table id="Table173" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<div><a class="caja_vja_encabezado" href="javascript:insRow174()">Jurisprudencia Vigencia</a></div>
+<table id="Table174" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p><a class="bookmarkaj" name="46B">ART&Iacute;CULO 46B. SANEAMIENTO JUR&Iacute;DICO DE BIENES.</A> &lt;Art&iacute;culo adicionado por el art&iacute;culo <A href="ley_1592_2012.html#32" >32</A> de la Ley 1592 de 2012. El nuevo texto es el siguiente:&gt; Con el fin de contribuir a la satisfacci&oacute;n del derecho de las v&iacute;ctimas a la reparaci&oacute;n integral, las asambleas departamentales y los concejos municipales o distritales implementar&aacute;n programas de condonaci&oacute;n y compensaci&oacute;n de los impuestos que afecten los inmuebles destinados a la reparaci&oacute;n o restituci&oacute;n <U>en el marco de la Ley <A href="ley_1448_2011.html#Inicio" >1448</A> de 2011</U>. En caso de que sean condonadas deudas en virtud del presente art&iacute;culo, los departamentos, municipios o distritos no podr&aacute;n ser penalizados, ser objeto de ning&uacute;n tipo de sanci&oacute;n o ser evaluados de forma negativa para la obtenci&oacute;n de cr&eacute;ditos, con motivo de una reducci&oacute;n en el recaudo tributario respectivo. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow175()">Jurisprudencia Vigencia</a></div>
+<table id="Table175" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<p>As&iacute; mismo, se entender&aacute; condonada la cartera morosa de servicios p&uacute;blicos domiciliarios y se levantar&aacute;n los grav&aacute;menes que hayan sido constituidos para la obtenci&oacute;n de cr&eacute;ditos con el sector financiero por parte de un desmovilizado, sin perjuicio de que se mantenga la obligaci&oacute;n de pagar dichos cr&eacute;ditos en cabeza de este. </p>
+<div><a class="caja_vja_encabezado" href="javascript:insRow176()">Notas de Vigencia</a></div>
+<table id="Table176" class="caja_vja_v" cellPadding=10 width="100%"></table>
+<a href="ley_0975_2005.html#top" title="Ir al inicio" style="white-space:nowrap">
+<img src="../images/up_arrow.jpg" width="16" height="16" align="left" alt="Ir al inicio" border="0"/>
+</a>
+<p style="text-align:center;"><a class=antsig href="ley_0975_2005_pr001.html">Siguiente</a></p>
+<p></p>
+<!--Fin documento-->
+		<div id="logo_aj">
+			<div><img src="../images/compiladopor.gif" width="100" height="25" alt="logoaj"/></div>
+			<div>Disposiciones analizadas por Avance Jur&iacute;dico Casa Editorial S.A.S.©<br />
+			"Leyes desde 1992 - Vigencia Expresa y Sentencias de Constitucionalidad"<br />
+			ISSN [1657-6241 (En linea)]<br />
+			&Uacute;ltima actualizaci&oacute;n: 30 de noviembre de 2026 - (Diario Oficial No. 53.698 - 22 de noviembre de 2026)<br />
+			<p>Las notas de vigencia, concordancias, notas del editor, forma de presentación y disposición de la compilación están protegidas por las normas sobre derecho de autor. En relación con estos valores jurídicos agregados, se encuentra prohibido por la normativa vigente su aprovechamiento en publicaciones similares y con fines comerciales, incluidas -pero no únicamente- la copia, adaptación, transformación, reproducción, utilización y divulgación masiva, así como todo otro uso prohibido expresamente por la normativa sobre derechos de autor, que sea contrario a la normativa sobre promoción de la competencia o que requiera autorización expresa y escrita de los autores y/o de los titulares de los derechos de autor. En caso de duda o solicitud de autorización puede comunicarse al teléfono 617-0729 en Bogotá, extensión 101. El ingreso a la página supone la aceptación sobre las normas de uso de la información aquí contenida. <p/>
+			
+			</div>
+		</div>
+	</div>
+</BODY>
+</HTML>
