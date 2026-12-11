@@ -74,6 +74,15 @@
   .pd-riesgo p { margin:0; color:#3d2a14; }
   @media (max-width: 991.98px) { .pd-ejemplos { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 575.98px) { .pd-ejemplos { grid-template-columns:1fr; } .pd-porque, .pd-riesgo { flex-direction:column; } }
+  .pd-auto { background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.2rem 1.1rem; margin-top:.9rem; }
+  .pd-auto summary { cursor:pointer; font-weight:800; color:#0b2d50; padding:.7rem 0; }
+  .pd-auto dl { margin:0 0 .9rem; }
+  .pd-bien { border-top:1px solid #eef2f6; padding:.8rem 0; }
+  .pd-bien:first-of-type { border-top:0; padding-top:0; }
+  .pd-bien b { display:block; color:#0b2d50; }
+  .pd-bien small { color:#56687a; }
+  .pd-bien p { margin:.3rem 0; font-size:.92rem; }
+  .pd-vacio { color:#56687a; font-size:.92rem; margin:0; }
   .pd-marco ul { columns:2; column-gap:2rem; padding-left:1.1rem; margin-bottom:.6rem; }
   .pd-marco li { break-inside:avoid; margin-bottom:.4rem; font-size:.92rem; }
   @media (max-width: 575.98px) { .pd-marco ul { columns:1; } .pd-flow-5 { grid-template-columns:1fr; } }
@@ -129,6 +138,7 @@
     <button type="button" role="tab" id="tab-declara" aria-controls="p-declara" aria-selected="false" tabindex="-1" data-tab="declara"><i class="bi bi-diagram-3" aria-hidden="true"></i> Cómo se declara</button>
     <button type="button" role="tab" id="tab-solicitud" aria-controls="p-solicitud" aria-selected="false" tabindex="-1" data-tab="solicitud"><i class="bi bi-ui-checks" aria-hidden="true"></i> Qué presentar</button>
     <button type="button" role="tab" id="tab-proteccion" aria-controls="p-proteccion" aria-selected="false" tabindex="-1" data-tab="proteccion"><i class="bi bi-shield-check" aria-hidden="true"></i> Protección</button>
+    <button type="button" role="tab" id="tab-bienes" aria-controls="p-bienes" aria-selected="false" tabindex="-1" data-tab="bienes"><i class="bi bi-award" aria-hidden="true"></i> Bienes del Distrito</button>
   </div></div>
 </nav>
 
@@ -156,6 +166,17 @@
       <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="22" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><circle cx="35" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><path d="M14 40c1-6 5-9 8-9s7 3 8 9M27 40c1-6 5-9 8-9s7 3 8 9" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Representatividad</b><span>¿Refleja la memoria y la identidad de una comunidad del Distrito?</span></li>
     </ul>
     <p class="pd-note">Un bien puede reunir todos o algunos de estos criterios ({{ art("8.2.1.3", "art. 8.2.1.3") }}). La valoración tiene en cuenta también el contexto en que se produjeron los documentos: quién los produjo, en qué época y su relación con procesos del Distrito, como la organización social, el desarrollo urbano o la memoria histórica.</p>
+    <details class="pd-auto mb-3">
+      <summary>Haga una primera autoevaluación: ¿cuándo es alto cada criterio?</summary>
+      <dl class="pd-rows">
+        <div><dt>Antigüedad</dt><dd>Se remonta a la época colonial o republicana, o a procesos históricos del siglo XIX o de comienzos del XX.</dd></div>
+        <div><dt>Autoría</dt><dd>Lo produjo una entidad, persona o familia de reconocida relevancia histórica, con impacto directo en la vida del Distrito.</dd></div>
+        <div><dt>Constitución del bien</dt><dd>Tiene atributos sobresalientes: pergaminos, sellos, caligrafías históricas, iluminaciones o encuadernaciones artesanales.</dd></div>
+        <div><dt>Estado de conservación</dt><dd>Presenta deterioro grave o riesgo inminente de pérdida, y la protección especial puede evitarlo.</dd></div>
+        <div><dt>Representatividad</dt><dd>Documenta de manera única procesos sociales, culturales, organizativos o de vulneración de derechos de una comunidad del Distrito.</dd></div>
+      </dl>
+      <p class="small text-muted">Un nivel medio o bajo en un criterio no descarta el bien: puede destacarse en otros. La valoración la hace el Consejo con el análisis de cada caso.</p>
+    </details>
     <h3 class="h6 fw-bold mb-2" style="color:#0b2d50">¿Su archivo podría ser candidato?</h3>
     <ul class="pd-ejemplos">
       <li><i class="bi bi-people" aria-hidden="true"></i><span>Archivos de organizaciones sociales y de procesos de gestión comunitaria.</span></li>
@@ -227,10 +248,34 @@
         <div><dt>Intervención y restauración</dt><dd>Requiere autorización previa y la dirigen profesionales idóneos. Las intervenciones menores o de primeros auxilios no la requieren.</dd></div>
         <div><dt>Salida temporal del país</dt><dd>Solo para fines probatorios, procesos técnicos o exposiciones culturales, con autorización y por un máximo de dos años.</dd></div>
         <div><dt>Bienes públicos</dt><dd>Son inalienables, imprescriptibles e inembargables, y su custodia no puede contratarse con terceros.</dd></div>
+        <div><dt>Acceso y divulgación</dt><dd>Declarar un archivo no significa cerrarlo: el plan especial contempla su apropiación social y su divulgación, y la solicitud informa cómo se puede consultar, directamente o mediante reproducciones ({{ art("8.2.4.2", "arts. 8.2.4.2") }} y {{ art("8.2.3.2", "8.2.3.2") }}).</dd></div>
         <div><dt>Bienes privados</dt><dd>La declaratoria no limita la propiedad, pero la venta debe informarse a la autoridad en seis meses; de lo contrario, se pierde la declaratoria.</dd></div>
       </dl>
     </div>
-    <p class="pd-note mb-0">Si el documento se relaciona con violaciones a los derechos humanos o al DIH, se aplican además las medidas para los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos</a>.</p>
+    <p class="pd-note mb-0">Los archivos sobre violaciones a los derechos humanos y al DIH son esenciales para el derecho a la verdad de las víctimas y para la memoria de la ciudad. Si el documento se relaciona con estos hechos, se aplican además las medidas de protección de los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos</a>, que la declaratoria no reemplaza.</p>
+  </section>
+
+  <section class="pd-sec pd-panel" id="p-bienes" role="tabpanel" aria-labelledby="tab-bienes" data-panel="bienes">
+    <h2>Bienes del Distrito</h2>
+    <p class="sub">La Lista Indicativa de Candidatos y el registro de bienes declarados del Distrito, con el acto administrativo de cada uno ({{ art("8.2.3.1", "arts. 8.2.3.1") }} y {{ art("8.2.2.4", "8.2.2.4") }}).</p>
+    <div class="row g-3">
+      {% for clave, titulo, vacio in [('bic_declarado', 'Bienes declarados BIC-CDA', 'Aquí se publicarán los bienes que el Alcalde declare, con su acto administrativo.'),
+                                      ('licbic', 'Lista Indicativa de Candidatos (LICBIC-CDA)', 'Aquí se publicarán los bienes incluidos en la lista, con su acto administrativo.')] %}
+      <div class="col-lg-6"><div class="pd-card">
+        <h3><i class="bi {{ 'bi-award' if clave == 'bic_declarado' else 'bi-list-ol' }} me-1" aria-hidden="true"></i>{{ titulo }}</h3>
+        {% for d in (bienes or {}).get(clave, []) %}
+        <div class="pd-bien" id="doc-{{ d.id }}">
+          <b>{{ d.titulo }}</b>
+          {% if d.fecha or d.anio %}<small>{{ d.fecha.strftime('%d/%m/%Y') if d.fecha else d.anio }}</small>{% endif %}
+          {% if d.resumen %}<p>{{ d.resumen }}</p>{% endif %}
+          {% if d.archivo_nombre %}<a class="small" href="{{ url_for('documento_publicacion', pub_id=d.id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Acto administrativo (PDF)<span class="visually-hidden"> de {{ d.titulo }} (abre en una pestaña nueva)</span></a>{% elif d.enlace %}<a class="small" href="{{ d.enlace }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Acto administrativo<span class="visually-hidden"> de {{ d.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
+        </div>
+        {% else %}
+        <p class="pd-vacio">{{ vacio }}</p>
+        {% endfor %}
+      </div></div>
+      {% endfor %}
+    </div>
   </section>
 
   <div class="pd-riesgo mt-4" role="note">
@@ -275,7 +320,9 @@
       });
     });
     // Acepta «#declara» y también «#p-declara» (los enlaces del buscador llevan al panel de la sección).
-    show(location.hash.replace(/^#(p-)?/, ''));
+    var destino = location.hash.replace(/^#(p-)?/, '');
+    show(/^doc-\d+$/.test(destino) ? 'bienes' : destino);
+    if (/^doc-\d+$/.test(destino)) { var el = document.getElementById(destino); if (el) el.scrollIntoView(); }
   })();
 </script>
 {% endblock %}
