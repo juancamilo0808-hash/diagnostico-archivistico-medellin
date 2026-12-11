@@ -990,7 +990,7 @@ def patrimonio_documental():
     ids = {t.norma: t.id for t in TextoNorma.query.filter(
         TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
                                                             'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
-                                                            'Resolución 031 de 2017'])).all()}
+                                                            'Resolución 031 de 2017', 'Ley 1448 de 2011'])).all()}
     return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'),
                            bienes=_documentos_de(list(PUB_BIC)))
 
