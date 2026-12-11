@@ -528,16 +528,6 @@ NORMATIVIDAD=[
         "web": "https://centrodememoriahistorica.gov.co/wp-content/uploads/2022/09/PROTOCOLO_2022.pdf",
         "pdf": "",
         "nivel": 6
-    },
-    {
-        "categoria": "Cartilla del Ministerio de las Culturas · 2024",
-        "titulo": "Cartilla de los Bienes de Interés Cultural",
-        "descripcion": "Explica el régimen de los bienes de interés cultural: declaratoria y revocatoria, instrumentos de gestión y protección, obligaciones de propietarios y custodios, y sanciones.",
-        "estado": "Vigente",
-        "icono": "bi-book-half",
-        "web": "https://mincultura.gov.co/despacho/Documents/oficina-asesora-juridica/CARTILLA%20DE%20LOS%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%202024.pdf",
-        "pdf": "",
-        "nivel": 6
     }
 ]
 
@@ -553,7 +543,6 @@ _TEMAS_DE_NORMA = {
     'Decreto 1080 de 2015': ('bic', 'ddhh'),
     'Acuerdo No. 001 de 2024': ('bic', 'ddhh'),
     'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': ('bic',),
-    'Cartilla de los Bienes de Interés Cultural': ('bic',),
     'Ley 1448 de 2011': ('ddhh',), 'Ley 975 de 2005': ('ddhh',), 'Ley 1424 de 2010': ('ddhh',),
     'Ley 1957 de 2019': ('ddhh',), 'Ley 2421 de 2024': ('ddhh',), 'Ley 1712 de 2014': ('ddhh',),
     'Decreto 1084 de 2015': ('ddhh',), 'Decreto 4803 de 2011': ('ddhh',), 'Resolución 031 de 2017': ('ddhh',),
