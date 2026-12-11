@@ -1634,7 +1634,7 @@ SDA_ETAPAS_TRD = [
 SDA_TEMAS_NORMALIZACION = [
     ('politica', 'Política de Gestión Documental', 'Guía para formular, aprobar y hacer seguimiento a la política', 'p2'),
     ('pgd', 'Programa de Gestión Documental', 'Lineamiento para elaborar y ejecutar el PGD', 'p5'),
-    ('pinar', 'Plan Institucional de Archivos', 'Modelo de PINAR y su actualización anual', 'p6'),
+    ('pinar', 'Plan Institucional de Archivos', 'Modelo de PINAR y su actualización', 'p6'),
     ('depositos', 'Depósitos y condiciones de almacenamiento', 'Lineamiento de condiciones de depósitos', 'p16'),
     ('trd', 'Tablas de Retención y Valoración Documental', 'Guía de elaboración y presentación de TRD y TVD', 'p25'),
     ('sic', 'Sistema Integrado de Conservación', 'Guía del Plan de Conservación y del Plan de Preservación Digital', 'p40'),
@@ -2376,7 +2376,7 @@ def ficha_entidad(censo_id):
 
 PUB_CATEGORIAS = {
     'acta': {'nombre': 'Actas de sesión', 'singular': 'Acta', 'icono': 'bi-journal-check'},
-    'plan_accion': {'nombre': 'Plan de acción anual', 'singular': 'Plan de acción', 'icono': 'bi-calendar2-check'},
+    'plan_accion': {'nombre': 'Plan de acción', 'singular': 'Plan de acción', 'icono': 'bi-calendar2-check'},
     'informe_semestral': {'nombre': 'Informes semestrales al AGN', 'singular': 'Informe semestral', 'icono': 'bi-clipboard-data'},
     'reglamento': {'nombre': 'Reglamento interno y actos de creación', 'singular': 'Reglamento', 'icono': 'bi-bank'},
     # Bienes del Distrito que la norma obliga a publicar (Acuerdo 001 de 2024, arts. 8.2.3.1 y 8.2.2.4); se muestran en Patrimonio.
@@ -2835,7 +2835,7 @@ def _documentos_de(categorias):
 def documentos_publicos():
     return render_template('documentos_cda.html', grupos=_documentos_de(['plan_accion', 'informe_semestral']),
                            categorias=PUB_CATEGORIAS, titulo='Planes e informes',
-                           descripcion='Plan de acción anual del Consejo e informes semestrales remitidos al Archivo General de la Nación.')
+                           descripcion='Plan de acción del Consejo e informes semestrales remitidos al Archivo General de la Nación.')
 
 
 @app.route('/transparencia/reglamento')
