@@ -67,8 +67,6 @@
   .pd-ejemplos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0 0 .8rem; }
   .pd-ejemplos li { display:flex; gap:.7rem; align-items:flex-start; background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.9rem 1rem; font-size:.92rem; color:#243447; }
   .pd-ejemplos i { font-size:1.3rem; color:#c99a2e; line-height:1.2; }
-  .pd-consejo { border-left:4px solid #c99a2e; }
-  .pd-consejo ul { margin-bottom:0; }
   .pd-riesgo { display:flex; gap:1rem; align-items:flex-start; background:#fff7ec; border:1px solid #f0d3a8; border-radius:18px; padding:1.2rem 1.4rem; }
   .pd-riesgo > i { font-size:1.8rem; color:#b35c00; line-height:1; }
   .pd-riesgo h3 { font-size:1.05rem; font-weight:800; color:#7a3d00; margin:0 0 .35rem; }
@@ -211,39 +209,35 @@
 
   <section class="pd-sec pd-panel" id="p-solicitud" role="tabpanel" aria-labelledby="tab-solicitud" data-panel="solicitud">
     <h2>Qué presentar con la solicitud</h2>
-    <p class="sub">Requisitos para pedir la inclusión del bien en la Lista Indicativa de Candidatos (LICBIC-CDA), primer paso de la declaratoria ({{ art("8.2.3.2", "art. 8.2.3.2") }}).</p>
-    <div class="pd-card pd-consejo pd-card-auto mb-3">
-      <h3><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Antes de postular, documente la historia del archivo</h3>
-      <p>El contexto del bien (quién lo produjo, su historia y su cadena de custodia) es lo que primero se pierde. Reúnalo antes de postular y conserve el orden en que se encuentran los documentos: no los separe ni los reorganice antes de la evaluación.</p>
-    </div>
+    <p class="sub">Todo bien que inicie el proceso de declaratoria debe incluirse antes en la Lista Indicativa de Candidatos (LICBIC-CDA). Quien solicite la inclusión debe acreditar los siguientes requisitos ({{ art("8.2.3.2", "art. 8.2.3.2") }}).</p>
     <div class="row g-3">
       <div class="col-lg-6 d-flex flex-column gap-3">
         <div class="pd-card pd-card-auto"><h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>1. Información del solicitante</h3>
           <ul class="pd-lista-req">
-            <li><b>Persona natural:</b> nombre y copia de la cédula de ciudadanía o de extranjería.</li>
-            <li><b>Persona jurídica:</b> razón social y copia de la cédula de ciudadanía o de extranjería del representante legal. Si es entidad pública, el acta de posesión del representante legal; si es privada, el certificado de existencia y representación legal reciente, expedido por la Cámara de Comercio o la autoridad competente.</li>
-            <li><b>Datos de ubicación:</b> domicilio o dirección, correo electrónico y teléfonos. Si reside fuera del país, debe designar un apoderado en Colombia.</li>
-            <li><b>Calidad en la que actúa:</b> propietario, poseedor, usufructuario, custodio o tercero interesado. El tercero interesado debe contar con la autorización del propietario e indicar su nombre y dirección.</li>
-            <li><b>Propiedad en discusión:</b> si la hay, debe advertirlo en la solicitud e informar cómo se resuelve. Esto no impide la inclusión ni la declaratoria ({{ art("8.2.3.3", "art. 8.2.3.3, parágrafo 4") }}).</li>
+            <li><b>Persona natural:</b> nombre y fotocopia de la cédula de ciudadanía o cédula de extranjería.</li>
+            <li><b>Persona jurídica:</b> razón social; acta de posesión del representante legal de la entidad pública (en el caso de entidades privadas, certificado de existencia y representación expedido por la Cámara de Comercio o la autoridad competente, con fecha de expedición no superior a dos meses); fotocopia de la cédula de ciudadanía o de extranjería del representante legal.</li>
+            <li><b>Datos de ubicación:</b> domicilio o dirección de ubicación, correo electrónico y teléfonos. Si el solicitante reside fuera del país, debe designar un apoderado en Colombia.</li>
+            <li><b>Calidad en la que actúa:</b> manifestación de ser propietario, poseedor, usufructuario, custodio o tercero interesado en la declaratoria del BIC-CDA. Si la solicitud la presenta un tercero interesado, deberá contar con la autorización, nombre y dirección del propietario.</li>
+            <li><b>Propiedad en discusión:</b> si los derechos de propiedad sobre el bien están en discusión, debe advertirse al presentar la solicitud e informar el desarrollo y la decisión final que defina la propiedad, para actualizar la información en el registro de los BIC-CDA. La discusión o el litigio sobre la propiedad no afecta ni condiciona la inclusión ni la declaratoria ({{ art("8.2.3.3", "art. 8.2.3.3, parágrafo 4") }}).</li>
           </ul></div>
         <div class="pd-card pd-card-auto"><h3><i class="bi bi-chat-square-text me-1" aria-hidden="true"></i>3. Razones de la solicitud</h3>
-          <p>Exponer de manera concreta por qué se solicita la inclusión, y analizar y sustentar los criterios de valoración que se atribuyen al bien: antigüedad, autoría, constitución del bien, estado de conservación y representatividad y contextualización sociocultural ({{ art("8.2.1.3", "art. 8.2.1.3") }}).</p></div>
+          <p>El solicitante debe exponer de manera concreta las razones que soportan su solicitud y, específicamente, analizar y sustentar los criterios de valoración atribuidos al bien cuya declaratoria se solicita ({{ art("8.2.1.3", "art. 8.2.1.3") }}).</p></div>
       </div>
       <div class="col-lg-6">
         <div class="pd-card"><h3><i class="bi bi-archive me-1" aria-hidden="true"></i>2. Información del bien</h3>
           <ul class="pd-lista-req">
             <li><b>Identificación:</b> nombre con el que se conoce el bien.</li>
-            <li><b>Localización:</b> departamento, municipio o distrito y dirección exacta donde se encuentra.</li>
-            <li><b>Descripción:</b> fechas extremas, técnica de elaboración, formato, volumen (u horas de grabación) y tamaño o dimensiones. Además:
+            <li><b>Localización:</b> departamento, municipio o distrito y dirección exacta de ubicación del bien.</li>
+            <li><b>Descripción:</b> fechas extremas, técnica de elaboración, formato y volumen del bien (horas de grabación), tamaño o dimensiones. Además, debe indicar:
               <ul>
-                <li><b>Contexto del bien:</b> su historia, el productor o los productores, la historia institucional o reseña biográfica, la historia archivística (cadena de custodia) y la forma en que llegó a su propiedad o tenencia.</li>
-                <li><b>Estado de conservación:</b> tipos y niveles de deterioro (físico, químico o biológico; alto, medio o bajo) y condiciones de almacenamiento.</li>
-                <li><b>Estado de organización y descripción:</b> clasificación y ordenación, nivel de descripción e instrumentos de consulta con que cuenta (guías, catálogos, índices, inventarios u otros).</li>
-                <li><b>Condiciones de acceso:</b> si se puede consultar directamente o mediante servicios reprográficos.</li>
-                <li><b>Documentación asociada:</b> si existen originales, copias o unidades de descripción asociadas al bien, y dónde se encuentran.</li>
+                <li><b>Contexto del bien:</b> la historia de este, el nombre del o los productores, la historia institucional o reseña biográfica, la historia archivística (cadena de custodia) y la forma en que ingresó el bien a su propiedad o tenencia.</li>
+                <li><b>Estado de conservación:</b> si el bien presenta deterioro, los distintos tipos y niveles (físico, químico y biológico; alto, medio o bajo), así como las condiciones de almacenamiento.</li>
+                <li><b>Estado de organización y descripción:</b> el estado de organización (clasificación y ordenación), el nivel de organización y descripción, y los instrumentos de consulta con que cuenta el bien (guías, catálogos, índices, inventarios u otros).</li>
+                <li><b>Condiciones de acceso al bien:</b> su disponibilidad física o mediante servicios reprográficos.</li>
+                <li><b>Existencia y localización de documentación asociada:</b> si existe documentación asociada de originales, copias y unidades de descripción asociadas al bien.</li>
               </ul></li>
-            <li><b>Inventario documental:</b> diligenciado en el Formato Único de Inventario Documental (FUID) del Archivo General de la Nación.</li>
-            <li><b>Material de apoyo:</b> fotos a color que muestren el bien y su estado. Si se trata de documentos grabados en tecnología analógica o digital, indicar si cuenta con los equipos de grabación y reproducción.</li>
+            <li><b>Inventario documental:</b> diligenciado en el Formato Único de Inventario Documental (FUID), normalizado por el Archivo General de la Nación.</li>
+            <li><b>Material de apoyo:</b> documentos e información independiente de su soporte o formato, por ejemplo, fotos a color que permitan visualizar el bien y el estado en que se encuentra. El solicitante debe precisar si cuenta con equipos de grabación y reproducción, que se asocian como parte integral de los documentos, bienes y archivos grabados en tecnología analógica o digital.</li>
           </ul></div>
       </div>
     </div>
