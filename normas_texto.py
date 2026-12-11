@@ -67,6 +67,9 @@ FUENTES_OFICIALES = {
     'Ley 1755 de 2015': [('Ministerio TIC', _MT + 'ley_1755_2015.htm')],
     'Ley 397 de 1997': [('Ministerio TIC', _MT + 'ley_0397_1997.htm'), ('Archivo General de la Nación', _AGN + 'ley-397-de-1997/')],
     'Ley 1185 de 2008': [('Ministerio TIC', _MT + 'ley_1185_2008.htm'), ('Archivo General de la Nación', _AGN + 'ley-1185-de-2008/')],
+    'Constitución Política de Colombia': [('Ministerio TIC', _MT + 'constitucion_politica_1991.htm')],
+    'Resolución 031 de 2017': [('Unidad para las Víctimas', 'https://www.unidadvictimas.gov.co/wp-content/uploads/Documentos/resoluciones/'
+                                                            'RESOLUCI%c3%93N_31_2017.pdf')],
     'Ley 1448 de 2011': [('Ministerio TIC', _MT + 'ley_1448_2011.htm')],
     'Ley 80 de 1989': [('Ministerio TIC', _MT + 'ley_0080_1989.htm'), ('Archivo General de la Nación', _AGN + 'ley-80-de-1989/')],
     'Decreto 1081 de 2015': [('Ministerio TIC', _MT + 'decreto_1081_2015.htm')],
@@ -94,12 +97,17 @@ for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circ
 
 # De los decretos únicos reglamentarios solo se toma la parte que tiene que ver con archivos y gestión de la información.
 FILTROS = {
+    # Con un conjunto se incluyen exactamente esos artículos; con una tupla, los que empiezan por esos prefijos.
+    'Constitución Política de Colombia': frozenset({'8', '15', '20', '23', '70', '71', '72', '74', '209'}),
     'Decreto 1081 de 2015': ('2.1.1.',),
     'Decreto 1083 de 2015': ('2.2.22.',),
     'Decreto 1074 de 2015': ('2.2.2.25.', '2.2.2.26.'),
     'Decreto 1078 de 2015': ('2.2.9.', '2.2.17.'),
 }
 ALCANCES = {
+    'Constitución Política de Colombia': 'Se incluyen los artículos sobre el patrimonio cultural de la Nación (8, 70, 71 y 72), el acceso '
+                                         'a la información y a los documentos públicos (15, 20, 23 y 74) y los principios de la función '
+                                         'administrativa (209).',
     'Decreto 1081 de 2015': 'Se incluye el título que reglamenta la Ley 1712 de 2014: transparencia y acceso a la información pública (artículos 2.1.1).',
     'Decreto 1083 de 2015': 'Se incluye el título del Modelo Integrado de Planeación y Gestión, MIPG (artículos 2.2.22).',
     'Decreto 1074 de 2015': 'Se incluyen los capítulos que reglamentan la protección de datos personales (artículos 2.2.2.25 y 2.2.2.26).',
@@ -109,6 +117,8 @@ ALCANCES = {
 
 def filtrar(norma, articulos):
     prefijos = FILTROS.get(norma)
+    if isinstance(prefijos, frozenset):
+        return [a for a in articulos if a['numero'] in prefijos]
     return [a for a in articulos if a['numero'].startswith(prefijos)] if prefijos else articulos
 
 
@@ -157,6 +167,7 @@ ALIAS = {
     'ley de proteccion de datos': 'Ley 1581 de 2012', 'habeas data': 'Ley 1581 de 2012',
     'decreto unico reglamentario del sector cultura': 'Decreto 1080 de 2015', 'dur cultura': 'Decreto 1080 de 2015',
     'acuerdo unico de la funcion archivistica': 'Acuerdo No. 001 de 2024',
+    'protocolo de gestion documental de los archivos referidos': 'Resolución 031 de 2017',
 }
 
 # Firmas y fórmulas de cierre que quedan pegadas al último artículo.
@@ -408,6 +419,10 @@ def norma_consultada(consulta):
     """Norma que nombra la búsqueda: «ley 594», «Decreto 1080 de 2015», «acuerdo No. 001 de 2024»,
     «ley general de archivos». Devuelve {'tipo', 'numero', 'anio'} o None."""
     plano = _plano(consulta)
+    # «artículo 74 de la Constitución», «Constitución Política»; no «constitución del bien» (criterio de valoración).
+    m = re.search(r'\bconstitucion(?:\s+(?:politica(?:\s+de\s+colombia)?|nacional|de\s+1991))?\b(?!\s+del?\b)', plano)
+    if m:
+        return dict(datos_norma('Constitución Política de Colombia'), resto=plano[:m.start()] + ' ' + plano[m.end():])
     for alias, norma in ALIAS.items():
         if alias in plano:
             return dict(datos_norma(norma), resto=plano.replace(alias, ' '))
@@ -419,6 +434,8 @@ def norma_consultada(consulta):
 
 
 def datos_norma(titulo):
+    if _plano(titulo).startswith('constitucion'):
+        return {'tipo': 'constitucion', 'numero': '1991', 'anio': None}
     m = PATRON_NORMA.search(_plano(titulo))
     return {'tipo': m.group(1), 'numero': str(int(m.group(2))), 'anio': m.group(3)} if m else None
 
@@ -433,6 +450,8 @@ def coincide_norma(titulo, ref):
 
 
 def nombre_norma(ref):
+    if ref['tipo'] == 'constitucion':
+        return 'Constitución Política de Colombia'
     nombres = {'ley': 'Ley', 'decreto': 'Decreto', 'acuerdo': 'Acuerdo', 'resolucion': 'Resolución', 'circular': 'Circular',
                'directiva': 'Directiva', 'ordenanza': 'Ordenanza'}
     return f"{nombres[ref['tipo']]} {ref.get('escrito') or ref['numero']}" + (f" de {ref['anio']}" if ref['anio'] else '')

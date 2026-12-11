@@ -150,7 +150,7 @@ UMBRAL_MEDIO = 75
 
 # Ordenada por jerarquía normativa (nivel 1 = leyes) y, dentro de cada nivel, por año.
 NIVELES_NORMATIVOS = {
-    1: "Leyes",
+    1: "Constitución y leyes",
     2: "Decretos nacionales",
     3: "Acuerdos y resoluciones de autoridades nacionales",
     4: "Normas distritales",
@@ -159,6 +159,16 @@ NIVELES_NORMATIVOS = {
 }
 
 NORMATIVIDAD=[
+    {
+        "categoria": "Constitución",
+        "titulo": "Constitución Política de Colombia",
+        "descripcion": "Protección de las riquezas culturales y del patrimonio cultural de la Nación (artículos 8, 70, 71 y 72), acceso a los documentos públicos y a la información (artículos 15, 20, 23 y 74) y principios de la función administrativa (artículo 209).",
+        "estado": "Vigente",
+        "icono": "bi-bank",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/constitucion_politica_1991.htm",
+        "pdf": "",
+        "nivel": 1
+    },
     {
         "categoria": "Ley",
         "titulo": "Ley 594 de 2000",
@@ -206,6 +216,16 @@ NORMATIVIDAD=[
         "estado": "Fuente normativa oficial",
         "icono": "bi-gear",
         "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm",
+        "pdf": "",
+        "nivel": 3
+    },
+    {
+        "categoria": "Resolución conjunta AGN y CNMH",
+        "titulo": "Resolución 031 de 2017",
+        "descripcion": "Expide y adopta el Protocolo de gestión documental de los archivos referidos a las graves y manifiestas violaciones a los Derechos Humanos e infracciones al Derecho Internacional Humanitario, ocurridas con ocasión del conflicto armado interno.",
+        "estado": "Vigente",
+        "icono": "bi-shield-exclamation",
+        "web": "https://www.unidadvictimas.gov.co/wp-content/uploads/Documentos/resoluciones/RESOLUCI%c3%93N_31_2017.pdf",
         "pdf": "",
         "nivel": 3
     },
@@ -968,7 +988,9 @@ def ayuda():
 def patrimonio_documental():
     # Las citas de artículos de la página llevan al texto del Acuerdo 001 de 2024 y del Decreto 1080 de 2015.
     ids = {t.norma: t.id for t in TextoNorma.query.filter(
-        TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997'])).all()}
+        TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
+                                                            'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
+                                                            'Resolución 031 de 2017'])).all()}
     return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
