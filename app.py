@@ -162,7 +162,7 @@ NORMATIVIDAD=[
     {
         "categoria": "Constitución",
         "titulo": "Constitución Política de Colombia",
-        "descripcion": "Protección de las riquezas culturales y del patrimonio cultural de la Nación (artículos 8, 70, 71 y 72), acceso a los documentos públicos y a la información (artículos 15, 20, 23 y 74) y principios de la función administrativa (artículo 209).",
+        "descripcion": "Norma superior del Estado: protección del patrimonio cultural de la Nación, acceso a la información y a los documentos públicos, y principios de la función administrativa.",
         "estado": "Vigente",
         "icono": "bi-bank",
         "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/constitucion_politica_1991.htm",
