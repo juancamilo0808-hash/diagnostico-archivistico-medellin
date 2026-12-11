@@ -59,6 +59,21 @@
   .pd-lista-req li { margin-bottom:.5rem; font-size:.94rem; }
   .pd-flow-5 { grid-template-columns:repeat(5, minmax(0,1fr)); }
   @media (max-width: 991.98px) { .pd-flow-5 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .pd-porque { display:flex; gap:1rem; align-items:flex-start; background:#0b2d50; color:#fff; border-radius:18px; padding:1.2rem 1.4rem; margin:0 0 1.2rem; }
+  .pd-porque i { font-size:1.8rem; color:#e3b64a; line-height:1; }
+  .pd-porque h3 { color:#fff; font-size:1.05rem; font-weight:800; margin:0 0 .35rem; }
+  .pd-porque p { margin:0; color:rgba(255,255,255,.9); }
+  .pd-ejemplos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0 0 .8rem; }
+  .pd-ejemplos li { display:flex; gap:.7rem; align-items:flex-start; background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.9rem 1rem; font-size:.92rem; color:#243447; }
+  .pd-ejemplos i { font-size:1.3rem; color:#c99a2e; line-height:1.2; }
+  .pd-consejo { border-left:4px solid #c99a2e; }
+  .pd-consejo ul { margin-bottom:0; }
+  .pd-riesgo { display:flex; gap:1rem; align-items:flex-start; background:#fff7ec; border:1px solid #f0d3a8; border-radius:18px; padding:1.2rem 1.4rem; }
+  .pd-riesgo > i { font-size:1.8rem; color:#b35c00; line-height:1; }
+  .pd-riesgo h3 { font-size:1.05rem; font-weight:800; color:#7a3d00; margin:0 0 .35rem; }
+  .pd-riesgo p { margin:0; color:#3d2a14; }
+  @media (max-width: 991.98px) { .pd-ejemplos { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 575.98px) { .pd-ejemplos { grid-template-columns:1fr; } .pd-porque, .pd-riesgo { flex-direction:column; } }
   .pd-marco ul { columns:2; column-gap:2rem; padding-left:1.1rem; margin-bottom:.6rem; }
   .pd-marco li { break-inside:avoid; margin-bottom:.4rem; font-size:.92rem; }
   @media (max-width: 575.98px) { .pd-marco ul { columns:1; } .pd-flow-5 { grid-template-columns:1fr; } }
@@ -122,6 +137,11 @@
   <section class="pd-sec pd-panel" id="p-que" role="tabpanel" aria-labelledby="tab-que" data-panel="que">
     <h2>¿Qué es un BIC-CDA?</h2>
     <p class="sub">Un Bien de Interés Cultural de Carácter Documental Archivístico es una categoría legal especial de bienes del patrimonio cultural de la Nación, de naturaleza documental: documentos de archivo con características y valores de importancia para ese patrimonio, como el histórico, el estético o el simbólico, que la autoridad competente declara oficialmente y que quedan bajo un régimen especial de protección ({{ art("8.2.1.1", "art. 8.2.1.1") }}).</p>
+    <div class="pd-porque">
+      <i class="bi bi-bookmark-heart" aria-hidden="true"></i>
+      <div><h3>¿Para qué declarar un archivo?</h3>
+      <p>Para reconocer que hace parte de la memoria colectiva y protegerlo de su pérdida o dispersión. Una vez declarado, su intervención, su salida del país y su venta quedan sujetas a reglas especiales, y su conservación y divulgación se planean. Para Medellín significa salvaguardar los testimonios de su historia, de sus instituciones y de sus comunidades, para que se puedan investigar, consultar y transmitir.</p></div>
+    </div>
     <div class="row g-3 mb-3">
       <div class="col-md-4"><div class="pd-card"><h3>¿Qué puede ser declarado?</h3><p>Una unidad documental simple, un expediente, una serie, una sección o un fondo documental que reúna las características de documento de archivo, sin importar el soporte o la tecnología con que se elaboró. Un archivo público no puede declararse mientras esté en archivo de gestión ({{ art("2.8.9.2.1", "Decreto 1080, art. 2.8.9.2.1", 'Decreto 1080 de 2015') }}).</p></div></div>
       <div class="col-md-4"><div class="pd-card"><h3>¿De quién puede ser?</h3><p>De la Nación, de entidades públicas de cualquier orden o de particulares. Los de entidades públicas y de particulares que cumplen funciones públicas son inalienables, imprescriptibles e inembargables ({{ art("8.2.4.15", "art. 8.2.4.15") }}).</p></div></div>
@@ -136,6 +156,16 @@
       <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="22" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><circle cx="35" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><path d="M14 40c1-6 5-9 8-9s7 3 8 9M27 40c1-6 5-9 8-9s7 3 8 9" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Representatividad</b><span>¿Refleja la memoria y la identidad de una comunidad del Distrito?</span></li>
     </ul>
     <p class="pd-note">Un bien puede reunir todos o algunos de estos criterios ({{ art("8.2.1.3", "art. 8.2.1.3") }}). La valoración tiene en cuenta también el contexto en que se produjeron los documentos: quién los produjo, en qué época y su relación con procesos del Distrito, como la organización social, el desarrollo urbano o la memoria histórica.</p>
+    <h3 class="h6 fw-bold mb-2" style="color:#0b2d50">¿Su archivo podría ser candidato?</h3>
+    <ul class="pd-ejemplos">
+      <li><i class="bi bi-people" aria-hidden="true"></i><span>Archivos de organizaciones sociales y de procesos de gestión comunitaria.</span></li>
+      <li><i class="bi bi-shield-exclamation" aria-hidden="true"></i><span>Archivos de víctimas, de organizaciones de derechos humanos y de procesos de resistencia.</span></li>
+      <li><i class="bi bi-music-note-beamed" aria-hidden="true"></i><span>Archivos de movimientos culturales y artísticos de la ciudad.</span></li>
+      <li><i class="bi bi-bank" aria-hidden="true"></i><span>Fondos de entidades, personas o familias con una trayectoria reconocida en la historia del Distrito.</span></li>
+      <li><i class="bi bi-vector-pen" aria-hidden="true"></i><span>Protocolos notariales y documentos antiguos con sellos, firmas o caligrafías históricas.</span></li>
+      <li><i class="bi bi-journal-richtext" aria-hidden="true"></i><span>Pergaminos, encuadernaciones artesanales y documentos en lenguas indígenas o antiguas.</span></li>
+    </ul>
+    <p class="small text-muted mb-3">Son ejemplos: ser de alguno de estos tipos no convierte a un archivo en BIC-CDA. La declaratoria depende de la valoración de cada caso.</p>
     <div class="pd-card">
       <h3>Términos clave</h3>
       <dl class="pd-rows">
@@ -163,6 +193,16 @@
 
   <section class="pd-sec pd-panel" id="p-solicitud" role="tabpanel" aria-labelledby="tab-solicitud" data-panel="solicitud">
     <h2>Qué presentar con la solicitud</h2>
+    <div class="pd-card pd-consejo mb-3">
+      <h3><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Antes de postular, documente la historia del archivo</h3>
+      <p>Es lo que más pesa en la valoración y lo que primero se pierde. Reúna lo que sepa sobre:</p>
+      <ul>
+        <li>Quién produjo los documentos, con qué funciones o actividades y en qué época.</li>
+        <li>Su relación con hechos o procesos de la ciudad o de una comunidad.</li>
+        <li>Quiénes lo han tenido, dónde ha estado y cómo llegó a sus manos (cadena de custodia).</li>
+        <li>Cómo está organizado. Conserve el orden en que se encuentra: no separe ni reorganice los documentos antes de la evaluación.</li>
+      </ul>
+    </div>
     <div class="row g-3">
       <div class="col-md-6"><div class="pd-card"><h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Sobre quien solicita</h3>
         <ul class="pd-lista-req mb-0">
@@ -192,6 +232,12 @@
     </div>
     <p class="pd-note mb-0">Si el documento se relaciona con violaciones a los derechos humanos o al DIH, se aplican además las medidas para los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos</a>.</p>
   </section>
+
+  <div class="pd-riesgo mt-4" role="note">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <div><h3>¿Conoce un archivo en riesgo de perderse?</h3>
+    <p>Si sabe de documentos con valor histórico expuestos a humedad, plagas, abandono o posible destrucción, avísele al Consejo Distrital de Archivos en <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>. Indique dónde está, quién lo tiene y en qué estado se encuentra.</p></div>
+  </div>
 
   <div class="pd-card pd-marco mt-4">
     <h3><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Normas</h3>
