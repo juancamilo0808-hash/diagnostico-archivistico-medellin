@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Patrimonio documental: BIC-CDA | Consejo Distrital de Archivos de Medellín{% endblock %}
-{% block description %}Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA): qué son, el procedimiento del Consejo Distrital de Archivos para su declaratoria en Medellín, los requisitos de la solicitud, la guía para valorar, la lista indicativa, el plan especial de manejo y protección y el régimen especial de protección.{% endblock %}
+{% block description %}Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA): qué son, cómo se declaran en Medellín, qué presentar con la solicitud y qué protección reciben.{% endblock %}
 {% block content %}
 {% macro art(n, etiqueta, norma='Acuerdo No. 001 de 2024') %}{% if ids and ids.get(norma) %}<a href="{{ url_for('norma_articulo', texto_id=ids[norma], numero=n) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
+{% set PROC = 'Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)' %}
+{% macro proc(numero, etiqueta) %}{% if ids and ids.get(PROC) %}<a href="{{ url_for('norma_articulo', texto_id=ids[PROC], numero=numero) if numero else url_for('norma_articulos', texto_id=ids[PROC]) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
 {% macro norma(nombre, etiqueta, f=None) %}{% if ids and ids.get(nombre) %}<a href="{{ url_for('norma_articulos', texto_id=ids[nombre], f=f) if f else url_for('norma_articulos', texto_id=ids[nombre]) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
 
 <style>
@@ -55,40 +57,13 @@
   .pd-normas li { margin-bottom: .45rem; }
   .pd-alerta { display:flex; gap:.7rem; align-items:flex-start; background:#fbf3df; border:1px solid #f0dfb2; border-radius:14px; padding:.85rem 1rem; margin:0 0 1.4rem; color:#3d3216; }
   .pd-alerta i { color:#a07400; font-size:1.2rem; line-height:1.2; }
-  .pd-roles { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:.8rem; margin-bottom:1.6rem; }
-  .pd-roles .pd-card { padding:1.1rem 1.15rem; }
-  .pd-roles i { font-size:1.4rem; color:#c99a2e; }
-  .pd-roles h3 { margin-top:.35rem; font-size:.98rem; }
-  .pd-roles p { font-size:.88rem; color:#243447; }
-  .pd-pasos { list-style:none; counter-reset:paso; padding:0; margin:0 0 1rem; }
-  .pd-pasos > li { position:relative; padding:0 0 1.1rem 3.3rem; }
-  .pd-pasos > li::before { counter-increment:paso; content:counter(paso); position:absolute; left:0; top:0; width:2.3rem; height:2.3rem; border-radius:50%;
-                           display:grid; place-items:center; background:#0b2d50; color:#fff; font-weight:800; }
-  .pd-pasos > li::after { content:""; position:absolute; left:1.12rem; top:2.5rem; bottom:.2rem; width:2px; background:#dce4ec; }
-  .pd-pasos > li:last-child::after { display:none; }
-  .pd-pasos b.t { display:block; color:#0b2d50; font-size:1.02rem; margin-bottom:.15rem; }
-  .pd-pasos p { margin:0 0 .35rem; color:#243447; font-size:.94rem; }
-  .pd-chips { display:flex; flex-wrap:wrap; gap:.35rem; font-size:.76rem; }
-  .pd-chips span { background:#eef5fb; color:#123852; border-radius:999px; padding:.12rem .6rem; font-weight:700; }
-  .pd-chips span.plazo { background:#fbf3df; color:#7a5a00; }
-  .pd-chips span.ref { background:#f3f5f8; color:#56687a; font-weight:600; }
-  .pd-chips a { color:inherit; }
-  .pd-flujo { font-size:.88rem; color:#243447; background:#f6f9fc; border-radius:12px; padding:.8rem 1rem; }
   .pd-lista-req { padding-left:1.1rem; margin:0; }
   .pd-lista-req li { margin-bottom:.5rem; font-size:.94rem; }
-  .pd-criterio h3 { display:flex; align-items:center; gap:.5rem; }
-  .pd-criterio .q { font-style:italic; color:#3c4f63; font-size:.92rem; margin:.4rem 0 .7rem; }
-  .pd-niveles { margin:0; display:grid; gap:.45rem; }
-  .pd-niveles > div { display:grid; grid-template-columns:4.2rem 1fr; gap:.6rem; font-size:.9rem; }
-  .pd-niveles dt { font-weight:800; border-radius:8px; text-align:center; padding:.1rem 0; align-self:start; font-size:.78rem; }
-  .pd-niveles dd { margin:0; color:#243447; }
-  .pd-niveles .alto dt { background:#0b2d50; color:#fff; }
-  .pd-niveles .medio dt { background:#c99a2e; color:#fff; }
-  .pd-niveles .bajo dt { background:#e7edf3; color:#123852; }
+  .pd-flow-5 { grid-template-columns:repeat(5, minmax(0,1fr)); }
+  @media (max-width: 991.98px) { .pd-flow-5 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   .pd-marco ul { columns:2; column-gap:2rem; padding-left:1.1rem; margin-bottom:.6rem; }
   .pd-marco li { break-inside:avoid; margin-bottom:.4rem; font-size:.92rem; }
-  @media (max-width: 991.98px) { .pd-roles { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  @media (max-width: 575.98px) { .pd-roles { grid-template-columns:1fr; } .pd-marco ul { columns:1; } }
+  @media (max-width: 575.98px) { .pd-marco ul { columns:1; } .pd-flow-5 { grid-template-columns:1fr; } }
 </style>
 
 <section class="pd-hero">
@@ -138,11 +113,9 @@
 <nav class="pd-tabs" aria-label="Secciones de patrimonio documental">
   <div class="container"><div role="tablist" aria-label="Información sobre BIC-CDA">
     <button type="button" role="tab" id="tab-que" aria-controls="p-que" aria-selected="true" tabindex="0" data-tab="que"><i class="bi bi-info-circle" aria-hidden="true"></i> ¿Qué es un BIC-CDA?</button>
-    <button type="button" role="tab" id="tab-declara" aria-controls="p-declara" aria-selected="false" tabindex="-1" data-tab="declara"><i class="bi bi-diagram-3" aria-hidden="true"></i> Procedimiento</button>
-    <button type="button" role="tab" id="tab-solicitud" aria-controls="p-solicitud" aria-selected="false" tabindex="-1" data-tab="solicitud"><i class="bi bi-ui-checks" aria-hidden="true"></i> Solicitud</button>
-    <button type="button" role="tab" id="tab-valorar" aria-controls="p-valorar" aria-selected="false" tabindex="-1" data-tab="valorar"><i class="bi bi-sliders" aria-hidden="true"></i> Guía para valorar</button>
-    <button type="button" role="tab" id="tab-lista" aria-controls="p-lista" aria-selected="false" tabindex="-1" data-tab="lista"><i class="bi bi-list-ol" aria-hidden="true"></i> Lista indicativa y PEMP</button>
-    <button type="button" role="tab" id="tab-proteccion" aria-controls="p-proteccion" aria-selected="false" tabindex="-1" data-tab="proteccion"><i class="bi bi-shield-check" aria-hidden="true"></i> Régimen de protección</button>
+    <button type="button" role="tab" id="tab-declara" aria-controls="p-declara" aria-selected="false" tabindex="-1" data-tab="declara"><i class="bi bi-diagram-3" aria-hidden="true"></i> Cómo se declara</button>
+    <button type="button" role="tab" id="tab-solicitud" aria-controls="p-solicitud" aria-selected="false" tabindex="-1" data-tab="solicitud"><i class="bi bi-ui-checks" aria-hidden="true"></i> Qué presentar</button>
+    <button type="button" role="tab" id="tab-proteccion" aria-controls="p-proteccion" aria-selected="false" tabindex="-1" data-tab="proteccion"><i class="bi bi-shield-check" aria-hidden="true"></i> Protección</button>
   </div></div>
 </nav>
 
@@ -150,10 +123,10 @@
 
   <section class="pd-sec pd-panel" id="p-que" role="tabpanel" aria-labelledby="tab-que" data-panel="que">
     <h2>¿Qué es un BIC-CDA?</h2>
-    <p class="sub">Es una categoría legal especial de bienes del patrimonio cultural de la Nación, de naturaleza documental archivística.</p>
+    <p class="sub">Es un documento o conjunto de documentos de archivo que, por sus valores, hace parte del patrimonio cultural de la Nación y recibe una protección especial.</p>
     <div class="row g-3 mb-3">
-      <div class="col-md-6"><div class="pd-card"><h3>¿Qué puede ser declarado?</h3><p>Una unidad documental simple, un expediente, una serie, una sección o un fondo documental, que reúna las características de documento de archivo, sin importar el medio o la tecnología con que se haya elaborado ({{ art("8.2.1.1", "art. 8.2.1.1", 'Acuerdo No. 001 de 2024') }}).</p></div></div>
-      <div class="col-md-6"><div class="pd-card"><h3>¿De quién puede ser?</h3><p>Pueden pertenecer a la Nación, a entidades públicas de cualquier orden o a particulares ({{ art("8.2.1.1", "art. 8.2.1.1", 'Acuerdo No. 001 de 2024') }}, parágrafo 2). Los documentos que terminaron su trámite antes del 1 de enero de 1911 se presumen BIC-CDA, aunque también requieren la declaratoria formal ({{ art("8.2.2.3", "art. 8.2.2.3", 'Acuerdo No. 001 de 2024') }}). Un archivo público no puede declararse mientras esté en archivo de gestión ({{ art("2.8.9.2.1", "Decreto 1080, art. 2.8.9.2.1", 'Decreto 1080 de 2015') }}, parágrafo 2).</p></div></div>
+      <div class="col-md-6"><div class="pd-card"><h3>¿Qué puede ser declarado?</h3><p>Una unidad documental, un expediente, una serie, una sección o un fondo documental, en cualquier soporte o tecnología.</p></div></div>
+      <div class="col-md-6"><div class="pd-card"><h3>¿De quién puede ser?</h3><p>De la Nación, de entidades públicas de cualquier orden o de particulares. Los documentos que terminaron su trámite antes de 1911 se presumen BIC-CDA, pero también requieren la declaratoria formal.</p></div></div>
     </div>
     <h3 class="h6 fw-bold mb-2" style="color:#0b2d50">Criterios para valorarlo</h3>
     <ul class="pd-crit">
@@ -163,259 +136,65 @@
       <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><path d="M28 14 l12 5 v9 c0 8 -5 13 -12 16 c-7 -3 -12 -8 -12 -16 v-9 Z" fill="none" stroke="#123b65" stroke-width="3" stroke-linejoin="round"/><path d="M23 29l4 4 7-8" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Estado de conservación</b><span>Integridad física y legibilidad.</span></li>
       <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="22" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><circle cx="35" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><path d="M14 40c1-6 5-9 8-9s7 3 8 9M27 40c1-6 5-9 8-9s7 3 8 9" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Representatividad</b><span>Contexto social y cultural que refleja.</span></li>
     </ul>
-    <p class="pd-note mb-0">Un bien puede reunir todos o algunos de estos criterios, que permiten atribuirle valores como el histórico, el estético y el simbólico ({{ art("8.2.1.3", "art. 8.2.1.3", 'Acuerdo No. 001 de 2024') }}).</p>
-    <div class="pd-card mt-3">
-      <h3><i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i>RENAHC y BIC-CDA: no son lo mismo</h3>
-      <p>El <strong>Registro Nacional de Archivos Históricos Colombianos (RENAHC)</strong> identifica, acredita y registra ante el Archivo General de la Nación los fondos documentales de valor histórico, científico, técnico o cultural ({{ art("8.1.1", "art. 8.1.1") }}). Funciona como un inventario de identificación y fomento; la declaratoria de BIC-CDA, en cambio, da al bien un estatus jurídico de protección especial.</p>
-      <ul class="mb-2">
-        <li>La inscripción la piden las personas naturales o jurídicas, públicas o privadas, propietarias, poseedoras o tenedoras de los documentos, ante la Subdirección de Gestión del Patrimonio Documental del AGN, que emite concepto para el Comité Evaluador de Documentos ({{ art("8.1.2", "arts. 8.1.2") }} y {{ art("8.1.3", "8.1.3") }}). El AGN también puede requerir la inscripción.</li>
-        <li>La Dirección General del AGN formaliza el registro por acto administrativo, y la información debe actualizarse cada dos años desde la fecha de registro ({{ art("8.1.4", "arts. 8.1.4") }} y {{ art("8.1.5", "8.1.5") }}).</li>
-        <li>Los requisitos y el procedimiento de inscripción los fija y publica el AGN en su sitio web ({{ art("8.1.6", "art. 8.1.6") }}).</li>
-      </ul>
-      <p class="mb-0"><strong>Estar inscrito en el RENAHC no es requisito para la declaratoria:</strong> un bien puede postularse como BIC-CDA aunque no esté en el registro ({{ art("8.2.2.1", "art. 8.2.2.1") }}).</p>
-    </div>
+    <p class="pd-note mb-0">Un bien puede reunir todos o algunos de estos criterios. Cómo valorar cada uno, con niveles alto, medio y bajo, está en la {{ proc('8.2', 'guía para valorar del procedimiento') }}. No es lo mismo que estar inscrito en el {{ proc('9', 'RENAHC') }}, el registro de archivos históricos del AGN.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-declara" role="tabpanel" aria-labelledby="tab-declara" data-panel="declara">
-    <h2>Procedimiento para la declaratoria de BIC-CDA en Medellín</h2>
-    <p class="sub">Así identifica, evalúa y conceptúa el Consejo Distrital de Archivos sobre un bien documental, desde la solicitud de inclusión en la Lista Indicativa de Candidatos (LICBIC-CDA) hasta la declaratoria, la protección y el seguimiento. La solicitud puede presentarla cualquier persona natural o jurídica, entidad pública o privada, organización social, archivo o instancia del Sistema Nacional de Archivos, y la autoridad también puede iniciarla de oficio ({{ art("2.8.9.2.6", "Decreto 1080, art. 2.8.9.2.6", 'Decreto 1080 de 2015') }}).</p>
-    <p class="pd-alerta"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span><strong>El Consejo no declara BIC-CDA.</strong> Es el órgano asesor y emite el concepto; la declaratoria de los bienes del ámbito distrital la hace el Alcalde de Medellín mediante acto administrativo motivado ({{ art("8.2.1.2", "art. 8.2.1.2") }}; {{ art("2.8.9.2.5", "Decreto 1080, art. 2.8.9.2.5", 'Decreto 1080 de 2015') }}). Los del ámbito nacional los declara el Archivo General de la Nación, con concepto de su Comité Evaluador de Documentos.</span></p>
-
-    <h3 class="h6 fw-bold mb-2" style="color:#0b2d50">Quién interviene</h3>
-    <div class="pd-roles">
-      <div class="pd-card"><i class="bi bi-building" aria-hidden="true"></i><h3>Alcalde de Medellín</h3><p>O la autoridad delegada. Decide la inclusión del bien en la LICBIC-CDA, define si se requiere el plan especial (PEMP-CDA) y lo aprueba, y declara el bien ({{ art("8.2.3.3", "arts. 8.2.3.3") }}, {{ art("8.2.4.3", "8.2.4.3") }}, {{ art("8.2.4.6", "8.2.4.6") }} y {{ art("8.2.1.2", "8.2.1.2") }}).</p></div>
-      <div class="pd-card"><i class="bi bi-people" aria-hidden="true"></i><h3>Consejo Distrital de Archivos</h3><p>Evalúa las solicitudes y emite concepto sobre la inclusión en la LICBIC-CDA, el plan especial y la declaratoria; verifica que los planes especiales se cumplan e informa al AGN cada semestre ({{ art("8.2.4.6", "arts. 8.2.4.6") }}, parágrafo 3, y {{ art("8.2.2.5", "8.2.2.5") }}; {{ art("2.8.9.2.5", "Decreto 1080, art. 2.8.9.2.5", 'Decreto 1080 de 2015') }}).</p></div>
-      <div class="pd-card"><i class="bi bi-folder-check" aria-hidden="true"></i><h3>Secretaría Técnica del Consejo</h3><p>Recibe y verifica la documentación, programa las sesiones, comunica las decisiones y consolida los reportes.</p></div>
-      <div class="pd-card"><i class="bi bi-bank" aria-hidden="true"></i><h3>Archivo General de la Nación</h3><p>Administra el RENAHC, recibe los informes semestrales del Consejo y resuelve el segundo concepto cuando el solicitante tiene objeciones técnicas ({{ art("8.1.3", "arts. 8.1.3") }} y {{ art("8.2.2.2", "8.2.2.2") }}).</p></div>
-    </div>
-
-    <h3 class="h6 fw-bold mb-3" style="color:#0b2d50">Paso a paso</h3>
-    <ol class="pd-pasos">
-      <li><b class="t">Identificación y solicitud</b>
-        <p>Se identifica la unidad documental, el expediente, la serie o subserie, la sección o el fondo que podría tener valores patrimoniales excepcionales, y se presenta la solicitud de inclusión en la LICBIC-CDA con los requisitos de la pestaña «Solicitud».</p>
-        <div class="pd-chips"><span>Solicitante</span><span class="ref">{{ art("8.2.3.2", "Art. 8.2.3.2") }}</span></div></li>
-      <li><b class="t">Verificación de requisitos</b>
-        <p>Se verifica la competencia territorial, que la documentación esté completa, que tenga la información mínima requerida y que el bien tenga condición de documento de archivo. Si falta información, se pide completarla y el trámite queda en espera de la respuesta, en los términos del procedimiento administrativo.</p>
-        <div class="pd-chips"><span>Secretaría Técnica</span><span class="ref">{{ art("17", "Ley 1437 de 2011, art. 17", 'Ley 1437 de 2011') }}</span></div></li>
-      <li><b class="t">Evaluación técnica</b>
-        <p>El Consejo valora el bien con los criterios de antigüedad, autoría, constitución del bien, estado de conservación y representatividad (pestaña «Guía para valorar»). Cuando se requiera, y con autorización del propietario o custodio si el archivo es privado, puede visitar el lugar de custodia, inspeccionar directamente los documentos, entrevistar a custodios o productores, revisar los instrumentos archivísticos (inventarios, cuadros de clasificación, catálogos, TRD o TVD) y pedir conceptos especializados externos.</p>
-        <div class="pd-chips"><span>Consejo Distrital de Archivos</span><span class="ref">{{ art("8.2.1.3", "Art. 8.2.1.3") }}</span></div></li>
-      <li><b class="t">Informe técnico</b>
-        <p>Reúne la descripción archivística del bien, según la norma internacional ISAD(G), los valores identificados, los riesgos detectados y la recomendación de incluirlo o no en la LICBIC-CDA y de si requiere plan especial.</p>
-        <div class="pd-chips"><span>Secretaría Técnica y Consejo</span></div></li>
-      <li><b class="t">Concepto sobre la inclusión</b>
-        <p>El Consejo delibera en sesión y emite concepto favorable o desfavorable a la inclusión. La decisión consta en el acta.</p>
-        <div class="pd-chips"><span>Consejo Distrital de Archivos</span><span class="ref">{{ art("8.2.3.3", "Art. 8.2.3.3") }}</span></div></li>
-      <li><b class="t">Inclusión en la LICBIC-CDA</b>
-        <p>Con concepto favorable, el Alcalde incluye el bien en la lista mediante acto administrativo y define si se requiere plan especial y en qué plazo. Estar en la lista no es la declaratoria ni aplica todavía el régimen especial de protección.</p>
-        <div class="pd-chips"><span>Alcalde</span><span class="plazo">Hasta 90 días calendario desde la solicitud</span><span class="ref">{{ art("8.2.3.3", "Art. 8.2.3.3") }}</span></div></li>
-      <li><b class="t">Plan especial (PEMP-CDA), si se requiere</b>
-        <p>Lo formula y presenta el solicitante en el plazo fijado. El Alcalde lo aprueba con concepto favorable del Consejo. Debe estar aprobado antes de la declaratoria.</p>
-        <div class="pd-chips"><span>Solicitante, Consejo y Alcalde</span><span class="plazo">Hasta 2 años para presentarlo, ampliable una vez</span><span class="plazo">6 meses para aprobarlo</span><span class="ref">{{ art("8.2.4.4", "Arts. 8.2.4.4") }}, {{ art("8.2.4.6", "8.2.4.6") }} y {{ art("8.2.2.1", "8.2.2.1") }}</span></div></li>
-      <li><b class="t">Concepto para la declaratoria</b>
-        <p>Recibida la solicitud de declaratoria, el Consejo emite concepto técnico motivado sobre el cumplimiento de los requisitos, los valores acreditados, la conveniencia de la declaratoria y las recomendaciones de protección. La Secretaría Técnica remite al Alcalde el concepto, el expediente técnico y el proyecto de acto administrativo.</p>
-        <div class="pd-chips"><span>Consejo y Secretaría Técnica</span><span class="ref">{{ art("8.2.2.2", "Art. 8.2.2.2") }}, num. 2; {{ art("2.8.9.2.5", "Decreto 1080, art. 2.8.9.2.5", 'Decreto 1080 de 2015') }}</span></div></li>
-      <li><b class="t">Declaratoria</b>
-        <p>Con concepto favorable, el Alcalde declara el bien mediante acto administrativo motivado, o niega la declaratoria con decisión motivada. El acto identifica el bien, el alcance de la protección y las obligaciones de conservación, y señala si se requiere plan especial.</p>
-        <div class="pd-chips"><span>Alcalde</span><span class="plazo">Hasta 90 días calendario desde la solicitud de declaratoria</span><span class="ref">{{ art("8.2.2.2", "Art. 8.2.2.2") }}</span></div></li>
-      <li><b class="t">Registro, comunicación y reporte</b>
-        <p>El bien se incorpora al registro de BIC-CDA publicado en el sitio web de la autoridad, se notifica al propietario o custodio y la declaratoria se incluye en el informe semestral del Consejo al Archivo General de la Nación.</p>
-        <div class="pd-chips"><span>Alcalde y Secretaría Técnica</span><span class="ref">{{ art("8.2.2.4", "Arts. 8.2.2.4") }} y {{ art("8.2.2.5", "8.2.2.5") }}</span></div></li>
-      <li><b class="t">Seguimiento</b>
-        <p>El Consejo hace seguimiento al estado de conservación, al cumplimiento del plan especial, a las intervenciones y a los riesgos. Toda intervención de conservación o restauración requiere autorización previa y la dirigen profesionales idóneos.</p>
-        <div class="pd-chips"><span>Consejo Distrital de Archivos</span><span class="ref">{{ art("2.8.9.2.5", "Decreto 1080, art. 2.8.9.2.5", 'Decreto 1080 de 2015') }}; {{ art("8.2.4.12", "arts. 8.2.4.12") }} a {{ art("8.2.4.14", "8.2.4.14") }}</span></div></li>
+    <h2>Cómo se declara un BIC-CDA en Medellín</h2>
+    <p class="pd-alerta"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span><strong>El Alcalde de Medellín declara; el Consejo Distrital de Archivos emite el concepto.</strong> La solicitud puede presentarla cualquier persona, entidad u organización, y también puede iniciarse de oficio.</span></p>
+    <ol class="pd-flow pd-flow-5">
+      <li><b>Solicitud</b><span>Se pide incluir el bien en la Lista Indicativa de Candidatos (LICBIC-CDA).</span></li>
+      <li><b>Evaluación y concepto</b><span>Se verifica la documentación; el Consejo valora el bien y emite su concepto.</span></li>
+      <li><b>Inclusión en la lista</b><span>El Alcalde decide la inclusión y si se requiere plan especial (PEMP-CDA).</span><em>Hasta 90 días</em></li>
+      <li><b>Plan especial</b><span>Si se requiere, el solicitante lo presenta y el Alcalde lo aprueba con concepto del Consejo.</span><em>Hasta 2 años</em></li>
+      <li><b>Declaratoria</b><span>Con concepto favorable del Consejo, el Alcalde declara el bien y lo registra.</span><em>Hasta 90 días</em></li>
     </ol>
-    <p class="pd-flujo"><strong>En resumen:</strong> solicitud → verificación → evaluación técnica → concepto del Consejo → inclusión en la LICBIC-CDA → plan especial, si aplica → concepto para la declaratoria → declaratoria → registro y protección → seguimiento y reporte al AGN.</p>
-    <p class="pd-note"><strong>Segundo concepto:</strong> si el solicitante tiene objeciones técnicas sobre la inclusión del bien en la LICBIC-CDA o sobre una declaratoria territorial, puede pedir un segundo concepto al Archivo General de la Nación, con solicitud motivada, dentro de los 10 días hábiles siguientes a la notificación del acto. El AGN tiene 90 días para pronunciarse y sobre su decisión no procede nueva revisión ({{ art("8.2.2.2", "art. 8.2.2.2", 'Acuerdo No. 001 de 2024') }}, parágrafo). <strong>Revocatoria:</strong> si el bien pierde los valores que motivaron la declaratoria, se revoca según la Ley 1437 de 2011 ({{ art("8.2.2.6", "art. 8.2.2.6", 'Acuerdo No. 001 de 2024') }}).</p>
-    <div class="pd-card pd-normas">
-      <h3>El papel del Consejo Distrital de Archivos según cada norma</h3>
-      <ul>
-        <li><strong>Acuerdo 001 de 2024 del AGN:</strong> el Consejo Territorial de Archivos es el órgano asesor de las declaratorias territoriales; su concepto favorable va antes de la declaratoria ({{ art("8.2.1.2", "art. 8.2.1.2", 'Acuerdo No. 001 de 2024') }}, num. 2), de la inclusión en la LICBIC-CDA ({{ art("8.2.3.3", "art. 8.2.3.3", 'Acuerdo No. 001 de 2024') }}) y de la aprobación del plan especial ({{ art("8.2.4.6", "art. 8.2.4.6", 'Acuerdo No. 001 de 2024') }}).</li>
-        <li><strong>Decreto 1080 de 2015:</strong> entre las funciones del Consejo están evaluar y presentar al AGN las solicitudes de declaratoria, y evaluar y aprobar los planes especiales de los bienes declarados ({{ art("2.8.2.1.9", "art. 2.8.2.1.9", 'Decreto 1080 de 2015') }}, num. 7 y 8). La autoridad que declara puede pedirle un concepto técnico sobre la pertinencia de la declaratoria, y el Consejo verifica, bajo la vigilancia del AGN, que los planes especiales se cumplan ({{ art("2.8.9.2.5", "art. 2.8.9.2.5", 'Decreto 1080 de 2015') }}).</li>
-        <li><strong>Ley 397 de 1997</strong>, modificada por la Ley 1185 de 2008: las declaratorias de bienes de interés cultural del ámbito distrital se hacen previo concepto favorable del Consejo Distrital de Patrimonio Cultural ({{ art("8", "art. 8", 'Ley 397 de 1997') }}, literal b).</li>
-      </ul>
-      <p class="mb-0 small">Las tres normas regulan el mismo trámite desde distintos niveles; en un caso concreto deben aplicarse en conjunto, teniendo en cuenta que la ley es de mayor jerarquía que el decreto, y este que el acuerdo.</p>
-    </div>
-    <p class="pd-note mb-0"><strong>Informes del Consejo:</strong> en sus informes semestrales al Archivo General de la Nación, el Consejo incluye las declaratorias, las inclusiones en la LICBIC-CDA, las autorizaciones de salida temporal y las de intervención de los BIC-CDA del Distrito ({{ art("8.2.2.5", "arts. 8.2.2.5", 'Acuerdo No. 001 de 2024') }}, {{ art("8.2.4.7", "8.2.4.7", 'Acuerdo No. 001 de 2024') }} y {{ art("8.2.4.14", "8.2.4.14", 'Acuerdo No. 001 de 2024') }}).</p>
-    <div class="pd-card mt-3">
-      <h3><i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>Archivos de derechos humanos y DIH</h3>
-      <p class="mb-0">Si el bien se relaciona con graves y manifiestas violaciones a los derechos humanos o infracciones al Derecho Internacional Humanitario, se aplica además el Protocolo de gestión documental adoptado por la {{ norma('Resolución 031 de 2017', 'Resolución 031 de 2017') }} del Archivo General de la Nación y el Centro Nacional de Memoria Histórica, y se verifican las medidas especiales de protección de estos archivos ({{ art("9.1.2.1", "arts. 9.1.2.1") }} a {{ art("9.1.2.8", "9.1.2.8") }}). La declaratoria no reemplaza esas medidas ni la obligación de conservarlos: son dos regímenes de protección que se aplican a la vez. <a href="{{ url_for('archivos_ddhh') }}">Más sobre archivos de derechos humanos</a>.</p>
-    </div>
+    <p class="pd-note mb-0">Estar en la lista no es la declaratoria. Si el solicitante no está de acuerdo con la decisión, puede pedir un segundo concepto al Archivo General de la Nación dentro de los 10 días hábiles siguientes. Los pasos completos, los responsables y las normas de cada etapa están en el {{ proc('7.1', 'procedimiento del Consejo') }}.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-solicitud" role="tabpanel" aria-labelledby="tab-solicitud" data-panel="solicitud">
-    <h2>Requisitos de la solicitud</h2>
-    <p class="sub">Quien pida incluir un bien en la Lista Indicativa de Candidatos (LICBIC-CDA) debe acreditar la siguiente información ({{ art("8.2.3.2", "art. 8.2.3.2") }}).</p>
+    <h2>Qué presentar con la solicitud</h2>
     <div class="row g-3">
-      <div class="col-lg-5"><div class="pd-card">
-        <h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Del solicitante</h3>
-        <ul class="pd-lista-req">
-          <li><strong>Persona natural:</strong> nombre y copia de la cédula de ciudadanía o de extranjería.</li>
-          <li><strong>Persona jurídica:</strong> razón social; acta de posesión del representante legal, si es entidad pública, o certificado de existencia y representación legal expedido hace no más de dos meses, si es privada; y copia de la cédula del representante legal.</li>
-          <li><strong>Datos de ubicación:</strong> domicilio o dirección, correo electrónico y teléfonos. Si reside fuera del país, debe designar un apoderado en Colombia.</li>
-          <li><strong>Calidad en la que actúa:</strong> propietario, poseedor, usufructuario, custodio o tercero interesado. Un tercero necesita la autorización, el nombre y la dirección del propietario. Si la propiedad del bien está en discusión, debe advertirlo e informar la decisión final.</li>
-        </ul>
-      </div></div>
-      <div class="col-lg-7"><div class="pd-card">
-        <h3><i class="bi bi-archive me-1" aria-hidden="true"></i>Del bien</h3>
-        <ul class="pd-lista-req">
-          <li><strong>Identificación:</strong> nombre con el que se conoce el bien.</li>
-          <li><strong>Localización:</strong> departamento, municipio o distrito y dirección exacta donde se encuentra.</li>
-          <li><strong>Descripción:</strong> fechas extremas, técnica de elaboración, formato y volumen (u horas de grabación), tamaño o dimensiones, y además:
-            <ul>
-              <li><em>Contexto:</em> historia del bien, productores, historia institucional o reseña biográfica, historia archivística (cadena de custodia) y forma en que llegó a su propiedad o tenencia.</li>
-              <li><em>Estado de conservación:</em> tipos y niveles de deterioro (físico, químico o biológico; alto, medio o bajo) y condiciones de almacenamiento.</li>
-              <li><em>Organización y descripción:</em> clasificación y ordenación, nivel de descripción e instrumentos de consulta (guías, catálogos, índices, inventarios u otros).</li>
-              <li><em>Acceso:</em> disponibilidad física o mediante servicios reprográficos.</li>
-              <li><em>Documentación asociada:</em> originales, copias y unidades de descripción relacionadas con el bien.</li>
-            </ul></li>
-          <li><strong>Inventario documental</strong> en el Formato Único de Inventario Documental (FUID) del Archivo General de la Nación.</li>
-          <li><strong>Material de apoyo:</strong> por ejemplo, fotos a color que muestren el bien y su estado. Si son documentos grabados en tecnología analógica o digital, indique si cuenta con los equipos de grabación y reproducción.</li>
-        </ul>
-      </div></div>
-      <div class="col-12"><div class="pd-card">
-        <h3><i class="bi bi-chat-square-quote me-1" aria-hidden="true"></i>Razones de la solicitud</h3>
-        <p>Exponga de manera concreta por qué pide la inclusión y sustente los criterios de valoración que atribuye al bien. La pestaña «Guía para valorar» explica cómo analizar cada criterio.</p>
-      </div></div>
+      <div class="col-md-6"><div class="pd-card"><h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Sobre quien solicita</h3>
+        <ul class="pd-lista-req mb-0">
+          <li>Nombre o razón social, documento de identidad y datos de contacto.</li>
+          <li>En qué calidad actúa: propietario, poseedor, custodio o tercero interesado (este último, con autorización del propietario).</li>
+        </ul></div></div>
+      <div class="col-md-6"><div class="pd-card"><h3><i class="bi bi-archive me-1" aria-hidden="true"></i>Sobre el bien</h3>
+        <ul class="pd-lista-req mb-0">
+          <li>Nombre, ubicación y descripción: fechas, volumen, historia y estado de conservación y de organización.</li>
+          <li>Inventario en el Formato Único de Inventario Documental (FUID) y fotos del bien.</li>
+          <li>Las razones de la solicitud, sustentadas en los criterios de valoración.</li>
+        </ul></div></div>
     </div>
-    <p class="pd-note mb-0">La inscripción en el RENAHC no es requisito para postular un bien. Si necesita orientación para preparar la solicitud, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>.</p>
-  </section>
-
-  <section class="pd-sec pd-panel" id="p-valorar" role="tabpanel" aria-labelledby="tab-valorar" data-panel="valorar">
-    <h2>Guía para valorar un bien documental</h2>
-    <p class="sub">La valoración para incluir un bien en la LICBIC-CDA y para su eventual declaratoria no es una suma de valores: analiza el contexto en que se produjeron los documentos, las funciones de quien los produjo y las características del conjunto. Esta guía del Consejo orienta la aplicación de los criterios de valoración del {{ art("8.2.1.3", "art. 8.2.1.3") }}.</p>
-
-    <div class="pd-card mb-3">
-      <h3><span class="badge text-bg-dark me-2">Paso 1</span>Analizar el contexto de producción</h3>
-      <ul class="pd-lista-req">
-        <li><strong>Entidad productora:</strong> naturaleza jurídica, funciones misionales y competencias legales.</li>
-        <li><strong>Contexto histórico e institucional:</strong> período de producción, cambios en la organización y eventos o procesos significativos en los que participó la entidad.</li>
-        <li><strong>Contexto territorial y social:</strong> relación de la serie con procesos del Distrito de Medellín, como el conflicto urbano, la organización social, el desarrollo urbanístico, los derechos humanos o la memoria histórica.</li>
-      </ul>
-    </div>
-
-    <div class="pd-card mb-3">
-      <h3><span class="badge text-bg-dark me-2">Paso 2</span>Valorar cada criterio</h3>
-      <p class="mb-0">Para cada unidad documental, expediente, serie o subserie, sección o fondo, asigne un nivel <strong>alto</strong>, <strong>medio</strong> o <strong>bajo</strong> a cada criterio y justifique técnicamente la asignación.</p>
-    </div>
-    <div class="row g-3">
-      <div class="col-lg-6"><div class="pd-card pd-criterio">
-        <h3><i class="bi bi-hourglass-split" aria-hidden="true"></i>Antigüedad</h3>
-        <p class="mb-0">Fecha o época de origen, firma o expedición del documento o del conjunto documental.</p>
-        <p class="q">¿La serie tiene una antigüedad que la convierte en testimonio de un período histórico relevante para el Distrito, más allá de su utilidad administrativa inmediata?</p>
-        <dl class="pd-niveles">
-          <div class="alto"><dt>Alto</dt><dd>Se remonta a períodos fundacionales, coloniales o republicanos, o a procesos históricos del siglo XIX o de principios del XX, y su antigüedad es un atributo reconocido del patrimonio documental.</dd></div>
-          <div class="medio"><dt>Medio</dt><dd>Corresponde a mediados del siglo XX y conserva valor histórico por su contexto, aunque su antigüedad no es excepcional.</dd></div>
-          <div class="bajo"><dt>Bajo</dt><dd>Es de producción reciente y su antigüedad no la diferencia.</dd></div>
-        </dl>
-      </div></div>
-      <div class="col-lg-6"><div class="pd-card pd-criterio">
-        <h3><i class="bi bi-pen" aria-hidden="true"></i>Autoría</h3>
-        <p class="mb-0">Productor o autor (institucional, familiar o personal) asociado a una época, corriente o trayectoria relevante. Puede atribuirse si hay sustento histórico.</p>
-        <p class="q">¿La serie fue producida por una entidad, persona o familia cuya relevancia institucional, social, política o cultural justifica preservar su testimonio documental?</p>
-        <dl class="pd-niveles">
-          <div class="alto"><dt>Alto</dt><dd>La produjo una entidad o persona de reconocida relevancia histórica, con impacto directo en la vida del Distrito: entidades fundadoras, organismos de derechos humanos, personajes o familias de trayectoria significativa.</dd></div>
-          <div class="medio"><dt>Medio</dt><dd>La autoría corresponde a entidades o personas de relevancia secundaria o local.</dd></div>
-          <div class="bajo"><dt>Bajo</dt><dd>La produjeron unidades administrativas de apoyo o personas sin relevancia histórica comprobada.</dd></div>
-        </dl>
-      </div></div>
-      <div class="col-lg-6"><div class="pd-card pd-criterio">
-        <h3><i class="bi bi-file-earmark-richtext" aria-hidden="true"></i>Constitución del bien</h3>
-        <p class="mb-0">Materiales, soportes y técnicas de elaboración o de registro.</p>
-        <p class="q">¿La serie tiene atributos formales o materiales (soporte, formato, caligrafía, sellos, firmas, iluminaciones, encuadernación, lengua, sistemas de registro) que le dan un valor documental, estético o diplomático adicional?</p>
-        <dl class="pd-niveles">
-          <div class="alto"><dt>Alto</dt><dd>Contiene documentos con atributos formales sobresalientes: pergaminos, sellos reales o eclesiásticos, caligrafías históricas, iluminaciones, encuadernaciones artesanales, documentos en lenguas indígenas o antiguas, protocolos notariales con valor diplomático.</dd></div>
-          <div class="medio"><dt>Medio</dt><dd>Algunos documentos tienen atributos formales relevantes, aunque no predominan.</dd></div>
-          <div class="bajo"><dt>Bajo</dt><dd>Está compuesta por documentos de formato y soporte estandarizados, sin atributos formales que la diferencien.</dd></div>
-        </dl>
-      </div></div>
-      <div class="col-lg-6"><div class="pd-card pd-criterio">
-        <h3><i class="bi bi-shield-check" aria-hidden="true"></i>Estado de conservación</h3>
-        <p class="mb-0">Condiciones físicas actuales de los soportes y las unidades, según su uso, cuidado y mantenimiento.</p>
-        <p class="q">¿El estado de conservación exige una intervención urgente o justifica incluir la serie en el régimen de protección para evitar su pérdida o un deterioro irreversible?</p>
-        <dl class="pd-niveles">
-          <div class="alto"><dt>Alto</dt><dd>Crítico: deterioro grave, riesgo inminente de pérdida, afectación por agentes biológicos, químicos o físicos, o almacenamiento inadecuado que compromete su integridad.</dd></div>
-          <div class="medio"><dt>Medio</dt><dd>Deterioro moderado o factores de riesgo controlables.</dd></div>
-          <div class="bajo"><dt>Bajo</dt><dd>Buen estado de conservación, sin necesidad de medidas urgentes.</dd></div>
-        </dl>
-      </div></div>
-      <div class="col-12"><div class="pd-card pd-criterio">
-        <h3><i class="bi bi-people" aria-hidden="true"></i>Representatividad y contextualización sociocultural</h3>
-        <p class="mb-0">Significado cultural y capacidad de generar lazos de memoria colectiva, identidad y sentido de pertenencia para una comunidad, una región o la Nación.</p>
-        <p class="q">¿La serie es representativa de las prácticas, procesos, conflictos, organizaciones o modos de vida de una comunidad o sector social del Distrito, y permite contextualizar su memoria e identidad?</p>
-        <dl class="pd-niveles">
-          <div class="alto"><dt>Alto</dt><dd>Documenta de manera única y sustantiva procesos sociales, organizativos, culturales o de vulneración de derechos de una comunidad del Distrito: archivos de organizaciones sociales, de víctimas, de procesos de resistencia, de movimientos culturales o de gestión comunitaria.</dd></div>
-          <div class="medio"><dt>Medio</dt><dd>Aporta información parcial o complementaria sobre un sector.</dd></div>
-          <div class="bajo"><dt>Bajo</dt><dd>No trasciende el registro administrativo ni permite contextualizar socioculturalmente a una comunidad.</dd></div>
-        </dl>
-      </div></div>
-    </div>
-    <p class="pd-note">Un bien puede reunir todos o algunos de estos criterios para ser declarado, según su representatividad, y los criterios permiten atribuirle valores como el histórico, el estético y el simbólico ({{ art("8.2.1.3", "art. 8.2.1.3") }}). <strong>El valor</strong> es la cualidad que hace importante al bien; <strong>el criterio de valoración</strong> es el parámetro técnico que permite comprobar que ese valor existe.</p>
-
-    <div class="pd-card mt-3">
-      <h3>Valores que se pueden reconocer en un bien</h3>
-      <dl class="pd-rows">
-        <div><dt>Histórico</dt><dd>Cualidad de los documentos que, por ser útiles para reconstruir la historia o la memoria de una comunidad, deben conservarse.</dd></div>
-        <div><dt>Científico</dt><dd>Cualidad de los documentos que registran información sobre la creación de conocimiento en cualquier área del saber.</dd></div>
-        <div><dt>Sociocultural</dt><dd>Cualidad de los documentos que, por su contenido, son testimonio de hechos, vivencias, costumbres o modos de vida de una comunidad y sirven para conocer su identidad.</dd></div>
-        <div><dt>Testimonial</dt><dd>Cualidad de los documentos que dan cuenta directa de hechos, prácticas o experiencias de personas o comunidades, en especial en contextos de vulneración de derechos o de memoria histórica.</dd></div>
-        <div><dt>Estético</dt><dd>Cualidad relacionada con las características formales y físicas del bien y su materialidad: atributos de calidad artística o de diseño en la técnica de elaboración de sus soportes y en las formas escriturales, y huellas de uso dejadas por el paso del tiempo.</dd></div>
-        <div><dt>Primario y secundario</dt><dd>El valor primario es el que tienen los documentos mientras cumplen sus fines administrativos, fiscales, legales o contables; el secundario, el que tienen por su importancia histórica, científica y cultural, y obliga a conservarlos de forma permanente.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="pd-sec pd-panel" id="p-lista" role="tabpanel" aria-labelledby="tab-lista" data-panel="lista">
-    <h2>Lista indicativa y plan especial</h2>
-    <p class="sub">Son los dos instrumentos previos a la declaratoria.</p>
-    <div class="row g-3">
-      <div class="col-lg-6"><div class="pd-card">
-        <h3>Lista Indicativa de Candidatos (LICBIC-CDA)</h3>
-        <p>Es el registro de los bienes que están en proceso de ser declarados. Para cada bien indica, entre otros, su nombre, la fecha de inscripción, los criterios de valoración que cumple, si requiere plan especial y el acto de inclusión.</p>
-        <p>Estar en la lista <strong>no obliga</strong> a declarar el bien ni le aplica todavía el régimen especial de protección. Una discusión sobre la propiedad del bien no impide incluirlo ({{ art("8.2.3.3", "art. 8.2.3.3", 'Acuerdo No. 001 de 2024') }}, parágrafos 3 y 4). Sin lista indicativa no puede hacerse ninguna declaratoria ({{ art("2.8.9.2.7", "Decreto 1080, art. 2.8.9.2.7", 'Decreto 1080 de 2015') }}).</p>
-      </div></div>
-      <div class="col-lg-6"><div class="pd-card">
-        <h3>Plan Especial de Manejo y Protección (PEMP-CDA)</h3>
-        <p>Es el instrumento de planeación que fija las acciones para proteger el bien: administración, organización, conservación, apropiación social y divulgación.</p>
-        <ul>
-          <li><strong>Contenido:</strong> contexto y valoración del bien, diagnóstico integral de gestión documental y una propuesta con niveles de intervención, condiciones de manejo y plan de divulgación.</li>
-          <li><strong>Plazo:</strong> lo fija la autoridad, sin superar dos años, ampliable una vez por un término igual ({{ art("8.2.4.4", "art. 8.2.4.4", 'Acuerdo No. 001 de 2024') }}).</li>
-          <li><strong>Aprobación:</strong> en entidades públicas y privadas que cumplen funciones públicas, primero lo aprueba el Comité Institucional de Gestión y Desempeño; luego la autoridad competente, con concepto favorable del Consejo, en hasta seis meses. Si el concepto no es favorable, el plan se devuelve y debe presentarse de nuevo en máximo un año ({{ art("8.2.4.5", "arts. 8.2.4.5", 'Acuerdo No. 001 de 2024') }} y {{ art("8.2.4.6", "8.2.4.6", 'Acuerdo No. 001 de 2024') }}).</li>
-          <li><strong>Seguimiento:</strong> el Consejo verifica la implementación de los planes especiales de su competencia ({{ art("8.2.4.6", "art. 8.2.4.6", 'Acuerdo No. 001 de 2024') }}, parágrafo 3).</li>
-        </ul>
-      </div></div>
-    </div>
+    <p class="pd-note mb-0">La lista completa de requisitos está en la {{ proc('6', 'sección 6 del procedimiento') }}. Para orientación, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a>.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-proteccion" role="tabpanel" aria-labelledby="tab-proteccion" data-panel="proteccion">
-    <h2>Régimen especial de protección</h2>
-    <p class="sub">Una vez declarado, el bien queda sujeto a reglas especiales para garantizar su conservación.</p>
+    <h2>Qué protección recibe</h2>
+    <p class="sub">Una vez declarado, el bien queda sujeto a un régimen especial de protección.</p>
     <div class="pd-card">
       <dl class="pd-rows">
-        <div><dt>Intervención y restauración</dt><dd>Requiere autorización de la autoridad competente y solo puede hacerse bajo la dirección de profesionales idóneos en conservación y restauración. Las intervenciones menores o de primeros auxilios no requieren autorización. Al terminar, el propietario informa a la autoridad en 30 días ({{ art("8.2.4.12", "arts. 8.2.4.12", 'Acuerdo No. 001 de 2024') }} a {{ art("8.2.4.14", "8.2.4.14", 'Acuerdo No. 001 de 2024') }}).</dd></div>
-        <div><dt>Salida temporal del país</dt><dd>Solo para fines probatorios, procesos técnicos o exposiciones culturales, mediante acto administrativo y por un máximo de dos años. Las entidades públicas deben asegurar el bien por el 100 % de su valor ({{ art("8.2.4.7", "arts. 8.2.4.7", 'Acuerdo No. 001 de 2024') }} a {{ art("8.2.4.10", "8.2.4.10", 'Acuerdo No. 001 de 2024') }}).</dd></div>
-        <div><dt>Bienes públicos</dt><dd>Los BIC-CDA de entidades públicas y de particulares que cumplen funciones públicas son inalienables, imprescriptibles e inembargables ({{ art("8.2.4.15", "art. 8.2.4.15", 'Acuerdo No. 001 de 2024') }}, parágrafo 1). Su custodia o administración no puede contratarse con firmas privadas o terceros ({{ art("3.1.6", "art. 3.1.6", 'Acuerdo No. 001 de 2024') }}; {{ art("2.8.2.12.1", "Decreto 1080, art. 2.8.2.12.1", 'Decreto 1080 de 2015') }}).</dd></div>
-        <div><dt>Bienes privados</dt><dd>La declaratoria no limita la propiedad, pero quien vende y quien compra deben informar la venta a la autoridad en seis meses; de lo contrario, el bien pierde la declaratoria ({{ art("8.2.4.15", "art. 8.2.4.15", 'Acuerdo No. 001 de 2024') }}).</dd></div>
+        <div><dt>Intervención y restauración</dt><dd>Requiere autorización previa y la dirigen profesionales idóneos. Las intervenciones menores o de primeros auxilios no la requieren.</dd></div>
+        <div><dt>Salida temporal del país</dt><dd>Solo para fines probatorios, procesos técnicos o exposiciones culturales, con autorización y por un máximo de dos años.</dd></div>
+        <div><dt>Bienes públicos</dt><dd>Son inalienables, imprescriptibles e inembargables, y su custodia no puede contratarse con terceros.</dd></div>
+        <div><dt>Bienes privados</dt><dd>La declaratoria no limita la propiedad, pero la venta debe informarse a la autoridad en seis meses; de lo contrario, se pierde la declaratoria.</dd></div>
       </dl>
     </div>
-    <p class="pd-note">¿Tiene un archivo o documento que podría tener valor patrimonial? Escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a> para recibir orientación.</p>
+    <p class="pd-note mb-0">Si el documento se relaciona con violaciones a los derechos humanos o al DIH, se aplican además las medidas para los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos</a>.</p>
   </section>
 
-  <p class="pd-note mt-4 mb-0"><i class="bi bi-people me-1" aria-hidden="true"></i>Conozca también cómo se identifican y protegen los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos, DIH y memoria histórica</a>.</p>
-
   <div class="pd-card pd-marco mt-4">
-    <h3><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Normas que regulan la declaratoria</h3>
+    <h3><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Procedimiento y normas</h3>
     <ul>
-      <li>{{ norma('Constitución Política de Colombia', 'Constitución Política') }}, artículos 8, 70, 71 y 72: protección del patrimonio cultural de la Nación.</li>
-      <li>{{ norma('Ley 397 de 1997', 'Ley 397 de 1997') }}, Ley General de Cultura, modificada por la {{ norma('Ley 1185 de 2008', 'Ley 1185 de 2008') }}.</li>
-      <li>{{ norma('Ley 594 de 2000', 'Ley 594 de 2000') }}, Ley General de Archivos.</li>
-      <li>{{ norma('Ley 1437 de 2011', 'Ley 1437 de 2011') }}: procedimiento administrativo y revocatoria de los actos.</li>
-      <li>{{ norma('Decreto 1080 de 2015', 'Decreto 1080 de 2015', '2.8.9.') }}, título 2.8.9: patrimonio documental.</li>
-      <li>{{ norma('Acuerdo No. 001 de 2024', 'Acuerdo 001 de 2024 del AGN', '8.') }}, título 8: RENAHC (artículos 8.1.1 a 8.1.6) y BIC-CDA (artículos 8.2.1.1 a 8.2.4.15).</li>
-      <li>{{ norma('Resolución 031 de 2017', 'Resolución 031 de 2017') }} del AGN y el Centro Nacional de Memoria Histórica: archivos de derechos humanos.</li>
-      <li>Decreto Distrital 0673 de 2024: Consejo Distrital de Archivos de Medellín.</li>
+      <li>{{ proc(None, 'Procedimiento del Consejo para la declaratoria de BIC-CDA') }}</li>
+      <li>{{ norma('Acuerdo No. 001 de 2024', 'Acuerdo 001 de 2024 del AGN, título 8', '8.') }}</li>
+      <li>{{ norma('Decreto 1080 de 2015', 'Decreto 1080 de 2015, título 2.8.9', '2.8.9.') }}</li>
+      <li>{{ norma('Ley 397 de 1997', 'Ley 397 de 1997') }}, modificada por la {{ norma('Ley 1185 de 2008', 'Ley 1185 de 2008') }}</li>
+      <li>{{ norma('Constitución Política de Colombia', 'Constitución Política, artículos 8 y 70 a 72') }}</li>
+      <li>{{ norma('Resolución 031 de 2017', 'Resolución 031 de 2017 (archivos de derechos humanos)') }}</li>
     </ul>
-    <p class="small mb-0">El Acuerdo 002 de 2019 del AGN, que reglamentaba el registro de archivos, fue derogado por el Acuerdo 001 de 2024. Salvo indicación, los artículos citados en esta página son del Acuerdo 001 de 2024.</p>
+    <p class="small mb-0">Todas se pueden consultar y buscar por artículo en <a href="{{ url_for('normatividad') }}">Normatividad</a>.</p>
   </div>
 </div>
 

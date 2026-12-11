@@ -129,7 +129,21 @@ def es_documento_unico(norma):
 # Guías técnicas incluidas en el buscador, divididas por secciones en lugar de artículos (nombre corto para los resultados).
 GUIAS = {
     'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': 'Guía de instancias articuladoras (AGN, 2024)',
+    'Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)':
+        'Procedimiento BIC-CDA del Consejo Distrital de Archivos',
 }
+PROCEDIMIENTO_BIC = 'Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)'
+# Cómo se presenta cada documento: «guía» o «procedimiento», con su año si lo tiene.
+GUIAS_INFO = {
+    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio':
+        {'etiqueta': 'Guía técnica', 'de': 'de la guía publicada por el', 'anio': '2024'},
+    'Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)':
+        {'etiqueta': 'Procedimiento', 'de': 'del procedimiento del', 'anio': ''},
+}
+
+
+def info_guia(norma):
+    return GUIAS_INFO.get(norma, {'etiqueta': 'Guía técnica', 'de': 'de la guía publicada por el', 'anio': ''})
 
 
 def es_guia(norma):

@@ -260,6 +260,16 @@ NORMATIVIDAD=[
         "nivel": 5
     },
     {
+        "categoria": "Procedimiento del Consejo Distrital de Archivos",
+        "titulo": "Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)",
+        "descripcion": "Pasos, responsables, requisitos de la solicitud y guía para valorar los bienes que se postulan a la Lista Indicativa de Candidatos y a la declaratoria como BIC-CDA en Medellín.",
+        "estado": "Consejo Distrital de Archivos de Medellín",
+        "icono": "bi-list-check",
+        "web": "",
+        "pdf": "",
+        "nivel": 6
+    },
+    {
         "categoria": "Guía técnica del AGN · 2024",
         "titulo": "Guía para la creación y funcionamiento de las instancias articuladoras en el territorio",
         "descripcion": "Orienta la creación, el funcionamiento y las responsabilidades de los Archivos Generales Territoriales y de los Consejos Territoriales de Archivos: acciones propuestas para cada función, rol de cada integrante del Consejo y modelo de acto administrativo para crear el Archivo General.",
@@ -990,7 +1000,7 @@ def patrimonio_documental():
     ids = {t.norma: t.id for t in TextoNorma.query.filter(
         TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
                                                             'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
-                                                            'Resolución 031 de 2017'])).all()}
+                                                            'Resolución 031 de 2017', normas_texto.PROCEDIMIENTO_BIC])).all()}
     return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
@@ -3129,7 +3139,8 @@ def norma_articulos(texto_id):
     articulos = _articulos_de(t)
     if len(articulos) == 1 and articulos[0]['numero'] == 'texto':      # circular: se abre directamente su texto
         return redirect(url_for('norma_articulo', texto_id=t.id, numero='texto'))
-    return render_template('norma_articulos.html', t=t, articulos=articulos, guia=normas_texto.es_guia(t.norma))
+    return render_template('norma_articulos.html', t=t, articulos=articulos, guia=normas_texto.es_guia(t.norma),
+                           guia_info=normas_texto.info_guia(t.norma))
 
 
 def _bloques_texto(texto, guia=False):
@@ -3173,6 +3184,7 @@ def norma_articulo(texto_id, numero):
         abort(404)
     guia = normas_texto.es_guia(t.norma)
     return render_template('norma_articulo.html', t=t, a=articulos[i], guia=guia, bloques=_bloques_texto(articulos[i]['texto'], guia),
+                           guia_info=normas_texto.info_guia(t.norma),
                            anterior=articulos[i - 1] if i > 0 else None,
                            siguiente=articulos[i + 1] if i + 1 < len(articulos) else None)
 

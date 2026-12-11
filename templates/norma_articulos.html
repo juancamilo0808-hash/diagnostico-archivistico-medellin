@@ -23,7 +23,7 @@
   <nav class="tp-crumb" aria-label="Ruta de navegación"><a href="{{ url_for('normatividad') }}">Normatividad</a> › {{ t.norma }}</nav>
   <h1>{{ t.norma }}</h1>
   {% if guia %}
-  <p>{{ t.total_articulos }} secciones para consulta, con el texto de la guía publicada por el {{ t.origen or 'Archivo General de la Nación' }}.</p>
+  <p>{{ t.total_articulos }} secciones para consulta, con el texto {{ guia_info.de }} {{ t.origen or 'Archivo General de la Nación' }}.</p>
   {% else %}
   <p>{{ '{:,}'.format(t.total_articulos).replace(',', '.') }} artículos para consulta. {% if t.origen %}Texto tomado de <a class="text-white fw-bold" href="{{ t.fuente or t.origen_url }}" target="_blank" rel="noopener">{{ t.origen }}</a> el {{ t.actualizado|hora_col('%d/%m/%Y') }}{% else %}Texto cargado el {{ t.cargado|hora_col('%d/%m/%Y') }}{% if t.fuente %} desde la <a class="text-white fw-bold" href="{{ t.fuente }}" target="_blank" rel="noopener">fuente oficial</a>{% endif %}{% endif %}.</p>
   {% endif %}
@@ -33,7 +33,7 @@
     {% if t.alcance %}<p class="alert alert-info small py-2 mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ t.alcance }}</p>{% endif %}
     <div class="na-herr">
       {% if guia %}
-      <div><a class="btn btn-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Descargar la guía completa (PDF)<span class="visually-hidden"> (abre en una pestaña nueva)</span></a></div>
+      {% if t.fuente %}<div><a class="btn btn-primary" href="{{ t.fuente }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Descargar la guía completa (PDF)<span class="visually-hidden"> (abre en una pestaña nueva)</span></a></div>{% endif %}
       {% else %}
       <form class="na-ir" method="get" action="{{ url_for('norma_ir', texto_id=t.id) }}">
         <label for="na-ir">Ir al artículo</label>
@@ -54,7 +54,7 @@
       <li class="{{ 'sub' if sub }}"><a href="{{ url_for('norma_articulo', texto_id=t.id, numero=a.numero) }}">{{ (a.titulo.split(' · ', 1)[1] if ' · ' in a.titulo else a.titulo)|replace(' de los Archivos Generales Territoriales:', ':')|replace(' de los Consejos Territoriales de Archivos:', ':')|replace(' del Consejo Territorial de Archivos)', ')') }}</a></li>
       {% endfor %}
     </ol>
-    <p class="tp-meta mt-3 mb-0">Texto para consulta. La versión oficial es el documento publicado por el Archivo General de la Nación.</p>
+    <p class="tp-meta mt-3 mb-0">Texto para consulta. La versión oficial es el documento publicado por el {{ t.origen or 'Archivo General de la Nación' }}.</p>
     {% else %}
     <ol class="na-lista" id="na-lista">
       {% for a in articulos %}
