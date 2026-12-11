@@ -61,10 +61,6 @@
   .pd-lista-req li { margin-bottom:.5rem; font-size:.94rem; }
   .pd-flow-5 { grid-template-columns:repeat(5, minmax(0,1fr)); }
   @media (max-width: 991.98px) { .pd-flow-5 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  .pd-porque { display:flex; gap:1rem; align-items:flex-start; background:#0b2d50; color:#fff; border-radius:18px; padding:1.2rem 1.4rem; margin:0 0 1.2rem; }
-  .pd-porque i { font-size:1.8rem; color:#e3b64a; line-height:1; }
-  .pd-porque h3 { color:#fff; font-size:1.05rem; font-weight:800; margin:0 0 .35rem; }
-  .pd-porque p { margin:0; color:rgba(255,255,255,.9); }
   .pd-ejemplos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0 0 .8rem; }
   .pd-ejemplos li { display:flex; gap:.7rem; align-items:flex-start; background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.9rem 1rem; font-size:.92rem; color:#243447; }
   .pd-ejemplos i { font-size:1.3rem; color:#c99a2e; line-height:1.2; }
@@ -75,7 +71,7 @@
   .pd-riesgo h3 { font-size:1.05rem; font-weight:800; color:#7a3d00; margin:0 0 .35rem; }
   .pd-riesgo p { margin:0; color:#3d2a14; }
   @media (max-width: 991.98px) { .pd-ejemplos { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-  @media (max-width: 575.98px) { .pd-ejemplos { grid-template-columns:1fr; } .pd-porque, .pd-riesgo { flex-direction:column; } }
+  @media (max-width: 575.98px) { .pd-ejemplos { grid-template-columns:1fr; } .pd-riesgo { flex-direction:column; } }
   .pd-auto { background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.2rem 1.1rem; margin-top:.9rem; }
   .pd-auto summary { cursor:pointer; font-weight:800; color:#0b2d50; padding:.7rem 0; }
   .pd-auto dl { margin:0 0 .9rem; }
@@ -150,11 +146,6 @@
   <section class="pd-sec pd-panel" id="p-que" role="tabpanel" aria-labelledby="tab-que" data-panel="que">
     <h2>¿Qué es un BIC-CDA?</h2>
     <p class="sub">Un Bien de Interés Cultural de Carácter Documental Archivístico es una categoría legal especial de bienes del patrimonio cultural de la Nación, de naturaleza documental: documentos de archivo con características y valores de importancia para ese patrimonio, como el histórico, el estético o el simbólico, que la autoridad competente declara oficialmente y que quedan bajo un régimen especial de protección ({{ art("8.2.1.1", "arts. 8.2.1.1") }} y {{ art("8.2.1.3", "8.2.1.3") }}).</p>
-    <div class="pd-porque">
-      <i class="bi bi-bookmark-heart" aria-hidden="true"></i>
-      <div><h3>¿Para qué declarar un archivo?</h3>
-      <p>Para reconocer que hace parte de la memoria colectiva y protegerlo de su pérdida o dispersión. Una vez declarado, su intervención, su salida del país y su venta quedan sujetas a reglas especiales, y su conservación y divulgación se planean. Para Medellín significa salvaguardar los testimonios de su historia, de sus instituciones y de sus comunidades, para que se puedan investigar, consultar y transmitir.</p></div>
-    </div>
     <div class="row g-3 mb-3">
       <div class="col-md-4"><div class="pd-card"><h3>¿Qué puede ser declarado?</h3><p>Una unidad documental simple, un expediente, una serie, una sección o un fondo documental que reúna las características de documento de archivo, sin importar el soporte o la tecnología con que se elaboró ({{ art("8.2.1.1", "art. 8.2.1.1") }}). Un archivo público no puede declararse mientras esté en archivo de gestión ({{ art("2.8.9.2.1", "Decreto 1080 de 2015, art. 2.8.9.2.1, parágrafo 2", 'Decreto 1080 de 2015') }}).</p></div></div>
       <div class="col-md-4"><div class="pd-card"><h3>¿De quién puede ser?</h3><p>De la Nación, de entidades públicas de cualquier orden o de particulares ({{ art("8.2.1.1", "art. 8.2.1.1, parágrafo 2") }}). Los de entidades públicas y de particulares que cumplen funciones públicas son inalienables, imprescriptibles e inembargables ({{ art("8.2.4.15", "art. 8.2.4.15, parágrafo 1") }}).</p></div></div>
