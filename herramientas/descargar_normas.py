@@ -31,11 +31,8 @@ for host in ['www.funcionpublica.gov.co', 'www.suin-juriscol.gov.co']:
 FP = 'https://www.funcionpublica.gov.co/eva/gestornormativo/'
 AGN = 'https://normativa.archivogeneral.gov.co/'
 CANDIDATAS = {
-    'Constitución Política de Colombia': ['https://normograma.mintic.gov.co/mintic/compilacion/docs/constitucion_politica_1991.htm',
-                                          FP + 'norma.php?i=4125'],
-    'Resolución 031 de 2017': ['https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_centro_memoria_historica_0031_2017.htm',
-                               'https://normograma.mincultura.gov.co/compilacion/docs/resolucion_centro_memoria_historica_0031_2017.htm',
-                               'https://www.unidadvictimas.gov.co/wp-content/uploads/Documentos/resoluciones/RESOLUCI%c3%93N_31_2017.pdf'],
+    'Resolución 031 de 2017': [AGN + 'resolucion-031-de-2017/', AGN + 'resolucion-no-031-de-2017/', AGN + 'resolucion-conjunta-031-de-2017/',
+                               AGN + 'resolucion-31-de-2017/'],
 }
 AGENTE = 'Mozilla/5.0 (compatible; consulta-normativa/1.0)'
 for norma, urls in CANDIDATAS.items():
