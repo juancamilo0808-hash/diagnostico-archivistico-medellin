@@ -59,6 +59,9 @@
   .pd-alerta i { color:#a07400; font-size:1.2rem; line-height:1.2; }
   .pd-lista-req { padding-left:1.1rem; margin:0; }
   .pd-lista-req li { margin-bottom:.5rem; font-size:.94rem; }
+  .pd-lista-req ul { padding-left:1.1rem; margin:.45rem 0 0; list-style:circle; }
+  .pd-lista-req ul li { margin-bottom:.35rem; font-size:.9rem; }
+  .pd-card.pd-card-auto { height:auto; }
   .pd-flow-5 { grid-template-columns:repeat(5, minmax(0,1fr)); }
   @media (max-width: 991.98px) { .pd-flow-5 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   .pd-ejemplos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; margin:0 0 .8rem; }
@@ -208,30 +211,43 @@
 
   <section class="pd-sec pd-panel" id="p-solicitud" role="tabpanel" aria-labelledby="tab-solicitud" data-panel="solicitud">
     <h2>Qué presentar con la solicitud</h2>
-    <div class="pd-card pd-consejo mb-3">
+    <p class="sub">Requisitos para pedir la inclusión del bien en la Lista Indicativa de Candidatos (LICBIC-CDA), primer paso de la declaratoria ({{ art("8.2.3.2", "art. 8.2.3.2") }}).</p>
+    <div class="pd-card pd-consejo pd-card-auto mb-3">
       <h3><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Antes de postular, documente la historia del archivo</h3>
-      <p>La solicitud debe describirla ({{ art("8.2.3.2", "art. 8.2.3.2, numeral 2.3.1") }}) y es lo que primero se pierde. Reúna lo que sepa sobre:</p>
-      <ul>
-        <li>Quién produjo los documentos, con qué funciones o actividades y en qué época.</li>
-        <li>Su relación con hechos o procesos de la ciudad o de una comunidad.</li>
-        <li>Quiénes lo han tenido, dónde ha estado y cómo llegó a sus manos (cadena de custodia).</li>
-        <li>Cómo está organizado. Conserve el orden en que se encuentra: no separe ni reorganice los documentos antes de la evaluación.</li>
-      </ul>
+      <p>El contexto del bien (quién lo produjo, su historia y su cadena de custodia) es lo que primero se pierde. Reúnalo antes de postular y conserve el orden en que se encuentran los documentos: no los separe ni los reorganice antes de la evaluación.</p>
     </div>
     <div class="row g-3">
-      <div class="col-md-6"><div class="pd-card"><h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>Sobre quien solicita</h3>
-        <ul class="pd-lista-req mb-0">
-          <li>Nombre o razón social, documento de identidad y datos de contacto.</li>
-          <li>En qué calidad actúa: propietario, poseedor, usufructuario, custodio o tercero interesado (este último, con autorización del propietario).</li>
-        </ul></div></div>
-      <div class="col-md-6"><div class="pd-card"><h3><i class="bi bi-archive me-1" aria-hidden="true"></i>Sobre el bien</h3>
-        <ul class="pd-lista-req mb-0">
-          <li>Nombre, ubicación y descripción: fechas, volumen, historia y estado de conservación y de organización.</li>
-          <li>Inventario en el Formato Único de Inventario Documental (FUID) y fotos del bien.</li>
-          <li>Las razones de la solicitud, sustentadas en los criterios de valoración.</li>
-        </ul></div></div>
+      <div class="col-lg-6 d-flex flex-column gap-3">
+        <div class="pd-card pd-card-auto"><h3><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>1. Información del solicitante</h3>
+          <ul class="pd-lista-req">
+            <li><b>Persona natural:</b> nombre y copia de la cédula de ciudadanía o de extranjería.</li>
+            <li><b>Persona jurídica:</b> razón social y copia de la cédula de ciudadanía o de extranjería del representante legal. Si es entidad pública, el acta de posesión del representante legal; si es privada, el certificado de existencia y representación legal reciente, expedido por la Cámara de Comercio o la autoridad competente.</li>
+            <li><b>Datos de ubicación:</b> domicilio o dirección, correo electrónico y teléfonos. Si reside fuera del país, debe designar un apoderado en Colombia.</li>
+            <li><b>Calidad en la que actúa:</b> propietario, poseedor, usufructuario, custodio o tercero interesado. El tercero interesado debe contar con la autorización del propietario e indicar su nombre y dirección.</li>
+            <li><b>Propiedad en discusión:</b> si la hay, debe advertirlo en la solicitud e informar cómo se resuelve. Esto no impide la inclusión ni la declaratoria ({{ art("8.2.3.3", "art. 8.2.3.3, parágrafo 4") }}).</li>
+          </ul></div>
+        <div class="pd-card pd-card-auto"><h3><i class="bi bi-chat-square-text me-1" aria-hidden="true"></i>3. Razones de la solicitud</h3>
+          <p>Exponer de manera concreta por qué se solicita la inclusión, y analizar y sustentar los criterios de valoración que se atribuyen al bien: antigüedad, autoría, constitución del bien, estado de conservación y representatividad y contextualización sociocultural ({{ art("8.2.1.3", "art. 8.2.1.3") }}).</p></div>
+      </div>
+      <div class="col-lg-6">
+        <div class="pd-card"><h3><i class="bi bi-archive me-1" aria-hidden="true"></i>2. Información del bien</h3>
+          <ul class="pd-lista-req">
+            <li><b>Identificación:</b> nombre con el que se conoce el bien.</li>
+            <li><b>Localización:</b> departamento, municipio o distrito y dirección exacta donde se encuentra.</li>
+            <li><b>Descripción:</b> fechas extremas, técnica de elaboración, formato, volumen (u horas de grabación) y tamaño o dimensiones. Además:
+              <ul>
+                <li><b>Contexto del bien:</b> su historia, el productor o los productores, la historia institucional o reseña biográfica, la historia archivística (cadena de custodia) y la forma en que llegó a su propiedad o tenencia.</li>
+                <li><b>Estado de conservación:</b> tipos y niveles de deterioro (físico, químico o biológico; alto, medio o bajo) y condiciones de almacenamiento.</li>
+                <li><b>Estado de organización y descripción:</b> clasificación y ordenación, nivel de descripción e instrumentos de consulta con que cuenta (guías, catálogos, índices, inventarios u otros).</li>
+                <li><b>Condiciones de acceso:</b> si se puede consultar directamente o mediante servicios reprográficos.</li>
+                <li><b>Documentación asociada:</b> si existen originales, copias o unidades de descripción asociadas al bien, y dónde se encuentran.</li>
+              </ul></li>
+            <li><b>Inventario documental:</b> diligenciado en el Formato Único de Inventario Documental (FUID) del Archivo General de la Nación.</li>
+            <li><b>Material de apoyo:</b> fotos a color que muestren el bien y su estado. Si se trata de documentos grabados en tecnología analógica o digital, indicar si cuenta con los equipos de grabación y reproducción.</li>
+          </ul></div>
+      </div>
     </div>
-    <p class="pd-note mb-0">La lista completa de requisitos está en el {{ art("8.2.3.2", "artículo 8.2.3.2 del Acuerdo 001 de 2024") }}. Para orientación, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a>.</p>
+    <p class="pd-note mb-0">Para orientación, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a>.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-proteccion" role="tabpanel" aria-labelledby="tab-proteccion" data-panel="proteccion">
