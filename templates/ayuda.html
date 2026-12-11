@@ -36,6 +36,9 @@
   .ca-glos div { padding:.55rem 0; border-top:1px solid #eef2f6; }
   .ca-glos dt { color:#0b2d50; }
   .ca-glos dd { margin:0; font-size:.9rem; color:#334155; }
+  .ca-glos-t { font-size:.95rem; font-weight:800; color:#8a6510; text-transform:uppercase; letter-spacing:.06em; margin:1.2rem 0 .3rem; }
+  .ca-glos-t:first-of-type { margin-top:.4rem; }
+  .ca-glos-f { display:block; font-size:.78rem; color:#56687a; margin-top:.15rem; }
   .ca-empty { display:none; text-align:center; color:#56687a; padding:1rem; }
   @media (max-width: 991.98px) { .ca-cats { grid-template-columns:repeat(2, minmax(0,1fr)); } .ca-flow { grid-template-columns:repeat(2, minmax(0,1fr)); } }
   @media (max-width: 575.98px) { .ca-cats, .ca-flow, .ca-glos { grid-template-columns:1fr; } }
@@ -121,6 +124,7 @@
 
   <section class="ca-card" id="glosario" aria-labelledby="t-glos">
     <h2 id="t-glos">Glosario archivístico</h2>
+    <h3 class="ca-glos-t">Gestión documental</h3>
     <dl class="ca-glos">
       {% for t, d in [
         ('Tabla de Retención Documental (TRD)', 'Listado de series y subseries documentales con su tiempo de permanencia en cada etapa del ciclo vital y su disposición final.'),
@@ -137,6 +141,29 @@
         ('Comité Institucional de Gestión y Desempeño', 'Instancia de la entidad que aprueba, entre otros, los instrumentos archivísticos antes de presentarlos al Consejo.'),
       ] %}
       <div class="ca-item"><dt>{{ t }}</dt><dd>{{ d }}</dd></div>
+      {% endfor %}
+    </dl>
+    <h3 class="ca-glos-t">Patrimonio documental y archivos de derechos humanos</h3>
+    <dl class="ca-glos">
+      {% for t, d, f in [
+        ('Bien de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)', 'Documento o conjunto documental de archivo con valores históricos, estéticos o simbólicos que la autoridad competente declara oficialmente y que queda bajo un régimen especial de protección.', 'Acuerdo 001 de 2024, arts. 8.2.1.1 y 8.2.1.3'),
+        ('Lista Indicativa de Candidatos (LICBIC-CDA)', 'Registro de los bienes que están en proceso de declaratoria. Estar en ella no es la declaratoria ni aplica todavía la protección especial.', 'Acuerdo 001 de 2024, arts. 8.2.3.1 y 8.2.3.3'),
+        ('Plan Especial de Manejo y Protección de Carácter Documental Archivístico (PEMP-CDA)', 'Instrumento que fija las acciones para proteger el bien declarado en su administración, organización, conservación, apropiación social y divulgación.', 'Acuerdo 001 de 2024, art. 8.2.4.2'),
+        ('Régimen Especial de Protección', 'Reglas que se aplican al bien declarado: plan especial de manejo y protección, autorización para intervenirlo, autorización para su salida temporal del país y reglas sobre su enajenación.', 'Acuerdo 001 de 2024, art. 8.2.4.1'),
+        ('Registro Nacional de Archivos Históricos Colombianos (RENAHC)', 'Registro que identifica ante el Archivo General de la Nación los fondos de valor histórico, científico, técnico o cultural. No es una declaratoria.', 'Acuerdo 001 de 2024, art. 8.1.1'),
+        ('Archivos de derechos humanos', 'Documentos que, en sentido amplio, se refieren a violaciones a los derechos humanos e infracciones al Derecho Internacional Humanitario (DIH). Deben ser objeto de medidas de preservación, protección y acceso.', 'Decreto 1080 de 2015, art. 2.8.5.4.7'),
+        ('Documentos relativos a los derechos humanos', 'Los que, en cualquier soporte o formato, sirven para atestiguar la vulneración de derechos, sustentar su protección o restablecimiento, testimoniar las actuaciones de las entidades en torno a ellos o reflejar el reconocimiento de derechos.', 'Acuerdo 001 de 2024, art. 9.1.1.1'),
+        ('Patrimonio documental de las violaciones', 'Los documentos sin carácter reservado que reposan en archivos públicos o privados y en los que constan las violaciones de que trata la Ley de Víctimas son constitutivos del patrimonio documental bibliográfico.', 'Ley 1448 de 2011, art. 144, parágrafo 4'),
+        ('Deber de memoria del Estado', 'Propiciar las garantías y condiciones para que la sociedad avance en ejercicios de reconstrucción de memoria, como aporte al derecho a la verdad de las víctimas y de la sociedad.', 'Ley 1448 de 2011, art. 143'),
+        ('Programa de Derechos Humanos y Memoria Histórica', 'Programa del Centro Nacional de Memoria Histórica para el acopio, la preservación y la custodia de los materiales que documentan las violaciones y la respuesta del Estado.', 'Ley 1448 de 2011, art. 144; Decreto 1084 de 2015, art. 2.2.7.6.20'),
+        ('Registro Especial de Archivos de Derechos Humanos y Memoria Histórica (READH)', 'Registro del Centro Nacional de Memoria Histórica, en articulación con el AGN, de quienes tienen archivos de interés para el deber de memoria. La inscripción no implica la declaratoria como bien de interés cultural.', 'Decreto 1084 de 2015, art. 2.2.7.6.20; Circular Externa 002 de 2020'),
+        ('Protocolo de gestión documental de los archivos de derechos humanos', 'Instrumento del AGN y el Centro Nacional de Memoria Histórica para identificar, proteger, valorar y dar acceso a los archivos de graves violaciones a los derechos humanos e infracciones al DIH. Su adopción es obligatoria para las entidades del SNARIV, la administración pública en sus diferentes niveles, las entidades privadas que cumplen funciones públicas y los demás organismos regulados por la Ley 594 de 2000.', 'Resolución 031 de 2017; Decreto 1084 de 2015, art. 2.2.7.6.20'),
+        ('Suspensión de la eliminación documental', 'Mientras se identifican los archivos de derechos humanos, memoria histórica y conflicto armado, las entidades deben suspender temporalmente la eliminación de documentos y series.', 'Circular Externa 001 de 2017 del AGN'),
+        ('Centro Nacional de Memoria Histórica (CNMH)', 'Establecimiento público del orden nacional que reúne y recupera el material documental y los testimonios sobre las violaciones del conflicto armado y los pone a disposición de la sociedad.', 'Ley 1448 de 2011, arts. 146 y 147'),
+        ('Sistema Nacional de Atención y Reparación Integral a las Víctimas (SNARIV)', 'Conjunto de entidades públicas y demás organizaciones encargadas de formular o ejecutar los planes, programas y acciones para la atención y reparación integral de las víctimas.', 'Ley 1448 de 2011, art. 159'),
+        ('Medidas cautelares sobre archivos', 'El Secretario Ejecutivo de la Jurisdicción Especial para la Paz puede adoptar medidas cautelares anticipadas para preservar documentos relacionados con el conflicto que estén en archivos públicos o privados.', 'Ley 1957 de 2019, arts. 109 y 117'),
+      ] %}
+      <div class="ca-item"><dt>{{ t }}</dt><dd>{{ d }} <small class="ca-glos-f">{{ f }}</small></dd></div>
       {% endfor %}
     </dl>
   </section>

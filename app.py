@@ -439,7 +439,129 @@ NORMATIVIDAD=[
         "pdf": "",
         "nivel": 2
     },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 975 de 2005",
+        "descripcion": "Ley de Justicia y Paz. Su capítulo X fija el deber de memoria, el deber judicial de memoria y las medidas para preservar los archivos, impedir su sustracción, destrucción o falsificación y facilitar su acceso (artículos 56 a 58).",
+        "estado": "Vigente",
+        "icono": "bi-hammer",
+        "web": "https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0975_2005.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 1424 de 2010",
+        "descripcion": "Disposiciones de justicia transicional. Crea el mecanismo no judicial de contribución a la verdad y la memoria histórica, que recolecta, sistematiza y preserva la información de los Acuerdos de Contribución a la Verdad (artículo 4).",
+        "estado": "Vigente",
+        "icono": "bi-chat-square-quote",
+        "web": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41055",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley estatutaria",
+        "titulo": "Ley 1957 de 2019",
+        "descripcion": "Estatutaria de la Jurisdicción Especial para la Paz. Regula el acceso a documentos, el archivo de la JEP y las medidas cautelares para preservar documentos del conflicto en archivos públicos o privados (artículos 109, 116 y 117).",
+        "estado": "Vigente",
+        "icono": "bi-bank2",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1957_2019.htm",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Ley",
+        "titulo": "Ley 2421 de 2024",
+        "descripcion": "Modifica la Ley 1448 de 2011. Fortalece las acciones de memoria histórica y las funciones del Centro Nacional de Memoria Histórica para reunir, preservar y poner a disposición documentos y testimonios (artículos 41 a 43).",
+        "estado": "Vigente",
+        "icono": "bi-people-fill",
+        "web": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=250056",
+        "pdf": "",
+        "nivel": 1
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 1084 de 2015",
+        "descripcion": "Decreto Único Reglamentario del Sector de Inclusión Social y Reconciliación. Reglamenta el Programa de Derechos Humanos y Memoria Histórica: registro especial de archivos, protocolo de gestión documental, articulación con el Sistema Nacional de Archivos y entrega de archivos (artículos 2.2.7.6.20 a 2.2.7.6.22).",
+        "estado": "Vigente",
+        "icono": "bi-diagram-3",
+        "web": "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_1084_2015.htm",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Decreto",
+        "titulo": "Decreto 4803 de 2011",
+        "descripcion": "Establece la estructura del Centro Nacional de Memoria Histórica y las funciones de su Dirección de Archivo de los Derechos Humanos (artículo 12).",
+        "estado": "Vigente",
+        "icono": "bi-building-check",
+        "web": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=45078",
+        "pdf": "",
+        "nivel": 2
+    },
+    {
+        "categoria": "Circular del AGN",
+        "titulo": "Circular Externa 001 de 2017",
+        "descripcion": "Suspensión temporal de la eliminación de documentos identificados como de derechos humanos y derecho internacional humanitario, planeación de la gestión documental y actualización de los instrumentos archivísticos.",
+        "estado": "Vigente",
+        "icono": "bi-pause-circle",
+        "web": "https://normativa.archivogeneral.gov.co/circular-externa-001-de-2017/",
+        "pdf": "",
+        "nivel": 5
+    },
+    {
+        "categoria": "Circular del AGN y el CNMH",
+        "titulo": "Circular Externa 002 de 2020",
+        "descripcion": "Lineamientos para implementar el Registro Especial de Archivos de Derechos Humanos y Memoria Histórica (READH). La inscripción en el registro no equivale a declarar los archivos como bienes de interés cultural.",
+        "estado": "Vigente",
+        "icono": "bi-journal-plus",
+        "web": "https://normativa.archivogeneral.gov.co/circular-externa-002-de-2020-2/",
+        "pdf": "",
+        "nivel": 5
+    },
+    {
+        "categoria": "Protocolo técnico del AGN y el CNMH · 2022",
+        "titulo": "Protocolo de gestión documental de los archivos de derechos humanos, memoria histórica y conflicto armado (versión II)",
+        "descripcion": "Actualiza el protocolo adoptado por la Resolución 031 de 2017: identificación, protección, valoración, acceso y preservación de los archivos referidos a graves violaciones a los derechos humanos e infracciones al DIH ocurridas con ocasión del conflicto armado interno.",
+        "estado": "Vigente",
+        "icono": "bi-shield-check",
+        "web": "https://centrodememoriahistorica.gov.co/wp-content/uploads/2022/09/PROTOCOLO_2022.pdf",
+        "pdf": "",
+        "nivel": 6
+    },
+    {
+        "categoria": "Cartilla del Ministerio de las Culturas · 2024",
+        "titulo": "Cartilla de los Bienes de Interés Cultural",
+        "descripcion": "Explica el régimen de los bienes de interés cultural: declaratoria y revocatoria, instrumentos de gestión y protección, obligaciones de propietarios y custodios, y sanciones.",
+        "estado": "Vigente",
+        "icono": "bi-book-half",
+        "web": "https://mincultura.gov.co/despacho/Documents/oficina-asesora-juridica/CARTILLA%20DE%20LOS%20BIENES%20DE%20INTER%C3%89S%20CULTURAL%202024.pdf",
+        "pdf": "",
+        "nivel": 6
+    }
 ]
+
+# Temas de la normatividad, para filtrar en la página: patrimonio documental (BIC-CDA) y archivos de derechos humanos.
+TEMAS_NORMATIVOS = {
+    'bic': 'Patrimonio documental (BIC-CDA)',
+    'ddhh': 'Archivos de derechos humanos y DIH',
+}
+_TEMAS_DE_NORMA = {
+    'Constitución Política de Colombia': ('bic', 'ddhh'),
+    'Ley 594 de 2000': ('bic', 'ddhh'),
+    'Ley 397 de 1997': ('bic',), 'Ley 1185 de 2008': ('bic',),
+    'Decreto 1080 de 2015': ('bic', 'ddhh'),
+    'Acuerdo No. 001 de 2024': ('bic', 'ddhh'),
+    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': ('bic',),
+    'Cartilla de los Bienes de Interés Cultural': ('bic',),
+    'Ley 1448 de 2011': ('ddhh',), 'Ley 975 de 2005': ('ddhh',), 'Ley 1424 de 2010': ('ddhh',),
+    'Ley 1957 de 2019': ('ddhh',), 'Ley 2421 de 2024': ('ddhh',), 'Ley 1712 de 2014': ('ddhh',),
+    'Decreto 1084 de 2015': ('ddhh',), 'Decreto 4803 de 2011': ('ddhh',), 'Resolución 031 de 2017': ('ddhh',),
+    'Circular Externa 001 de 2017': ('ddhh',), 'Circular Externa 002 de 2020': ('ddhh',),
+    'Protocolo de gestión documental de los archivos de derechos humanos, memoria histórica y conflicto armado (versión II)': ('ddhh',),
+}
+for _x in NORMATIVIDAD:
+    _x['temas'] = list(_TEMAS_DE_NORMA.get(_x['titulo'], ()))
 
 def calcular(form):
     total=aplicables=0.0; q6={}
@@ -976,8 +1098,10 @@ def resultado(censo_id):
 @app.route('/normatividad')
 def normatividad():
     textos = {t.norma: t.id for t in TextoNorma.query.filter_by(estado='listo').all()}
-    return render_template('normatividad.html', normatividad=NORMATIVIDAD, niveles=NIVELES_NORMATIVOS, textos=textos,
-                           guias=normas_texto.GUIAS)
+    tema = request.args.get('tema') if request.args.get('tema') in TEMAS_NORMATIVOS else ''
+    normas = [x for x in NORMATIVIDAD if not tema or tema in x['temas']]
+    return render_template('normatividad.html', normatividad=normas, niveles=NIVELES_NORMATIVOS, textos=textos,
+                           guias=normas_texto.GUIAS, temas=TEMAS_NORMATIVOS, tema=tema)
 
 @app.route('/ayuda')
 def ayuda():
@@ -990,7 +1114,7 @@ def patrimonio_documental():
     ids = {t.norma: t.id for t in TextoNorma.query.filter(
         TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
                                                             'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
-                                                            'Resolución 031 de 2017', 'Ley 1448 de 2011'])).all()}
+                                                            'Resolución 031 de 2017', 'Ley 1448 de 2011', 'Decreto 1084 de 2015'])).all()}
     return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'),
                            bienes=_documentos_de(list(PUB_BIC)))
 

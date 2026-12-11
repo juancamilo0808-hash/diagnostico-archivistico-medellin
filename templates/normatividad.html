@@ -23,6 +23,12 @@
   .nm-buscar-f { display:flex; gap:.5rem; margin-bottom:.5rem; }
   .nm-buscar-f input { flex:1; min-width:0; border-radius:12px; padding:.65rem 1rem; }
   .nm-buscar-f button { border-radius:12px; font-weight:700; padding:.65rem 1.2rem; }
+  .nm-temas { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:-.6rem 0 1.6rem; }
+  .nm-temas span { font-size:.85rem; font-weight:700; color:var(--cda-muted,#56687a); margin-right:.2rem; }
+  .nm-tema { border:1px solid var(--cda-border,#dce4ec); background:#fff; color:var(--cda-blue-dark,#092947); border-radius:999px; padding:.4rem .95rem; font-size:.88rem; font-weight:700; text-decoration:none; }
+  .nm-tema:hover { border-color:#0b2d50; color:#0b2d50; }
+  .nm-tema[aria-current="true"] { background:#0b2d50; border-color:#0b2d50; color:#fff; }
+  .nm-tema-nota { font-size:.88rem; color:var(--cda-muted,#56687a); margin:-1rem 0 1.4rem; }
   @media (max-width: 767.98px) { .nm-grid { grid-template-columns:1fr; } }
 </style>
 <section class="nm-hero"><div class="container">
@@ -40,6 +46,12 @@
     </form>
     <p class="mb-0 small text-secondary">Escriba el número del artículo, el nombre de la norma o un tema. {% if textos %}El texto de {{ textos|length }} norma{{ 's' if textos|length != 1 }} está disponible artículo por artículo.{% endif %}</p>
   </section>
+  <nav class="nm-temas" aria-label="Filtrar por tema">
+    <span>Ver:</span>
+    <a class="nm-tema" href="{{ url_for('normatividad') }}"{% if not tema %} aria-current="true"{% endif %}>Todas</a>
+    {% for clave, nombre in temas.items() %}<a class="nm-tema" href="{{ url_for('normatividad', tema=clave) }}"{% if tema == clave %} aria-current="true"{% endif %}>{{ nombre }}</a>{% endfor %}
+  </nav>
+  {% if tema %}<p class="nm-tema-nota">{{ {'bic': 'Normas vigentes sobre el patrimonio documental y los Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA).', 'ddhh': 'Normas vigentes sobre los archivos de derechos humanos, derecho internacional humanitario, memoria histórica y conflicto armado.'}[tema] }}</p>{% endif %}
   {% for n, nombre in niveles.items() %}{% set grupo = normatividad|selectattr('nivel', 'equalto', n)|list %}{% if grupo %}
   <section class="nm-group" id="nivel-{{ n }}" aria-labelledby="nivel-{{ n }}-t">
     <h2 class="nm-gt" id="nivel-{{ n }}-t"><span>{{ n }}</span>{{ nombre }}</h2>
@@ -56,7 +68,7 @@
             <span class="nm-links">
               {% if x.web %}<a class="btn btn-sm btn-outline-primary" href="{{ x.web }}" target="_blank" rel="noopener">Consultar<span class="visually-hidden"> {{ x.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
               {% if x.pdf %}<a class="btn btn-sm btn-outline-secondary" href="{{ x.pdf }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
-              {% if textos and textos.get(x.titulo) %}<a class="btn btn-sm btn-primary" href="{{ url_for('norma_articulos', texto_id=textos[x.titulo]) }}"><i class="bi bi-list-ol" aria-hidden="true"></i> {{ 'Secciones' if x.titulo in guias else 'Artículos' }}<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
+              {% if textos and textos.get(x.titulo) %}<a class="btn btn-sm btn-primary" href="{{ url_for('norma_articulos', texto_id=textos[x.titulo]) }}"><i class="bi bi-list-ol" aria-hidden="true"></i> {{ 'Secciones' if x.titulo in guias else ('Texto' if x.titulo.startswith('Circular') else 'Artículos') }}<span class="visually-hidden"> de {{ x.titulo }}</span></a>{% endif %}
             </span>
           </div>
         </div>

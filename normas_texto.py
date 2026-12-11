@@ -14,7 +14,7 @@ from io import BytesIO
 
 # Encabezado de artículo al comienzo de una línea. El número puede llevar puntos (2.8.2.5.8), «°», «o» o «bis».
 PATRON_ARTICULO = re.compile(
-    r'(?m)^[ \t]*[.·]?[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]*:?[ \t]*(\d+(?:\.\d+)*)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
+    r'(?m)^[ \t]*[.·]?[ \t]*(?:ART[ÍI]CULO|Art[íi]culo|ART\.|Art\.)[ \t]*:?[ \t]*(\d+(?:\.\d+)*(?:[A-Z]\b)?)[ \t]*(?:[°º]|o\b)?[ \t]*(bis\b|BIS\b)?[ \t]*[.\-–:]?[ \t]*')
 # Líneas que son encabezados o pies de página del PDF y no hacen parte del texto.
 RUIDO = [
     re.compile(r'^\s*(p[áa]g(ina)?\.?\s*)?\d+\s*(de\s*\d+)?\s*$', re.I),
@@ -78,6 +78,13 @@ FUENTES_OFICIALES = {
     'Decreto 1078 de 2015': [('Ministerio TIC', _MT + 'decreto_1078_2015.htm')],
     'Decreto 2106 de 2019': [('Ministerio TIC', _MT + 'decreto_2106_2019.htm'), ('Archivo General de la Nación', _AGN + 'decreto-2106-de-2019/')],
     'Circular Externa 007 de 2025 de Colombia Compra Eficiente': [('Ministerio TIC', _MT + 'circular_ancp_0007_2025.htm')],
+    # Archivos de derechos humanos, memoria histórica y conflicto armado.
+    'Ley 975 de 2005': [('Jurisdicción Especial para la Paz', 'https://jurinfo.jep.gov.co/Normograma/Compilacion/docs/ley_0975_2005.htm')],
+    'Ley 1424 de 2010': [('Función Pública', _FP + 'norma.php?i=41055')],
+    'Ley 1957 de 2019': [('Ministerio TIC', _MT + 'ley_1957_2019.htm')],
+    'Ley 2421 de 2024': [('Función Pública', _FP + 'norma.php?i=250056')],
+    'Decreto 1084 de 2015': [('Ministerio TIC', _MT + 'decreto_1084_2015.htm')],
+    'Decreto 4803 de 2011': [('Función Pública', _FP + 'norma.php?i=45078')],
     'Ley 1581 de 2012': [
         ('Ministerio TIC', 'https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1581_2012.htm'),
         ('Secretaría General del Senado', 'http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html'),
@@ -92,7 +99,8 @@ for _nombre, _ruta in [('Circular 004 de 2003', 'circular-004-de-2003/'), ('Circ
                        ('Circular Externa 001 de 2015', 'circular-externa-001-de-2015/'), ('Circular Externa 003 de 2015', 'circular-externa-003-de-2015/'),
                        ('Circular Externa 001 de 2018', 'circular-externa-001/'), ('Circular Externa 001 de 2019', 'circular-externa-001-de-2019/'),
                        ('Circular Externa 001 de 2020', 'circular-externa-001-de-2020-1/'), ('Circular Externa 002 de 2020', 'circular-externa-002-de-2020-2/'),
-                       ('Circular Externa 001 de 2021', 'circular-externa-001-de-2021-1/')]:
+                       ('Circular Externa 001 de 2021', 'circular-externa-001-de-2021-1/'),
+                       ('Circular Externa 001 de 2017', 'circular-externa-001-de-2017/')]:
     FUENTES_OFICIALES[_nombre] = [('Archivo General de la Nación', _AGN + _ruta)]
 
 # De los decretos únicos reglamentarios solo se toma la parte que tiene que ver con archivos y gestión de la información.
@@ -103,8 +111,11 @@ FILTROS = {
     'Decreto 1083 de 2015': ('2.2.22.',),
     'Decreto 1074 de 2015': ('2.2.2.25.', '2.2.2.26.'),
     'Decreto 1078 de 2015': ('2.2.9.', '2.2.17.'),
+    'Decreto 1084 de 2015': ('2.2.7.6.',),
 }
 ALCANCES = {
+    'Decreto 1084 de 2015': 'Se incluye el capítulo de medidas de satisfacción (artículos 2.2.7.6), con el Programa de Derechos '
+                            'Humanos y Memoria Histórica, el registro especial de archivos y el protocolo de gestión documental.',
     'Constitución Política de Colombia': 'Se incluyen los artículos sobre el patrimonio cultural de la Nación (8, 70, 71 y 72), el acceso '
                                          'a la información y a los documentos públicos (15, 20, 23 y 74) y los principios de la función '
                                          'administrativa (209).',
@@ -113,6 +124,35 @@ ALCANCES = {
     'Decreto 1074 de 2015': 'Se incluyen los capítulos que reglamentan la protección de datos personales (artículos 2.2.2.25 y 2.2.2.26).',
     'Decreto 1078 de 2015': 'Se incluyen los títulos de Gobierno Digital y de servicios ciudadanos digitales (artículos 2.2.9 y 2.2.17).',
 }
+
+
+# Leyes que modifican otras y transcriben los artículos modificados («… el cual quedará así: Artículo 145. …»): solo
+# es artículo propio el que sigue la numeración de la ley (1, 2, 3…); los transcritos quedan dentro del artículo que
+# los modifica, en lugar de abrir uno nuevo con el número de la otra ley.
+NUMERACION_SECUENCIAL = {'Ley 2421 de 2024'}
+
+
+def _solo_articulos_propios(texto):
+    texto = texto.replace('\xa0', ' ').replace('\u202f', ' ')
+    partes, desde, esperado = [], 0, 1
+    for m in PATRON_ARTICULO.finditer(texto):
+        if m.group(1) == str(esperado) and not m.group(2):
+            esperado += 1
+            continue
+        partes.append(texto[desde:m.start()])
+        partes.append('› ' + texto[m.start():m.end()].lstrip(' \t.·'))
+        desde = m.end()
+    partes.append(texto[desde:])
+    return ''.join(partes)
+
+
+def articulos_de(norma, texto):
+    """Artículos de una norma a partir de su texto completo, con las reglas propias de cada una."""
+    if es_documento_unico(norma):
+        return documento_completo(texto)
+    if norma in NUMERACION_SECUENCIAL:
+        texto = _solo_articulos_propios(texto)
+    return filtrar(norma, dividir_articulos(texto))
 
 
 def filtrar(norma, articulos):
@@ -179,6 +219,12 @@ ALIAS = {
     'decreto unico reglamentario del sector cultura': 'Decreto 1080 de 2015', 'dur cultura': 'Decreto 1080 de 2015',
     'acuerdo unico de la funcion archivistica': 'Acuerdo No. 001 de 2024',
     'protocolo de gestion documental de los archivos referidos': 'Resolución 031 de 2017',
+    'ley de victimas': 'Ley 1448 de 2011',
+    'ley de justicia y paz': 'Ley 975 de 2005',
+    'estatutaria de la jep': 'Ley 1957 de 2019', 'estatutaria de la jurisdiccion especial para la paz': 'Ley 1957 de 2019',
+    'decreto unico reglamentario del sector de inclusion social': 'Decreto 1084 de 2015', 'dur inclusion social': 'Decreto 1084 de 2015',
+    'estructura del centro de memoria historica': 'Decreto 4803 de 2011',
+    'registro especial de archivos de derechos humanos': 'Circular Externa 002 de 2020',
 }
 
 # Firmas y fórmulas de cierre que quedan pegadas al último artículo.
@@ -193,6 +239,16 @@ PIE_PAGINA = re.compile(r'(?im)^\s*(Contacto|Tel[eé]fono conmutador|Horario de 
 # Notas editoriales que algunas compilaciones ponen después del texto del artículo: se dejan por fuera.
 NOTAS_EDITORIALES = re.compile(r'(?m)^\s*(Notas? de Vigencia|Resumen de Notas de Vigencia|Concordancias|Jurisprudencia( Vigencia| Concordante)?|'
                                r'Legislaci[oó]n Anterior|Notas del Editor|Doctrina Concordante)\s*:?\s*$', re.I)
+def _sin_encabezados_finales(cuerpo):
+    """El cuerpo sin los títulos de capítulo o sección (en mayúsculas) que quedaron al final."""
+    lineas = [l for l in cuerpo.strip().split('\n')]
+    while len(lineas) > 1 and (not lineas[-1].strip() or ENCABEZADO_SECCION.match(lineas[-1])
+                               or (lineas[-1].strip() == lineas[-1].strip().upper() and len(lineas[-1].strip()) < 120)):
+        lineas.pop()
+    return '\n'.join(lineas).strip()
+
+
+DEROGADO = re.compile(r'^[^<]{0,300}<\s*Art[íi]culo\s+(derogado|subrogado|INEXEQUIBLE|declarado INEXEQUIBLE)\b[^>]*>\s*$', re.I | re.S)
 # Títulos de capítulo o sección que quedan entre un artículo y el siguiente.
 ENCABEZADO_SECCION = re.compile(r'^\s*(LIBRO|PARTE|T[ÍI]TULO|CAP[ÍI]TULO|SECCI[ÓO]N|SUBSECCI[ÓO]N)\s+([IVXLC]+|\d+|[ÚU]NIC[OA])\b', re.I)
 # Línea que empieza un término definido («Archivo total. Concepto que…»), típico de los artículos de definiciones.
@@ -225,7 +281,15 @@ class _TextoHTML(HTMLParser):
             self.partes.append(data.replace('\n', ' '))
 
 
+# Recuadros de las compilaciones de Avance Jurídico (normogramas del MinTIC, la JEP y otros): notas de vigencia,
+# jurisprudencia, concordancias, notas del editor y legislación anterior. No son texto vigente de la norma; si se
+# dejan, el texto anterior de un numeral modificado queda dentro del artículo como si siguiera vigente.
+_RECUADROS = re.compile(r'<(div|a|span|p)\b[^>]*class=["\']?caja_vja_encabezado["\']?[^>]*>.*?</\1>|'
+                        r'<table[^>]*class=["\']?caja_vja[\w-]*["\']?[^>]*>.*?</table>', re.S | re.I)
+
+
 def texto_de_html(html):
+    html = _RECUADROS.sub('\n', html)
     lector = _TextoHTML()
     lector.feed(html)
     return ''.join(lector.partes)
@@ -340,6 +404,10 @@ def dividir_articulos(texto):
         nota = NOTAS_EDITORIALES.search(cuerpo)
         if nota:
             cuerpo = cuerpo[:nota.start()]
+        # Artículo derogado o declarado inexequible: en las compilaciones solo queda su título con la anotación
+        # («COMISIÓN NACIONAL… <Artículo derogado por el artículo 208 de la Ley 1448 de 2011>»). No se muestra.
+        if DEROGADO.match(_sin_encabezados_finales(cuerpo)):
+            continue
         cierre = CIERRE.search(cuerpo)
         if cierre:                    # firmas: la norma terminó; lo que sigue son notas, sentencias o anexos
             cuerpo = cuerpo[:cierre.start()]
@@ -349,7 +417,9 @@ def dividir_articulos(texto):
         cuerpo = _limpiar(cuerpo)
         # Título de la sección siguiente que quedó al final («Planeación de la función archivística»).
         lineas = cuerpo.split('\n')
-        while len(lineas) > 1 and len(lineas[-1]) < 90 and not lineas[-1].rstrip().endswith(('.', ';', ':', ')', '”', '"')) \
+        while len(lineas) > 1 and len(lineas[-1]) < 120 and (not lineas[-1].rstrip().endswith(('.', ';', ':', ')', '”', '"'))
+                                                         or (lineas[-1] == lineas[-1].upper() and len(lineas[-1]) < 120
+                                                             and sum(c.isalpha() for c in lineas[-1]) > 6)) \
                 and not INICIO_LISTA.match(lineas[-1]):
             lineas.pop()
         cuerpo = '\n'.join(lineas)
@@ -389,9 +459,9 @@ def dividir_articulos(texto):
 
 def numero_consultado(consulta):
     """Número de artículo pedido en la búsqueda: «artículo 2.8.2.5.8», «art. 11», «art 12 ley 594» o «2.8.2.5.8»."""
-    m = re.search(r'\bart(?:[íi]culo|\.)?\s*(\d+(?:\.\d+)*)(\s*bis)?\b', consulta or '', re.I)
+    m = re.search(r'\bart(?:[íi]culo|\.)?\s*(\d+(?:\.\d+)*(?:[A-NP-Za-np-z](?![A-Za-zÁÉÍÓÚáéíóúñ]))?)(\s*bis)?\b', consulta or '', re.I)
     if m:
-        return m.group(1) + (' bis' if m.group(2) else '')
+        return m.group(1).upper() + (' bis' if m.group(2) else '')
     m = re.search(r'(?<![\d.])(\d+(?:\.\d+){2,})(?![\d.])', consulta or '')
     return m.group(1) if m else None
 
@@ -405,7 +475,7 @@ def texto_desde_fuentes(fuentes, descargar_url=None, norma=''):
         try:
             datos = descargar_url(url)
             texto = extraer_texto(datos, url.split('?')[0])
-            articulos = documento_completo(texto) if es_documento_unico(norma) else filtrar(norma, dividir_articulos(texto))
+            articulos = articulos_de(norma, texto)
         except Exception as e:
             fallas.append(f'{nombre}: {type(e).__name__} {str(e)[:80]}'.strip())
             continue
