@@ -260,16 +260,6 @@ NORMATIVIDAD=[
         "nivel": 5
     },
     {
-        "categoria": "Procedimiento del Consejo Distrital de Archivos",
-        "titulo": "Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)",
-        "descripcion": "Pasos, responsables, requisitos de la solicitud y guía para valorar los bienes que se postulan a la Lista Indicativa de Candidatos y a la declaratoria como BIC-CDA en Medellín.",
-        "estado": "Consejo Distrital de Archivos de Medellín",
-        "icono": "bi-list-check",
-        "web": "",
-        "pdf": "",
-        "nivel": 6
-    },
-    {
         "categoria": "Guía técnica del AGN · 2024",
         "titulo": "Guía para la creación y funcionamiento de las instancias articuladoras en el territorio",
         "descripcion": "Orienta la creación, el funcionamiento y las responsabilidades de los Archivos Generales Territoriales y de los Consejos Territoriales de Archivos: acciones propuestas para cada función, rol de cada integrante del Consejo y modelo de acto administrativo para crear el Archivo General.",
@@ -1000,7 +990,7 @@ def patrimonio_documental():
     ids = {t.norma: t.id for t in TextoNorma.query.filter(
         TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
                                                             'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
-                                                            'Resolución 031 de 2017', normas_texto.PROCEDIMIENTO_BIC])).all()}
+                                                            'Resolución 031 de 2017'])).all()}
     return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
@@ -3028,6 +3018,8 @@ def _cargar_textos_incluidos():
     import glob
     import gzip
     try:
+        if TextoNorma.query.filter(TextoNorma.norma.in_(normas_texto.RETIRADOS)).delete(synchronize_session=False):
+            db.session.commit()
         for ruta in sorted(glob.glob(os.path.join(app.root_path, 'datos', 'normas', '*.json.gz'))):
             with gzip.open(ruta, 'rt', encoding='utf-8') as f:
                 paquete = json.load(f)

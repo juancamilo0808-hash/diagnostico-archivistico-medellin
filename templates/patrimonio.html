@@ -3,8 +3,6 @@
 {% block description %}Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA): qué son, cómo se declaran en Medellín, qué presentar con la solicitud y qué protección reciben.{% endblock %}
 {% block content %}
 {% macro art(n, etiqueta, norma='Acuerdo No. 001 de 2024') %}{% if ids and ids.get(norma) %}<a href="{{ url_for('norma_articulo', texto_id=ids[norma], numero=n) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
-{% set PROC = 'Procedimiento para la declaratoria de Bienes de Interés Cultural de Carácter Documental Archivístico (BIC-CDA)' %}
-{% macro proc(numero, etiqueta) %}{% if ids and ids.get(PROC) %}<a href="{{ url_for('norma_articulo', texto_id=ids[PROC], numero=numero) if numero else url_for('norma_articulos', texto_id=ids[PROC]) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
 {% macro norma(nombre, etiqueta, f=None) %}{% if ids and ids.get(nombre) %}<a href="{{ url_for('norma_articulos', texto_id=ids[nombre], f=f) if f else url_for('norma_articulos', texto_id=ids[nombre]) }}">{{ etiqueta }}</a>{% else %}{{ etiqueta }}{% endif %}{% endmacro %}
 
 <style>
@@ -130,13 +128,13 @@
     </div>
     <h3 class="h6 fw-bold mb-2" style="color:#0b2d50">Criterios para valorarlo</h3>
     <ul class="pd-crit">
-      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="28" cy="28" r="14" fill="none" stroke="#123b65" stroke-width="3"/><path d="M28 20v8l6 4" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Antigüedad</b><span>Época de producción del documento.</span></li>
-      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><path d="M18 38 L34 18 l4 4 L22 42 l-6 2 Z" fill="none" stroke="#123b65" stroke-width="3" stroke-linejoin="round"/><path d="M31 21l4 4" stroke="#c99a2e" stroke-width="3"/></svg><b>Autoría</b><span>Quién lo produjo y su relevancia.</span></li>
-      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><rect x="18" y="14" width="20" height="28" rx="3" fill="none" stroke="#123b65" stroke-width="3"/><path d="M22 22h12M22 28h12M22 34h8" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round"/></svg><b>Constitución del bien</b><span>Materiales, técnica y soporte.</span></li>
-      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><path d="M28 14 l12 5 v9 c0 8 -5 13 -12 16 c-7 -3 -12 -8 -12 -16 v-9 Z" fill="none" stroke="#123b65" stroke-width="3" stroke-linejoin="round"/><path d="M23 29l4 4 7-8" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Estado de conservación</b><span>Integridad física y legibilidad.</span></li>
-      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="22" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><circle cx="35" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><path d="M14 40c1-6 5-9 8-9s7 3 8 9M27 40c1-6 5-9 8-9s7 3 8 9" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Representatividad</b><span>Contexto social y cultural que refleja.</span></li>
+      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="28" cy="28" r="14" fill="none" stroke="#123b65" stroke-width="3"/><path d="M28 20v8l6 4" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Antigüedad</b><span>¿Es testimonio de un período histórico relevante para el Distrito?</span></li>
+      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><path d="M18 38 L34 18 l4 4 L22 42 l-6 2 Z" fill="none" stroke="#123b65" stroke-width="3" stroke-linejoin="round"/><path d="M31 21l4 4" stroke="#c99a2e" stroke-width="3"/></svg><b>Autoría</b><span>¿Quién lo produjo tiene relevancia institucional, social o cultural?</span></li>
+      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><rect x="18" y="14" width="20" height="28" rx="3" fill="none" stroke="#123b65" stroke-width="3"/><path d="M22 22h12M22 28h12M22 34h8" stroke="#c99a2e" stroke-width="2.5" stroke-linecap="round"/></svg><b>Constitución del bien</b><span>¿Tiene atributos especiales de soporte, sellos, caligrafía o formato?</span></li>
+      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><path d="M28 14 l12 5 v9 c0 8 -5 13 -12 16 c-7 -3 -12 -8 -12 -16 v-9 Z" fill="none" stroke="#123b65" stroke-width="3" stroke-linejoin="round"/><path d="M23 29l4 4 7-8" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Estado de conservación</b><span>¿Está en riesgo de pérdida o de deterioro irreversible?</span></li>
+      <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#eaf3fb"/><circle cx="22" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><circle cx="35" cy="24" r="5" fill="none" stroke="#123b65" stroke-width="3"/><path d="M14 40c1-6 5-9 8-9s7 3 8 9M27 40c1-6 5-9 8-9s7 3 8 9" fill="none" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/></svg><b>Representatividad</b><span>¿Refleja la memoria y la identidad de una comunidad del Distrito?</span></li>
     </ul>
-    <p class="pd-note mb-0">Un bien puede reunir todos o algunos de estos criterios. Cómo valorar cada uno, con niveles alto, medio y bajo, está en la {{ proc('8.2', 'guía para valorar del procedimiento') }}. No es lo mismo que estar inscrito en el {{ proc('9', 'RENAHC') }}, el registro de archivos históricos del AGN.</p>
+    <p class="pd-note mb-0">Un bien puede reunir todos o algunos de estos criterios ({{ art("8.2.1.3", "art. 8.2.1.3") }}). La valoración tiene en cuenta también el contexto en que se produjeron los documentos: quién los produjo, en qué época y su relación con procesos del Distrito, como la organización social, el desarrollo urbano o la memoria histórica. No es lo mismo que estar inscrito en el RENAHC, el registro de archivos históricos del Archivo General de la Nación, y esa inscripción no es requisito para la declaratoria.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-declara" role="tabpanel" aria-labelledby="tab-declara" data-panel="declara">
@@ -144,12 +142,12 @@
     <p class="pd-alerta"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span><strong>El Alcalde de Medellín declara; el Consejo Distrital de Archivos emite el concepto.</strong> La solicitud puede presentarla cualquier persona, entidad u organización, y también puede iniciarse de oficio.</span></p>
     <ol class="pd-flow pd-flow-5">
       <li><b>Solicitud</b><span>Se pide incluir el bien en la Lista Indicativa de Candidatos (LICBIC-CDA).</span></li>
-      <li><b>Evaluación y concepto</b><span>Se verifica la documentación; el Consejo valora el bien y emite su concepto.</span></li>
+      <li><b>Evaluación y concepto</b><span>La Secretaría Técnica verifica la documentación. El Consejo valora el bien, puede visitar el lugar de custodia e inspeccionar los documentos, y emite su concepto en sesión.</span></li>
       <li><b>Inclusión en la lista</b><span>El Alcalde decide la inclusión y si se requiere plan especial (PEMP-CDA).</span><em>Hasta 90 días</em></li>
       <li><b>Plan especial</b><span>Si se requiere, el solicitante lo presenta y el Alcalde lo aprueba con concepto del Consejo.</span><em>Hasta 2 años</em></li>
       <li><b>Declaratoria</b><span>Con concepto favorable del Consejo, el Alcalde declara el bien y lo registra.</span><em>Hasta 90 días</em></li>
     </ol>
-    <p class="pd-note mb-0">Estar en la lista no es la declaratoria. Si el solicitante no está de acuerdo con la decisión, puede pedir un segundo concepto al Archivo General de la Nación dentro de los 10 días hábiles siguientes. Los pasos completos, los responsables y las normas de cada etapa están en el {{ proc('7.1', 'procedimiento del Consejo') }}.</p>
+    <p class="pd-note mb-0">Estar en la lista no es la declaratoria ni aplica todavía la protección especial. Si el solicitante no está de acuerdo con la decisión, puede pedir un segundo concepto al Archivo General de la Nación dentro de los 10 días hábiles siguientes. Una vez declarado, el bien se publica en el registro de BIC-CDA y el Consejo hace seguimiento a su conservación y al plan especial ({{ art("8.2.2.2", "arts. 8.2.2.2") }}, {{ art("8.2.3.3", "8.2.3.3") }} y {{ art("8.2.2.4", "8.2.2.4") }}).</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-solicitud" role="tabpanel" aria-labelledby="tab-solicitud" data-panel="solicitud">
@@ -167,7 +165,7 @@
           <li>Las razones de la solicitud, sustentadas en los criterios de valoración.</li>
         </ul></div></div>
     </div>
-    <p class="pd-note mb-0">La lista completa de requisitos está en la {{ proc('6', 'sección 6 del procedimiento') }}. Para orientación, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a>.</p>
+    <p class="pd-note mb-0">La lista completa de requisitos está en el {{ art("8.2.3.2", "artículo 8.2.3.2 del Acuerdo 001 de 2024") }}. Para orientación, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> o solicite <a href="{{ url_for('servicios_en_linea', servicio='asistencia') }}">asistencia técnica</a>.</p>
   </section>
 
   <section class="pd-sec pd-panel" id="p-proteccion" role="tabpanel" aria-labelledby="tab-proteccion" data-panel="proteccion">
@@ -185,9 +183,8 @@
   </section>
 
   <div class="pd-card pd-marco mt-4">
-    <h3><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Procedimiento y normas</h3>
+    <h3><i class="bi bi-journal-text me-1" aria-hidden="true"></i>Normas</h3>
     <ul>
-      <li>{{ proc(None, 'Procedimiento del Consejo para la declaratoria de BIC-CDA') }}</li>
       <li>{{ norma('Acuerdo No. 001 de 2024', 'Acuerdo 001 de 2024 del AGN, título 8', '8.') }}</li>
       <li>{{ norma('Decreto 1080 de 2015', 'Decreto 1080 de 2015, título 2.8.9', '2.8.9.') }}</li>
       <li>{{ norma('Ley 397 de 1997', 'Ley 397 de 1997') }}, modificada por la {{ norma('Ley 1185 de 2008', 'Ley 1185 de 2008') }}</li>
