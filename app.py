@@ -531,26 +531,6 @@ NORMATIVIDAD=[
     }
 ]
 
-# Temas de la normatividad, para filtrar en la página: patrimonio documental (BIC-CDA) y archivos de derechos humanos.
-TEMAS_NORMATIVOS = {
-    'bic': 'Patrimonio documental (BIC-CDA)',
-    'ddhh': 'Archivos de derechos humanos y DIH',
-}
-_TEMAS_DE_NORMA = {
-    'Constitución Política de Colombia': ('bic', 'ddhh'),
-    'Ley 594 de 2000': ('bic', 'ddhh'),
-    'Ley 397 de 1997': ('bic',), 'Ley 1185 de 2008': ('bic',),
-    'Decreto 1080 de 2015': ('bic', 'ddhh'),
-    'Acuerdo No. 001 de 2024': ('bic', 'ddhh'),
-    'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': ('bic',),
-    'Ley 1448 de 2011': ('ddhh',), 'Ley 975 de 2005': ('ddhh',), 'Ley 1424 de 2010': ('ddhh',),
-    'Ley 1957 de 2019': ('ddhh',), 'Ley 2421 de 2024': ('ddhh',), 'Ley 1712 de 2014': ('ddhh',),
-    'Decreto 1084 de 2015': ('bic', 'ddhh'), 'Decreto 4803 de 2011': ('ddhh',), 'Resolución 031 de 2017': ('bic', 'ddhh'),
-    'Circular Externa 001 de 2017': ('ddhh',), 'Circular Externa 002 de 2020': ('ddhh',),
-    'Protocolo de gestión documental de los archivos de derechos humanos, memoria histórica y conflicto armado (versión II)': ('ddhh',),
-}
-for _x in NORMATIVIDAD:
-    _x['temas'] = list(_TEMAS_DE_NORMA.get(_x['titulo'], ()))
 
 def calcular(form):
     total=aplicables=0.0; q6={}
@@ -1087,10 +1067,8 @@ def resultado(censo_id):
 @app.route('/normatividad')
 def normatividad():
     textos = {t.norma: t.id for t in TextoNorma.query.filter_by(estado='listo').all()}
-    tema = request.args.get('tema') if request.args.get('tema') in TEMAS_NORMATIVOS else ''
-    normas = [x for x in NORMATIVIDAD if not tema or tema in x['temas']]
-    return render_template('normatividad.html', normatividad=normas, niveles=NIVELES_NORMATIVOS, textos=textos,
-                           guias=normas_texto.GUIAS, temas=TEMAS_NORMATIVOS, tema=tema)
+    return render_template('normatividad.html', normatividad=NORMATIVIDAD, niveles=NIVELES_NORMATIVOS, textos=textos,
+                           guias=normas_texto.GUIAS)
 
 @app.route('/ayuda')
 def ayuda():
