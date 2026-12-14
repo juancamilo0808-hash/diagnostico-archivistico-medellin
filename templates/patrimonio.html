@@ -76,11 +76,6 @@
   .pd-auto { background:#fff; border:1px solid #dce4ec; border-radius:14px; padding:.2rem 1.1rem; margin-top:.9rem; }
   .pd-auto summary { cursor:pointer; font-weight:800; color:#0b2d50; padding:.7rem 0; }
   .pd-auto dl { margin:0 0 .9rem; }
-  .pd-bien { border-top:1px solid #eef2f6; padding:.8rem 0; }
-  .pd-bien:first-of-type { border-top:0; padding-top:0; }
-  .pd-bien b { display:block; color:#0b2d50; }
-  .pd-bien small { color:#56687a; }
-  .pd-bien p { margin:.3rem 0; font-size:.92rem; }
   .pd-vacio { color:#56687a; font-size:.92rem; margin:0; }
   .pd-marco ul { columns:2; column-gap:2rem; padding-left:1.1rem; margin-bottom:.6rem; }
   .pd-marco li { break-inside:avoid; margin-bottom:.4rem; font-size:.92rem; }
@@ -137,7 +132,6 @@
     <button type="button" role="tab" id="tab-declara" aria-controls="p-declara" aria-selected="false" tabindex="-1" data-tab="declara"><i class="bi bi-diagram-3" aria-hidden="true"></i> Cómo se declara</button>
     <button type="button" role="tab" id="tab-solicitud" aria-controls="p-solicitud" aria-selected="false" tabindex="-1" data-tab="solicitud"><i class="bi bi-ui-checks" aria-hidden="true"></i> Qué presentar</button>
     <button type="button" role="tab" id="tab-proteccion" aria-controls="p-proteccion" aria-selected="false" tabindex="-1" data-tab="proteccion"><i class="bi bi-shield-check" aria-hidden="true"></i> Protección</button>
-    <button type="button" role="tab" id="tab-bienes" aria-controls="p-bienes" aria-selected="false" tabindex="-1" data-tab="bienes"><i class="bi bi-award" aria-hidden="true"></i> Bienes del Distrito</button>
   </div></div>
 </nav>
 
@@ -260,29 +254,6 @@
     <p class="pd-note mb-0">Los archivos sobre violaciones a los derechos humanos y al DIH son esenciales para el derecho a la verdad de las víctimas y para la memoria de la ciudad ({{ art("143", "Ley 1448 de 2011, art. 143", 'Ley 1448 de 2011') }}). Si el documento se relaciona con estos hechos, se aplican además las medidas de protección de los <a href="{{ url_for('archivos_ddhh') }}">archivos de derechos humanos</a> ({{ art("9.1.2.4", "art. 9.1.2.4") }}), que la declaratoria no reemplaza.</p>
   </section>
 
-  <section class="pd-sec pd-panel" id="p-bienes" role="tabpanel" aria-labelledby="tab-bienes" data-panel="bienes">
-    <h2>Bienes del Distrito</h2>
-    <p class="sub">La Lista Indicativa de Candidatos y el registro de bienes declarados del Distrito, con el acto administrativo de cada uno ({{ art("8.2.3.1", "arts. 8.2.3.1") }} y {{ art("8.2.2.4", "8.2.2.4") }}).</p>
-    <div class="row g-3">
-      {% for clave, titulo, vacio in [('bic_declarado', 'Bienes declarados BIC-CDA', 'Aquí se publicarán los bienes declarados, con su acto administrativo.'),
-                                      ('licbic', 'Lista Indicativa de Candidatos (LICBIC-CDA)', 'Aquí se publicarán los bienes incluidos en la lista, con su acto administrativo.')] %}
-      <div class="col-lg-6"><div class="pd-card">
-        <h3><i class="bi {{ 'bi-award' if clave == 'bic_declarado' else 'bi-list-ol' }} me-1" aria-hidden="true"></i>{{ titulo }}</h3>
-        {% for d in (bienes or {}).get(clave, []) %}
-        <div class="pd-bien" id="doc-{{ d.id }}">
-          <b>{{ d.titulo }}</b>
-          {% if d.fecha or d.anio %}<small>{{ d.fecha.strftime('%d/%m/%Y') if d.fecha else d.anio }}</small>{% endif %}
-          {% if d.resumen %}<p>{{ d.resumen }}</p>{% endif %}
-          {% if d.archivo_nombre %}<a class="small" href="{{ url_for('documento_publicacion', pub_id=d.id) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Acto administrativo (PDF)<span class="visually-hidden"> de {{ d.titulo }} (abre en una pestaña nueva)</span></a>{% elif d.enlace %}<a class="small" href="{{ d.enlace }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Acto administrativo<span class="visually-hidden"> de {{ d.titulo }} (abre en una pestaña nueva)</span></a>{% endif %}
-        </div>
-        {% else %}
-        <p class="pd-vacio">{{ vacio }}</p>
-        {% endfor %}
-      </div></div>
-      {% endfor %}
-    </div>
-  </section>
-
   <div class="pd-riesgo mt-4" role="note">
     <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
     <div><h3>¿Conoce un archivo en riesgo de perderse?</h3>
@@ -327,8 +298,7 @@
     });
     // Acepta «#declara» y también «#p-declara» (los enlaces del buscador llevan al panel de la sección).
     var destino = location.hash.replace(/^#(p-)?/, '');
-    show(/^doc-\d+$/.test(destino) ? 'bienes' : destino);
-    if (/^doc-\d+$/.test(destino)) { var el = document.getElementById(destino); if (el) el.scrollIntoView(); }
+    show(destino);
   })();
 </script>
 {% endblock %}

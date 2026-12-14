@@ -601,7 +601,7 @@ def index():
                'documentos': 0}
     try:
         conteos['documentos'] = PublicacionCDA.query.filter(PublicacionCDA.publicado.is_(True),
-                                                            PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta' and k not in PUB_BIC])).count()
+                                                            PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta'])).count()
     except Exception:
         db.session.rollback()
     # La página de inicio es la del Consejo Distrital de Archivos (Sistema Distrital).
@@ -1104,8 +1104,7 @@ def patrimonio_documental():
         TextoNorma.estado == 'listo', TextoNorma.norma.in_(['Acuerdo No. 001 de 2024', 'Decreto 1080 de 2015', 'Ley 397 de 1997', 'Ley 1185 de 2008',
                                                             'Ley 594 de 2000', 'Ley 1437 de 2011', 'Constitución Política de Colombia',
                                                             'Resolución 031 de 2017', 'Ley 1448 de 2011', 'Decreto 1084 de 2015'])).all()}
-    return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'),
-                           bienes=_documentos_de(list(PUB_BIC)))
+    return render_template('patrimonio.html', ids=ids, acuerdo_id=ids.get('Acuerdo No. 001 de 2024'), decreto_id=ids.get('Decreto 1080 de 2015'))
 
 
 @app.route('/archivos-derechos-humanos')
@@ -2492,11 +2491,7 @@ PUB_CATEGORIAS = {
     'plan_accion': {'nombre': 'Plan de acción', 'singular': 'Plan de acción', 'icono': 'bi-calendar2-check'},
     'informe_semestral': {'nombre': 'Informes semestrales al AGN', 'singular': 'Informe semestral', 'icono': 'bi-clipboard-data'},
     'reglamento': {'nombre': 'Reglamento interno y actos de creación', 'singular': 'Reglamento', 'icono': 'bi-bank'},
-    # Bienes del Distrito que la norma obliga a publicar (Acuerdo 001 de 2024, arts. 8.2.3.1 y 8.2.2.4); se muestran en Patrimonio.
-    'licbic': {'nombre': 'Lista Indicativa de Candidatos a BIC-CDA', 'singular': 'Inclusión en la LICBIC-CDA', 'icono': 'bi-list-ol'},
-    'bic_declarado': {'nombre': 'Bienes declarados BIC-CDA', 'singular': 'Declaratoria de BIC-CDA', 'icono': 'bi-award'},
 }
-PUB_BIC = ('licbic', 'bic_declarado')
 # La categoría «Otros documentos» se retiró: era demasiado amplia y no la exige la norma. Los registros
 # antiguos con esa categoría se conservan en la base de datos, pero ya no se publican.
 PUB_TIPOS_SESION = ['Ordinaria', 'Extraordinaria']
@@ -2720,7 +2715,7 @@ def transparencia():
     conteos = {
         'actas': _actas_publicadas().count(),
         'convalidaciones': _convalidaciones_publicadas().count(),
-        'documentos': PublicacionCDA.query.filter(PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta' and k not in PUB_BIC]), PublicacionCDA.publicado.is_(True)).count(),
+        'documentos': PublicacionCDA.query.filter(PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta']), PublicacionCDA.publicado.is_(True)).count(),
     }
     return render_template('transparencia.html', conteos=conteos, ultima=max(ultima) if ultima else None)
 
@@ -3359,7 +3354,7 @@ def _documentos_buscables():
                      'texto': a.resumen or '', 'extra': f"{a.titulo or ''} {a.palabras_clave or ''} sesión {a.tipo_sesion or ''} {a.anio or ''}",
                      'url': url_for('actas_publicas', anio=a.anio) + f'#acta-{a.id}',
                      'pdf': url_for('documento_publicacion', pub_id=a.id) if a.archivo_nombre else None})
-    rutas_doc = {'reglamento': 'reglamento_publico', 'licbic': 'patrimonio_documental', 'bic_declarado': 'patrimonio_documental'}
+    rutas_doc = {'reglamento': 'reglamento_publico'}
     for d in (PublicacionCDA.query.filter(PublicacionCDA.categoria.in_([k for k in PUB_CATEGORIAS if k != 'acta']),
                                           PublicacionCDA.publicado.is_(True)).all()):
         docs.append({'tipo': 'documento', 'pagina': PUB_CATEGORIAS[d.categoria]['nombre'], 'titulo': d.titulo,
