@@ -545,7 +545,7 @@ _TEMAS_DE_NORMA = {
     'Guía para la creación y funcionamiento de las instancias articuladoras en el territorio': ('bic',),
     'Ley 1448 de 2011': ('ddhh',), 'Ley 975 de 2005': ('ddhh',), 'Ley 1424 de 2010': ('ddhh',),
     'Ley 1957 de 2019': ('ddhh',), 'Ley 2421 de 2024': ('ddhh',), 'Ley 1712 de 2014': ('ddhh',),
-    'Decreto 1084 de 2015': ('ddhh',), 'Decreto 4803 de 2011': ('ddhh',), 'Resolución 031 de 2017': ('ddhh',),
+    'Decreto 1084 de 2015': ('bic', 'ddhh'), 'Decreto 4803 de 2011': ('ddhh',), 'Resolución 031 de 2017': ('bic', 'ddhh'),
     'Circular Externa 001 de 2017': ('ddhh',), 'Circular Externa 002 de 2020': ('ddhh',),
     'Protocolo de gestión documental de los archivos de derechos humanos, memoria histórica y conflicto armado (versión II)': ('ddhh',),
 }
