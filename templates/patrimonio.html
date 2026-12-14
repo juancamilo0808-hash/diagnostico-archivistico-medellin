@@ -79,6 +79,7 @@
   .pd-vacio { color:#56687a; font-size:.92rem; margin:0; }
   .pd-marco ul { columns:2; column-gap:2rem; padding-left:1.1rem; margin-bottom:.6rem; }
   .pd-marco li { break-inside:avoid; margin-bottom:.4rem; font-size:.92rem; }
+  .pd-terminos-t { margin-top:1.4rem; padding-top:1.1rem; border-top:1px solid #e3e9f0; }
   @media (max-width: 575.98px) { .pd-marco ul { columns:1; } .pd-flow-5 { grid-template-columns:1fr; } }
 </style>
 
@@ -176,22 +177,11 @@
       <li><i class="bi bi-journal-richtext" aria-hidden="true"></i><span>Pergaminos, encuadernaciones artesanales y documentos en lenguas indígenas o antiguas.</span></li>
     </ul>
     <p class="small text-muted mb-3">Son ejemplos: ser de alguno de estos tipos no convierte a un archivo en BIC-CDA. La declaratoria depende de la valoración de cada caso.</p>
-    <div class="pd-card">
-      <h3>Términos clave</h3>
-      <dl class="pd-rows">
-        <div><dt>Lista Indicativa de Candidatos a Bienes de Interés Cultural de Carácter Documental Archivístico (LICBIC-CDA)</dt><dd>Registro de información al que debe ingresar el bien que está en proceso de declaratoria. Estar en ella no es la declaratoria ni aplica todavía la protección especial ({{ art("8.2.3.1", "arts. 8.2.3.1") }} y {{ art("8.2.3.3", "8.2.3.3") }}).</dd></div>
-        <div><dt>Régimen Especial de Protección</dt><dd>El que cobija al bien declarado. Tiene cuatro elementos: el Plan Especial de Manejo y Protección (PEMP-CDA), la autorización de intervención en conservación documental, la salida temporal del país y la enajenación del bien ({{ art("8.2.4.1", "art. 8.2.4.1") }}).</dd></div>
-        <div><dt>Plan Especial de Manejo y Protección de Carácter Documental Archivístico (PEMP-CDA)</dt><dd>Instrumento de planeación y gestión que establece las acciones necesarias para garantizar la protección del bien en su administración, organización, conservación, apropiación social y divulgación. La autoridad competente, previo concepto del Consejo Distrital de Archivos, determina mediante acto administrativo si se requiere ({{ art("8.2.4.2", "arts. 8.2.4.2") }} y {{ art("8.2.4.3", "8.2.4.3") }}).</dd></div>
-        <div><dt>Documentos anteriores a 1911</dt><dd>Los documentos públicos y privados que terminaron su trámite antes del 1 de enero de 1911 se presumen BIC-CDA, pero su declaratoria formal sigue el mismo procedimiento ({{ art("8.2.2.3", "art. 8.2.2.3") }}).</dd></div>
-        <div><dt>RENAHC</dt><dd>El Registro Nacional de Archivos Históricos Colombianos es el instrumento de identificación, acreditación y registro ante el AGN de los fondos documentales de valor histórico, científico, técnico o cultural. No es una declaratoria y no está entre los requisitos para declarar un bien ({{ art("8.1.1", "arts. 8.1.1") }} y {{ art("8.2.2.1", "8.2.2.1") }}).</dd></div>
-        <div><dt>READH</dt><dd>Registro Especial de Archivos de Derechos Humanos y Memoria Histórica, a cargo del Centro Nacional de Memoria Histórica en articulación con el AGN. La inscripción de un archivo en este registro no implica su declaratoria como bien de interés cultural ({{ art("2.2.7.6.20", "Decreto 1084 de 2015, art. 2.2.7.6.20", 'Decreto 1084 de 2015') }}; Circular Externa 002 de 2020 del AGN y el CNMH).</dd></div>
-      </dl>
-    </div>
   </section>
 
   <section class="pd-sec pd-panel" id="p-declara" role="tabpanel" aria-labelledby="tab-declara" data-panel="declara">
     <h2>Cómo se declara un BIC-CDA en Medellín</h2>
-    <p class="pd-alerta"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span><strong>La autoridad competente declara; el Consejo Distrital de Archivos emite el concepto.</strong> La solicitud puede presentarla cualquier persona, entidad u organización, y también puede iniciarse de oficio ({{ art("8.2.1.2", "art. 8.2.1.2") }}; {{ art("2.8.9.2.6", "Decreto 1080 de 2015, art. 2.8.9.2.6", 'Decreto 1080 de 2015') }}).</span></p>
+    <p class="pd-alerta"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span><strong>Declara la autoridad competente, no el Consejo.</strong> El Consejo Distrital de Archivos es el órgano asesor: la declaratoria requiere su concepto previo favorable y se hace mediante acto administrativo motivado ({{ art("8.2.1.2", "art. 8.2.1.2") }}). La iniciativa puede venir de cualquier particular, del propietario de los documentos, de una entidad estatal, de un archivo o de una instancia del Sistema Nacional de Archivos, o de oficio de la autoridad competente ({{ art("2.8.9.2.6", "Decreto 1080 de 2015, art. 2.8.9.2.6", 'Decreto 1080 de 2015') }}).</span></p>
     <ol class="pd-flow pd-flow-5">
       <li><b>Solicitud</b><span>Se pide incluir el bien en la Lista Indicativa de Candidatos (LICBIC-CDA).</span><small>{{ art("8.2.3.2", "Art. 8.2.3.2") }}</small></li>
       <li><b>Evaluación y concepto</b><span>El Consejo Distrital de Archivos evalúa la solicitud y emite su concepto.</span><small>{{ art("8.2.3.3", "Art. 8.2.3.3") }}</small></li>
@@ -271,6 +261,15 @@
       <li>{{ art("2.2.7.6.20", "Decreto 1084 de 2015, artículo 2.2.7.6.20 (registro especial de archivos)", 'Decreto 1084 de 2015') }}</li>
     </ul>
     <p class="small mb-0">Todas se pueden consultar y buscar por artículo en <a href="{{ url_for('normatividad', tema='bic') }}">Normatividad › Patrimonio documental (BIC-CDA)</a>.</p>
+    <h3 class="pd-terminos-t"><i class="bi bi-bookmark me-1" aria-hidden="true"></i>Términos clave</h3>
+    <dl class="pd-rows">
+        <div><dt>Lista Indicativa de Candidatos a Bienes de Interés Cultural de Carácter Documental Archivístico (LICBIC-CDA)</dt><dd>Registro de información al que debe ingresar el bien que está en proceso de declaratoria. Estar en ella no es la declaratoria ni aplica todavía la protección especial ({{ art("8.2.3.1", "arts. 8.2.3.1") }} y {{ art("8.2.3.3", "8.2.3.3") }}).</dd></div>
+        <div><dt>Régimen Especial de Protección</dt><dd>El que cobija al bien declarado. Tiene cuatro elementos: el Plan Especial de Manejo y Protección (PEMP-CDA), la autorización de intervención en conservación documental, la salida temporal del país y la enajenación del bien ({{ art("8.2.4.1", "art. 8.2.4.1") }}).</dd></div>
+        <div><dt>Plan Especial de Manejo y Protección de Carácter Documental Archivístico (PEMP-CDA)</dt><dd>Instrumento de planeación y gestión que establece las acciones necesarias para garantizar la protección del bien en su administración, organización, conservación, apropiación social y divulgación. La autoridad competente, previo concepto del Consejo Distrital de Archivos, determina mediante acto administrativo si se requiere ({{ art("8.2.4.2", "arts. 8.2.4.2") }} y {{ art("8.2.4.3", "8.2.4.3") }}).</dd></div>
+        <div><dt>Documentos anteriores a 1911</dt><dd>Los documentos públicos y privados que terminaron su trámite antes del 1 de enero de 1911 se presumen BIC-CDA, pero su declaratoria formal sigue el mismo procedimiento ({{ art("8.2.2.3", "art. 8.2.2.3") }}).</dd></div>
+        <div><dt>RENAHC</dt><dd>El Registro Nacional de Archivos Históricos Colombianos es el instrumento de identificación, acreditación y registro ante el AGN de los fondos documentales de valor histórico, científico, técnico o cultural. No es una declaratoria y no está entre los requisitos para declarar un bien ({{ art("8.1.1", "arts. 8.1.1") }} y {{ art("8.2.2.1", "8.2.2.1") }}).</dd></div>
+        <div><dt>READH</dt><dd>Registro Especial de Archivos de Derechos Humanos y Memoria Histórica, a cargo del Centro Nacional de Memoria Histórica en articulación con el AGN. La inscripción de un archivo en este registro no implica su declaratoria como bien de interés cultural ({{ art("2.2.7.6.20", "Decreto 1084 de 2015, art. 2.2.7.6.20", 'Decreto 1084 de 2015') }}; Circular Externa 002 de 2020 del AGN y el CNMH).</dd></div>
+      </dl>
   </div>
 </div>
 
