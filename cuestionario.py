@@ -20,7 +20,7 @@ import cuestionario_v04
 
 VERSION = 'V05'
 
-PUNTOS = {'no': 0.0, 'parcial': 0.5, 'si': 1.0, 'na': None}
+PUNTOS = {'no': 0.0, 'parcial': 0.5, 'act': 0.5, 'si': 1.0, 'na': None}
 
 # ----- Opciones de respuesta -----------------------------------------------------
 NO = ('no', 'No')
@@ -28,6 +28,7 @@ SI = ('si', 'Sí')
 PARCIAL = ('parcial', 'Parcialmente')
 NA = ('na', 'N/A – No aplica')
 EN_PROCESO = ('parcial', 'En proceso de elaboración')
+EN_ACTUALIZACION = ('act', 'En proceso de actualización')
 
 SN = [NO, SI]
 SNP = [NO, SI, PARCIAL]
@@ -40,6 +41,8 @@ def opciones_lista(etiquetas):
 
 
 # ----- Preguntas hijas ---------------------------------------------------------------
+# `cuando` es la lista de condiciones que muestran una pregunta hija: un código de la respuesta
+# principal ('si', 'parcial'…) o una pareja (id de otra pregunta hija, opción marcada en ella).
 def url(etiqueta, cuando=('si', 'parcial')):
     """Enlace de evidencia: campo URL con la opción «Enlace no disponible»."""
     return {'id': 'url', 'tipo': 'url', 'etiqueta': etiqueta, 'cuando': cuando}
@@ -105,9 +108,12 @@ ESTADOS_PROGRAMA = ['Formulado e implementado', 'Formulado sin implementación',
                     'No identificado como necesario']
 ESTADOS_PARCIAL_POLITICA = ['Elaborada y no aprobada', 'Elaborada, aprobada y desactualizada',
                             'En proceso de elaboración']
-ESTADOS_PARCIAL_PLAN = ['Elaborado y no aprobado', 'Elaborado, aprobado y desactualizado',
-                        'En proceso de elaboración', 'En proceso de actualización', 'Aprobado, en implementación',
-                        'Elaborado, aprobado y publicado en la página web']
+# PGD y PINAR: estados en el orden del documento; «En proceso de actualización» se agrega al final.
+ESTADOS_PLAN = ['Elaborado y no aprobado', 'Elaborado, aprobado y desactualizado', 'En proceso de elaboración',
+                'Aprobado en implementación', 'Elaborado, aprobado y publicado en la página web',
+                'En proceso de actualización']
+ESTADOS_SIC = ['Elaborado y no aprobado', 'Elaborado, aprobado y desactualizado', 'En proceso de elaboración',
+               'En proceso de actualización', 'Aprobado en implementación']
 AVANCE_TRD = [
     'Las elaboró',
     'Las aprobó el Comité Interno de Archivo, el Comité Institucional de Gestión y Desempeño o quien haga sus veces',
@@ -116,21 +122,22 @@ AVANCE_TRD = [
     'Identificó en las TRD los documentos audiovisuales (video, audio, fotográficos) en cualquier soporte y medio '
     '(análogo, digital, electrónico) que hacen parte de las series y subseries documentales',
     'Tramitó el proceso de convalidación ante el órgano competente',
-    'Obtuvo el certificado de convalidación del órgano competente',
+    'Obtuvo el Certificado de convalidación por el órgano competente',
     'Las implementó para la organización de los archivos de gestión y central',
     'Las publicó en el sitio web de la entidad',
-    'Las inscribió en el Registro Único de Series Documentales',
+    'Las inscribió en el Registro Único de series documentales',
+    'No tiene TRD',
     'En proceso de actualización',
 ]
 PORCENTAJES_FUID = opciones_lista([
-    'En menos del 30 % de la documentación',
-    'Entre el 30 % y el 59 % de la documentación',
-    'Entre el 60 % y el 89 % de la documentación',
-    'En el 90 % o más de la documentación',
+    'En menos del 30% de la documentación',
+    'Entre el 30% y 59% de la documentación',
+    'Entre el 60% y 89% de la documentación',
+    'Entre el 90% o más de la documentación',
     'No tiene inventario de la documentación',
 ])
 NA_ELIMINACION = ('na', 'No aplica (no realizó eliminación documental en la vigencia)')
-NA_DDHH = ('na', 'No aplica (la entidad no identificó archivos de DD. HH., DIH, paz y reconciliación)')
+NA_DDHH = ('na', 'No aplica (la entidad no identificó archivos de DD.HH., DIH, paz y reconciliación)')
 URL_INSTRUMENTO = 'Enlace (URL) donde se puede consultar el instrumento y el acto administrativo de aprobación'
 
 
@@ -146,8 +153,8 @@ SECTORES = ['Administración Central y Órganos de Control',
             'Económico, Inversión, Ferias y Medios',
             'Otro']
 SECTOR_OTRO_ETIQUETA = 'Otros sectores (especifique)'
-NIVELES_VINCULACION = ['Entidad vinculada', 'Entidad adscrita',
-                       'Entidad indirecta del conglomerado público de Medellín']
+NIVELES_VINCULACION = ['Entidades vinculadas', 'Entidades adscritas',
+                       'Entidades indirectas del conglomerado público de Medellín']
 NOTA_CARACTERIZACION = (
     'Estas preguntas recopilan información general sobre la naturaleza jurídica, la estructura '
     'administrativa, los datos de contacto, los responsables de la gestión documental y las '
@@ -171,7 +178,7 @@ COMPONENTES = [
             pregunta(3, '¿La entidad cuenta con Comité Institucional de Gestión y Desempeño, Comité de Archivo?', SN,
                      'Acto administrativo del comité o comités.', 'Comité Institucional de Gestión y Desempeño o Comité de Archivo'),
             pregunta(4, '¿La entidad asigna recursos financieros para la ejecución y desarrollo de las actividades de gestión documental?',
-                     [NO, SI, ('parcial', 'Parcialmente, porque no cubre todas las necesidades')],
+                     [NO, SI, ('parcial', 'Parcialmente porque no cubre todas las necesidades')],
                      'Presupuesto institucional, planes de inversión, contratos, otros.',
                      'Recursos financieros para la gestión documental',
                      hijas=[multi('fuentes', 'Fuente de los recursos',
@@ -181,7 +188,7 @@ COMPONENTES = [
                                  'o actualización?',
                               ['Plan Institucional de Archivos', 'Programa de Gestión Documental', 'Sistema Integrado de Conservación',
                                'Banco Terminológico', 'Modelo de Requisitos de Documentos Electrónicos de Archivo',
-                               'Tablas de Retención Documental (TRD)', 'Tablas de Valoración Documental (TVD)',
+                               'Tablas de Retención Documental – TRD', 'Tablas de Valoración Documental – TVD',
                                'Inventarios Documentales', 'Ninguna de las anteriores'],
                               'Instrumentos con recursos presupuestales en la vigencia'),
             pregunta(6, '¿La entidad cuenta con servicios tercerizados de custodia y conservación de los documentos?', SNP,
@@ -192,15 +199,16 @@ COMPONENTES = [
                      'Inventario de ubicaciones, responsabilidades, condiciones de custodia y seguimiento.',
                      'Controles para archivos en distintas sedes o servicios de custodia',
                      excluir=('descentralizados', 'No'),
-                     hijas=[sel('descentralizados', '¿Existen archivos descentralizados?', ['Sí', 'No'], ('no', 'si', 'parcial')),
+                     hijas=[sel('descentralizados', '¿Existen archivos descentralizados?', ['Sí', 'No']),
                             sel('controles', 'Controles', ['Controles aplicados en todas las ubicaciones', 'Controles aplicados parcialmente',
                                                           'Controles documentados sin ejecución', 'Sin controles']),
                             url('Enlace al programa de archivos descentralizados, procedimiento de administración o registros de supervisión')]),
-            pregunta(8, 'Respecto a las condiciones de trabajo del personal de archivo, ¿la entidad identificó los riesgos laborales '
+            pregunta(8, 'Respecto a las condiciones de trabajo del personal de archivo, la entidad: ¿Identificó los riesgos laborales '
                         'acordes con las diferentes actividades ejecutadas en el área de archivo?', SNP,
-                     'Articulación de los riesgos identificados con el Plan Anual de Seguridad y Salud en el Trabajo; suministro de '
-                     'elementos de protección personal; mobiliario e infraestructura para el personal del área de archivo y de '
-                     'gestión documental.',
+                     'Articuló los riesgos identificados con las actividades ejecutadas en el área de archivo con el Plan Anual de '
+                     'Seguridad y Salud en el Trabajo; Suministró los elementos de protección personal para las actividades ejecutadas '
+                     'en el área de archivo; Contó con el mobiliario e infraestructura para el personal que ejecuta las actividades en '
+                     'el área de archivo y de gestión documental.',
                      'Riesgos laborales del área de archivo identificados'),
             pregunta(9, '¿La entidad suministra al personal que desarrolla actividades de gestión documental y archivo los elementos '
                         'de protección personal (EPP) requeridos, de acuerdo con los riesgos identificados, y verifica su uso adecuado?', SNP,
@@ -223,14 +231,15 @@ COMPONENTES = [
          ]},
         {'nombre': 'Diagnóstico Integral de Archivos',
          'preguntas': [
-            pregunta(11, '¿La entidad dispone de un Diagnóstico Integral de Archivos (DIA) actualizado?', SNP,
+            pregunta(11, '¿La entidad dispone de un Diagnóstico Integral de Archivos (DIA) actualizado?', [NO, SI, EN_PROCESO, EN_ACTUALIZACION],
                      'Documento del Diagnóstico Integral de Archivos.', 'Diagnóstico Integral de Archivos (DIA) actualizado',
-                     hijas=[sel('estado', 'Estado del diagnóstico', ['Elaborado y no actualizado', 'Elaborado y no aprobado',
-                                                                     'En proceso de elaboración', 'En proceso de actualización'], ('parcial',)),
-                            url('Enlace (URL) donde se puede consultar el diagnóstico integral de archivos vigente y, cuando existan, '
-                                'los planes de conservación documental y de preservación digital a largo plazo derivados de él'),
-                            justificacion(('no', 'parcial'), 'Razones (si respondió No o si el diagnóstico está en elaboración o actualización)')]),
-            pregunta(12, '¿La entidad realizó seguimiento y control al Diagnóstico Integral de Archivos de acuerdo con las herramientas '
+                     hijas=[sel('estado', 'Estado del diagnóstico', ['Elaborado, actualizado y aprobado', 'Elaborado y no actualizado',
+                                                                     'Elaborado y no aprobado'], ('no', 'si', 'parcial', 'act')),
+                            url('Indique el enlace (URL) donde se puede consultar diagnóstico integral de archivos vigente. El enlace debe '
+                                'permitir consultar también los planes de conservación documental y de preservación digital a largo plazo '
+                                'derivados del diagnóstico, cuando existan'),
+                            justificacion(('no', 'parcial', 'act'), 'Si responde No, En proceso de elaboración o En proceso de actualización, indique las razones')]),
+            pregunta(12, '¿La entidad realizó seguimiento y control al Diagnóstico Integral de Archivo de acuerdo con las herramientas '
                          'de medición y evaluación previstas?',
                      [('si', 'Sí, y cuenta con las evidencias'), ('parcial', 'Parcialmente, y cuenta con las evidencias'), NO],
                      'Informes de seguimiento y control.', 'Seguimiento y control al Diagnóstico Integral de Archivos',
@@ -244,7 +253,7 @@ COMPONENTES = [
                      hijas=[sel('estado', 'Estado de la política', ESTADOS_PARCIAL_POLITICA, ('parcial',)),
                             url('Enlace (URL) donde se puede consultar la política institucional de archivos y gestión documental y su acto de aprobación')]),
             pregunta(14, '¿La entidad articula la Política de Gestión Documental con la planeación institucional y los sistemas de gestión de la entidad?', SNP,
-                     'Condición descrita en la pregunta y, cuando exista, su pregunta complementaria.',
+                     'Revisar la condición descrita en la pregunta principal y, cuando exista, su pregunta hija específica.',
                      'Articulación de la política con la planeación y los sistemas de gestión',
                      hijas=[multi('instrumentos', '¿Con cuáles instrumentos de planeación o políticas aplicables está articulada la gestión documental?',
                                   ['Planeación institucional', 'Gestión de riesgos', 'Transparencia', 'Seguridad digital',
@@ -256,10 +265,11 @@ COMPONENTES = [
         {'nombre': 'Programa de Gestión Documental (PGD)',
          'preguntas': [
             pregunta(16, '¿La entidad cuenta con el Programa de Gestión Documental (PGD)?', SNP,
-                     'Condición indicada en la pregunta y evidencia correspondiente.', 'Programa de Gestión Documental (PGD)',
-                     hijas=[sel('estado', 'Estado del PGD', ESTADOS_PARCIAL_PLAN, ('parcial',)),
+                     'Confirmar la condición indicada en la pregunta y revisar la evidencia correspondiente.', 'Programa de Gestión Documental (PGD)',
+                     hijas=[sel('estado', 'Estado del PGD', ESTADOS_PLAN, ('parcial',)),
                             url('Enlace (URL) donde se puede consultar el Programa de Gestión Documental (PGD) aprobado y vigente, y el acta o acto administrativo de aprobación'),
-                            justificacion(('no', 'parcial'), 'Razones (si respondió No o si el PGD está en elaboración o actualización)')]),
+                            justificacion(('no', ('estado', 'En proceso de elaboración'), ('estado', 'En proceso de actualización')),
+                                          'Si responde No o si el PGD se encuentra en proceso de elaboración o actualización, indique las razones')]),
             pregunta(17, '¿El PGD de la entidad identifica y desarrolla los programas específicos requeridos según sus necesidades y '
                          'características documentales?', SNP,
                      'Programas documentados.', 'Programas específicos del PGD',
@@ -274,20 +284,21 @@ COMPONENTES = [
                          'Institucional de Gestión y Desempeño o quien haga sus veces y se implementa?', SNP,
                      'SIC, planes de conservación y preservación, registros de ejecución.',
                      'Sistema Integrado de Conservación (SIC) aprobado e implementado',
-                     hijas=[sel('estado', 'Estado del SIC', ESTADOS_PARCIAL_PLAN[:5], ('parcial',)),
-                            multi('planes', '¿Cuál de los dos planes tiene e implementa?',
-                                  ['Plan de Conservación Documental', 'Plan de Preservación Digital a Largo Plazo'], ('parcial',))]),
-            pregunta(19, '¿La entidad tiene publicado el SIC en su sitio web oficial, en la sección «Transparencia y acceso a la información pública»?', SN,
-                     'Enlace de la página web donde se encuentra publicado.', 'SIC publicado en la sección de transparencia',
-                     hijas=[url('Enlace de la página web donde se encuentra publicado el SIC', ('si',))]),
+                     hijas=[sel('estado', 'Estado del SIC', ESTADOS_SIC, ('parcial',)),
+                            sel('planes', 'Indique cuál de los dos planes tiene e implementa',
+                                ['Plan de Conservación Documental', 'Plan de Preservación Digital a Largo Plazo'], ('parcial',))]),
+            pregunta(19, '¿La entidad tiene publicado el SIC en su sitio web oficial en la sección de “Transparencia y acceso a información pública”?', SN,
+                     'Enlace de la página web donde se encuentra publicado.', 'SIC publicado en la sección de transparencia'),
          ]},
         {'nombre': 'Plan Institucional de Archivos (PINAR)',
          'preguntas': [
-            pregunta(20, '¿El Plan Institucional de Archivos (PINAR) se encuentra elaborado, aprobado, publicado, vigente y en ejecución?', SNP,
+            pregunta(20, '¿El Plan Institucional de Archivos (PINAR) se encuentra elaborado, aprobado, publicado, vigente y en ejecución?', SN,
                      'PINAR y acto o acta de aprobación.', 'Plan Institucional de Archivos (PINAR)',
-                     hijas=[sel('estado', 'Estado del PINAR', ESTADOS_PARCIAL_PLAN, ('parcial',)),
-                            url('Enlace (URL) donde se puede consultar el Plan Institucional de Archivos (PINAR)'),
-                            justificacion(('no', 'parcial'), 'Razones (si respondió No o si el PINAR está en elaboración o actualización)')]),
+                     hijas=[sel('estado', 'Estado del PINAR', ESTADOS_PLAN, ('no', 'si')),
+                            url('Indique el enlace (URL) donde se puede consultar Plan Institucional de Archivos (PINAR)',
+                                ('si',) + tuple(('estado', e) for e in ESTADOS_PLAN if e != 'En proceso de elaboración')),
+                            justificacion(('no', ('estado', 'En proceso de elaboración'), ('estado', 'En proceso de actualización')),
+                                          'Si responde No o si el PINAR se encuentra en proceso de elaboración o actualización, indique las razones')]),
             pregunta(21, '¿La entidad ejecuta actividades de auditoría y control sobre la gestión documental y realiza seguimiento a '
                          'los hallazgos y acciones de mejora?', SNP,
                      'Programa específico o mecanismo equivalente, informes, hallazgos y cierre de acciones.',
@@ -301,38 +312,40 @@ COMPONENTES = [
     {'clave': 'documental', 'num': 2, 'nombre': 'Documental', 'peso': 20, 'subcomponentes': [
         {'nombre': 'Planeación técnica',
          'preguntas': [
-            pregunta(22, '¿La entidad cuenta con las Tablas de Retención Documental (TRD)?', SNP,
-                     'Condición indicada en la pregunta y evidencia correspondiente.', 'Tablas de Retención Documental (TRD)',
-                     hijas=[multi('avance', 'Avance de las TRD', AVANCE_TRD, ('parcial',)),
-                            url('Enlace (URL) donde se pueden consultar las Tablas de Retención Documental aprobadas y vigentes'),
-                            justificacion(('no', 'parcial'), 'Razones (si respondió No o si las TRD no están elaboradas o están en actualización)')]),
-            pregunta(23, '¿La entidad cuenta con las Tablas de Valoración Documental (TVD)?', SNP,
-                     'Condición indicada en la pregunta y evidencia correspondiente.', 'Tablas de Valoración Documental (TVD)',
+            pregunta(22, '¿La entidad cuenta con las Tablas de Retención Documental – TRD?', SNP,
+                     'Confirmar la condición indicada en la pregunta y revisar la evidencia correspondiente.', 'Tablas de Retención Documental (TRD)',
+                     hijas=[sel('avance', 'Estado de las TRD', AVANCE_TRD, ('parcial',)),
+                            url('Indique el enlace (URL) donde se pueden consultar las Tablas de Retención Documental aprobadas y vigentes'),
+                            justificacion(('no', ('avance', 'No tiene TRD'), ('avance', 'En proceso de actualización')),
+                                          'Si responde No, o si las TRD no están elaboradas o se encuentran en proceso de actualización, indique las razones')]),
+            pregunta(23, '¿La entidad cuenta con las Tablas de Valoración Documental – TVD?', SNP,
+                     'Confirmar la condición indicada en la pregunta y revisar la evidencia correspondiente.', 'Tablas de Valoración Documental (TVD)',
                      hijas=[sel('estado', 'Estado de las TVD', ['Elaboradas y no aprobadas', 'Elaboradas, aprobadas y desactualizadas',
-                                                                'En proceso de elaboración', 'Aprobadas y convalidadas, en implementación'], ('parcial',)),
+                                                                'En proceso de elaboración', 'Aprobadas, convalidadas en implementación',
+                                                                'Elaboradas, aprobadas, convalidadas, implementadas y publicadas en la página web'], ('parcial',)),
                             url('Enlace (URL) donde se pueden consultar las Tablas de Valoración Documental aprobadas y vigentes')]),
             pregunta(24, '¿La entidad produce documentos electrónicos de archivo?', SN,
                      'Modelo de requisitos, SGDEA o muestra de documentos electrónicos producidos.',
                      'Producción de documentos electrónicos de archivo', informativa=True,
                      hijas=[url('Enlace (URL) donde se puede consultar el Modelo de Requisitos para la Gestión de Documentos Electrónicos o el SGDEA de la entidad', ('si',)),
                             justificacion(('no',), 'Justifique por qué la entidad no produce documentos electrónicos de archivo')]),
-            pregunta(25, '¿La entidad dispone del Modelo de Requisitos para la Gestión de Documentos Electrónicos (MoReq)?', [NO, SI, EN_PROCESO],
+            pregunta(25, '¿La entidad dispone del Modelo de Requisitos para la Gestión de Documentos Electrónicos (MOREQ)?', [NO, SI, EN_PROCESO],
                      'Vínculo del instrumento.', 'Modelo de Requisitos para la Gestión de Documentos Electrónicos (MoReq)',
                      hijas=[url(URL_INSTRUMENTO)]),
             pregunta(26, '¿La entidad dispone de los mapas de procesos, flujos documentales y la descripción de las funciones de las '
                          'unidades administrativas?', [NO, SI, EN_PROCESO],
                      'Vínculo del instrumento.', 'Mapas de procesos, flujos documentales y funciones',
                      hijas=[url(URL_INSTRUMENTO)]),
-            pregunta(27, '¿La entidad tiene Fondo Documental Acumulado (FDA)?', SN, None, 'Fondo Documental Acumulado (FDA)',
-                     informativa=True, hijas=[texto('metros', 'Cantidad de metros lineales', ('si',), 50)]),
-            informativa_multi(28, '¿Qué acciones realizó la entidad para organizar el Fondo Documental Acumulado (FDA) durante la vigencia evaluada?',
+            pregunta(27, '¿La entidad tiene Fondo Documental Acumulado – FDA?', [SI, NO], None, 'Fondo Documental Acumulado (FDA)',
+                     informativa=True, hijas=[texto('metros', 'Cantidad de metros lineales', ('si', 'no'), 50)]),
+            informativa_multi(28, '¿Qué acciones realizó la entidad para organizar el Fondo Documental Acumulado – FDA durante la vigencia evaluada?',
                               ['Elaboró el inventario del Fondo Documental Acumulado',
-                               'Elaboró y aprobó las Tablas de Valoración Documental (TVD)',
-                               'Tramitó el proceso de convalidación de las Tablas de Valoración Documental (TVD)',
-                               'Obtuvo el certificado de convalidación del órgano competente',
-                               'Implementó las Tablas de Valoración Documental (TVD)',
-                               'Publicó las Tablas de Valoración Documental (TVD) en la página web',
-                               'Ninguna de las anteriores', 'No tiene Fondos Documentales Acumulados (FDA)'],
+                               'Elaboró y aprobó las Tablas de Valoración Documental – TVD',
+                               'Tramitó el proceso de convalidación de las Tablas de Valoración Documental – TVD',
+                               'Obtuvo el Certificado de Convalidación por el órgano competente',
+                               'Implementó las Tablas de Valoración Documental – TVD',
+                               'Publicó las Tablas de Valoración Documental – TVD en la página web',
+                               'Ninguna de las anteriores', 'No tiene Fondos Documentales Acumulados – FDA'],
                               'Acciones para organizar el Fondo Documental Acumulado'),
             pregunta(29, '¿La entidad cuenta con Tablas de Control de Acceso u otro instrumento documentado que establezca permisos y '
                          'restricciones de acceso a documentos y expedientes según roles y disposiciones legales?', SNP,
@@ -346,7 +359,7 @@ COMPONENTES = [
          ]},
         {'nombre': 'Producción documental',
          'preguntas': [
-            pregunta(31, '¿La entidad establece y aplica criterios y directrices archivísticos, funcionales, administrativos, legales y '
+            pregunta(31, '¿La entidad establece y aplica criterios y directrices archivísticas, funcionales, administrativos, legales y '
                          'tecnológicos para la creación, diseño y modificación de documentos y formatos, así como para la conformación '
                          'de expedientes y la planificación de los procedimientos de producción documental?', SN,
                      'Proceso o procedimiento de planeación documental o lineamientos de diseño.',
@@ -363,7 +376,7 @@ COMPONENTES = [
                      hijas=[sel('estado', 'Estado de los criterios', ['Criterios definidos y aplicados', 'Aplicación parcial', 'En formulación']),
                             multi('tecnologias', 'Tecnologías utilizadas', ['Digitalización', 'Microfilmación', 'Fotocopiado', 'Otras'], otro='Otras')]),
             pregunta(34, '¿La entidad ejecuta las actividades del Programa Específico de Gestión de Documentos Electrónicos previstas en '
-                         'su Programa de Gestión Documental (PGD)?', SNP,
+                         'su Programa de Gestión de Documentos PGD?', SNP,
                      'Avance de actividades del programa, informes de seguimiento.',
                      'Programa específico de gestión de documentos electrónicos',
                      hijas=[sel('estado', 'Estado del programa', ['Programa en ejecución y seguimiento', 'Ejecución parcial',
@@ -371,7 +384,7 @@ COMPONENTES = [
          ]},
         {'nombre': 'Gestión y trámite',
          'preguntas': [
-            pregunta(35, '¿La entidad documentó e implementó el procedimiento de gestión y trámite en lo relacionado con la ventanilla única?', SNP,
+            pregunta(35, '¿La entidad documentó e implementó el Procedimiento de gestión y trámite en lo relacionado con la ventanilla única?', SNP,
                      None, 'Procedimiento de ventanilla única', hijas=[justificacion()]),
             pregunta(36, '¿La entidad controla la recepción, radicación, distribución y seguimiento de sus comunicaciones oficiales?', SNP,
                      None, 'Control de las comunicaciones oficiales', hijas=[justificacion()]),
@@ -390,20 +403,20 @@ COMPONENTES = [
                      'Entrega de archivos y continuidad ante cambios de personal', hijas=[just_na()]),
             pregunta(40, '¿La entidad aplica inventarios documentales y controles de foliación u ordenación, según el soporte, para '
                          'localizar y verificar expedientes?', SNP,
-                     'Inventario documental (FUID).', 'Inventarios y controles de foliación u ordenación',
+                     'URL del FUID.', 'Inventarios y controles de foliación u ordenación',
                      hijas=[sel('situacion', 'Situación', ['Inventariado y no foliado', 'Foliado y no inventariado'], ('parcial',))]),
-            informativa_unica(41, 'Las dependencias de la entidad tienen inventariada la documentación de sus archivos de gestión en el '
-                                  'Formato Único de Inventario Documental (FUID):', PORCENTAJES_FUID,
+            informativa_unica(41, 'La totalidad de las dependencias de la entidad tienen inventariada la documentación de sus archivos de '
+                                  'gestión en el Formato Único de Inventario Documental - FUID:', PORCENTAJES_FUID,
                               'Inventario FUID de los archivos de gestión',
                               hijas=[url('Enlace (URL) donde se pueden consultar los inventarios documentales (FUID) de los archivos de gestión',
                                          ('o1', 'o2', 'o3', 'o4'))]),
-            informativa_unica(42, 'La entidad tiene inventariada la documentación de su archivo central en el Formato Único de Inventario '
-                                  'Documental (FUID):', PORCENTAJES_FUID, 'Inventario FUID del archivo central'),
+            informativa_unica(42, 'La entidad tiene inventariada la totalidad de la documentación de su archivo central en el Formato Único '
+                                  'de Inventario Documental - FUID:', PORCENTAJES_FUID, 'Inventario FUID del archivo central'),
             pregunta(43, '¿La entidad aplica criterios normalizados de descripción documental que permitan identificar, localizar y '
                          'recuperar sus unidades documentales, más allá de la elaboración de inventarios?', SN,
                      'Hoja de control, índices electrónicos.', 'Descripción documental normalizada'),
-            informativa_multi(44, 'Frente a la descripción documental, ¿qué realizó la entidad durante la vigencia evaluada?',
-                              ['Elaboró el Formato Único de Inventario Documental (FUID) para la descripción de las unidades documentales en los archivos de gestión',
+            informativa_multi(44, 'Frente a la Descripción Documental, la entidad durante la vigencia evaluada:',
+                              ['Elaboró el Formato Único de Inventario Documental – FUID para la descripción de las unidades documentales en los archivos de gestión',
                                'Elaboró las hojas de control para las unidades documentales complejas o expedientes, en los archivos de gestión',
                                'Elaboró catálogos e índices para las series y subseries documentales de conservación total',
                                'Cuenta con los inventarios de las series documentales relacionadas con derechos humanos',
@@ -430,18 +443,19 @@ COMPONENTES = [
                             multi('tipo', 'Transferencias en la vigencia', ['Secundaria de documentos electrónicos', 'Ninguna durante la vigencia']),
                             url('Enlace (URL) donde se puede consultar el procedimiento y el acta o inventario de una transferencia documental realizada')]),
             informativa_unica(48, 'En caso de que la entidad realice transferencias secundarias, ¿a qué archivo se efectuó la transferencia documental secundaria?',
-                              opciones_lista(['Archivo General de la Nación (AGN)', 'Archivo General Departamental',
+                              opciones_lista(['Archivo General de la Nación – AGN', 'Archivo General Departamental',
                                               'Archivo General Municipal', 'Archivo Histórico de Medellín']),
                               'Archivo que recibió la transferencia secundaria', opcional=True,
                               ayuda='Responda solo si la entidad realiza transferencias secundarias.'),
-            informativa_unica(49, 'Para la transferencia documental secundaria, ¿elaboró la base de datos con la descripción documental basada en la ISAD(G)?',
+            informativa_unica(49, 'Para la transferencia documental secundaria, ¿elaboró la base de datos con la descripción documental basada en la ISAD-G?',
                               opciones_lista(['Sí, y cuenta con las evidencias',
-                                              'No se efectuó ningún proceso de descripción conforme a la ISAD(G)']),
+                                              'No se efectuó ningún proceso de descripción conforme a la ISAD-G']),
                               'Descripción ISAD(G) en la transferencia secundaria', opcional=True,
                               ayuda='Responda solo si la entidad realiza transferencias secundarias.'),
             pregunta(50, '¿La entidad verifica y documenta la integridad, correspondencia y condiciones de los expedientes recibidos en '
                          'las transferencias primarias?', SN,
-                     'Imágenes de evidencias.', 'Verificación de los expedientes recibidos en transferencias primarias'),
+                     'Imágenes de evidencias.', 'Verificación de los expedientes recibidos en transferencias primarias',
+                     hijas=[sel('verifica', 'Verificación', ['Verifica', 'No verifica'], ('si',))]),
             pregunta(51, '¿La entidad tiene formalizado y aplica el procedimiento de transferencia secundaria de fondos de conservación '
                          'permanente al Archivo Histórico de Medellín o al archivo histórico territorial competente, cuando corresponda?', SNP,
                      'Procedimiento, cronograma, inventarios, actas de transferencia.',
@@ -463,9 +477,9 @@ COMPONENTES = [
                                               'No realizó eliminación documental durante la vigencia evaluada',
                                               'No aplica por el poco tiempo de creación de la entidad']),
                               'Eliminación documental en la vigencia'),
-            informativa_multi(54, 'Frente a la eliminación documental, ¿qué criterio aplicó la entidad?',
-                              ['Se efectuó aplicando las Tablas de Valoración Documental (TVD)',
-                               'Se efectuó aplicando las Tablas de Retención Documental (TRD)',
+            informativa_multi(54, 'Frente a la eliminación documental:',
+                              ['Se efectuó aplicando TVD (Tabla de Valoración Documental)',
+                               'Se efectuó aplicando TRD (Tablas de Retención Documental)',
                                'No aplicó ningún criterio técnico'],
                               'Criterio técnico de la eliminación documental', opcional=True,
                               ayuda='Responda solo si la entidad realizó eliminación documental.'),
@@ -490,21 +504,23 @@ COMPONENTES = [
             pregunta(58, '¿La entidad aplica medidas de conservación preventiva y de prevención y atención de emergencias para sus documentos físicos?', SNP,
                      'Sistema Integrado de Conservación (SIC), plan y acciones de conservación y emergencias según riesgos, informes de '
                      'implementación de los programas del SIC.', 'Conservación preventiva y atención de emergencias'),
-            pregunta(59, 'Frente a la conservación documental de los soportes físicos, ¿la entidad realizó actividades durante la vigencia evaluada?', SNP,
+            pregunta(59, 'Frente a la conservación documental de los soportes físicos, la entidad durante la vigencia evaluada:', SNP,
                      None, 'Actividades de conservación de los soportes físicos',
-                     hijas=[multi('actividades', '¿Qué actividades realizó?',
-                                  ['Capacitación y sensibilización sobre conservación documental (cronograma)',
-                                   'Mantenimiento de los sistemas de almacenamiento e instalaciones físicas (reparación locativa, limpieza)',
-                                   'Saneamiento ambiental de las áreas de archivo (fumigación, desinfección, desratización, desinsectación)',
-                                   'Monitoreo y control de las condiciones ambientales con equipos de medición',
-                                   'Almacenamiento y realmacenamiento en unidades adecuadas (cajas, carpetas, estantería)',
-                                   'Prevención de emergencias y atención de desastres en archivos'])]),
-            pregunta(60, '¿La entidad cuenta con depósitos de archivo con la capacidad de almacenamiento suficiente de acuerdo con sus necesidades?', SNP,
+                     hijas=[multi('actividades', 'Actividades realizadas',
+                                  ['Realizó capacitación y sensibilización en referencia a la conservación documental (Cronograma)',
+                                   'Realizó mantenimiento a los sistemas de almacenamiento e instalaciones físicas (reparación locativa, limpieza)',
+                                   'Realizó saneamiento ambiental de áreas de archivo (fumigación, desinfección, desratización, desinsectación)',
+                                   'Realizó monitoreo y control (con equipos de medición) de las condiciones ambientales',
+                                   'Realizó almacenamiento y re-almacenamiento en unidades adecuadas (cajas, carpetas, estantería)',
+                                   'Realizó actividades de prevención de emergencias y atención de desastres en archivos',
+                                   'No realizó actividades de conservación documental de los soportes físicos'],
+                                  ('no', 'si', 'parcial'))]),
+            pregunta(60, '¿La entidad cuenta con depósitos de archivo con la capacidad de almacenamiento suficiente de acuerdo a sus necesidades?', SNP,
                      'Informe de depósitos de archivo y su capacidad.', 'Capacidad de los depósitos de archivo',
                      hijas=[multi('capacidad', 'Capacidad de recepción', ['Con capacidad de recepción', 'Sin capacidad de recepción', 'Otros'], otro='Otros')]),
             pregunta(61, '¿Los documentos presentan situación de riesgo ocasionada por fenómenos naturales?', SNP,
-                     None, 'Riesgo por fenómenos naturales', informativa=True,
-                     hijas=[texto('cuales', 'Especifique cuáles'), url('Enlace (URL) de la evidencia')]),
+                     None, 'Riesgo por fenómenos naturales',
+                     hijas=[texto('cuales', 'Especifique cuáles', ('si',)), url('Enlace (URL) de la evidencia', ('si',))]),
             pregunta(62, '¿Los documentos presentan situación de riesgo ocasionada por otras razones?', [SI, NO],
                      None, 'Riesgo por otras razones', informativa=True,
                      hijas=[texto('cuales', 'Especifique cuáles', ('si',)), url('Enlace (URL) de la evidencia', ('si',))]),
@@ -528,8 +544,8 @@ COMPONENTES = [
         {'nombre': 'Articulación tecnológica',
          'preguntas': [
             pregunta(65, '¿El Sistema de Gestión de Documentos Electrónicos de Archivo (SGDEA) de la entidad se encuentra articulado con '
-                         'la Política de Archivos y Gestión Documental, el PGD, el PINAR, el SIC, las TRD, las TVD y los demás instrumentos '
-                         'archivísticos aplicables, según las prioridades institucionales y las responsabilidades de Gestión Documental y '
+                         'la Política de Archivos y Gestión Documental, el PGD, el PINAR, el SIC, TRD, TVD, y los demás instrumentos '
+                         'archivísticos aplicables según las prioridades institucionales y las responsabilidades de Gestión Documental y '
                          'Tecnologías de la Información?', SNP,
                      'Manual de procedimiento del SGDEA.', 'Articulación del SGDEA con los instrumentos archivísticos',
                      hijas=[multi('instrumentos', 'Instrumentos con los que está articulado',
@@ -538,7 +554,7 @@ COMPONENTES = [
                                    'Formato Único de Inventario Documental (FUID)', 'Tablas de Control de Acceso (TCA)',
                                    'Banco Terminológico (BANTER)', 'Índices de Gestión de la Información Pública (IGIP)',
                                    'Sistema Integrado de Conservación (SIC)', 'Tablas de Valoración Documental (TVD)',
-                                   'Modelo de Requisitos para la Gestión de Documentos Electrónicos (MoReq)'])]),
+                                   'Modelo de Requisitos Electrónicos (MOREQ)'])]),
             pregunta(66, '¿La entidad documenta y valida las migraciones o transferencias de documentos entre plataformas para evitar '
                          'pérdida de estructura, obsolescencia, metadatos o contexto?', SNP,
                      'Protocolos de migración, controles de integridad y actas de validación.',
@@ -551,12 +567,12 @@ COMPONENTES = [
                      'Enlace del SGDEA.', 'SGDEA que responde a las necesidades de la entidad',
                      hijas=[justificacion(etiqueta='Justifique por qué la respuesta es Parcialmente')]),
             pregunta(68, '¿El Sistema de Gestión de Documentos Electrónicos de Archivo (SGDEA) de la entidad cuenta con todos los '
-                         'parámetros establecidos por el Modelo de Requisitos para la Gestión de Documentos Electrónicos (MoReq)?', SNP,
+                         'parámetros establecidos por el Modelo de Requisitos Electrónicos (MOREQ)?', SNP,
                      'MoReq, manual de procesos y procedimientos del SGDEA.', 'SGDEA conforme al MoReq', hijas=[justificacion()]),
             informativa_multi(69, 'Frente a la gestión de documentos electrónicos en los procesos, procedimientos, trámites o servicios, '
-                                  '¿qué realizó la entidad durante la vigencia evaluada?',
+                                  'la entidad durante la vigencia evaluada:',
                               ['Identificó los documentos electrónicos que hacen parte del flujo documental en desarrollo de los procesos, procedimientos, trámites y servicios',
-                               'Definió esquemas de validación y metadatos para los documentos electrónicos en los procesos, procedimientos, trámites o servicios automatizados',
+                               'Definió esquemas de validación y metadatos, para los documentos electrónicos en los procesos, procedimientos, trámites o servicios automatizados',
                                'Elaboró el modelo de requisitos para la gestión de documentos electrónicos',
                                'Ninguna de las anteriores'],
                               'Gestión de documentos electrónicos en procesos y trámites'),
@@ -575,9 +591,9 @@ COMPONENTES = [
                          'documentos y metadatos conservando identificación, estructura, contexto, integridad y trazabilidad?', SNP,
                      'Inventario de sistemas y relación de cuáles son interoperables entre sí.',
                      'Interoperabilidad entre sistemas de información', hijas=[justificacion()]),
-            informativa_multi(73, 'Para el almacenamiento de los documentos que se gestionan a través del Sistema de Gestión de Documentos '
-                                  'Electrónicos de Archivo (SGDEA), ¿con qué cuenta la entidad?',
-                              ['Sistema de preservación digital', 'Almacenamiento en la nube', 'Repositorios digitales', 'No cuenta'],
+            informativa_multi(73, 'Para el almacenamiento de los documentos que se gestionan a través del Sistema de Gestión de documentos '
+                                  'electrónicos de archivo - SGDEA, la entidad cuenta con:',
+                              ['Sistema de Preservación Digital', 'Almacenamiento en la nube', 'Repositorios digitales', 'No cuenta'],
                               'Almacenamiento de los documentos del SGDEA'),
             pregunta(74, '¿La entidad realiza seguimiento y evaluación periódica de la gestión de documentos electrónicos y del SGDEA, '
                          'con indicadores o informes que permitan corregir desviaciones y planear mejoras?', SN,
@@ -585,7 +601,7 @@ COMPONENTES = [
          ]},
         {'nombre': 'Firmas digitales o electrónicas',
          'preguntas': [
-            pregunta(75, '¿La entidad tiene implementadas firmas electrónicas o digitales en la producción, trámite y gestión de sus documentos?', SNP,
+            pregunta(75, '¿La entidad tiene implementadas firmas electrónicas y/o digitales en la producción, trámite y gestión de sus documentos?', SNP,
                      'Acto administrativo (resolución, política o procedimiento) que adopta y regula el uso de firmas electrónicas o '
                      'digitales; contrato, orden de compra o certificado vigente con la entidad de certificación digital (solo si usa '
                      'firma digital); muestra de documentos firmados en la que se pueda validar la firma; inclusión de las firmas en el '
@@ -596,19 +612,18 @@ COMPONENTES = [
                            'ONAC. Sí, firma electrónica: usa otros mecanismos, como usuario y contraseña, códigos o firma en el SGDEA, y '
                            'tiene una política o acto que los regula. Ambas: usa firma digital y firma electrónica según el tipo de '
                            'documento o trámite. Parcialmente: las usa solo en algunas dependencias o procesos, o sin un acto '
-                           'administrativo que las regule. No: los documentos se firman solo de forma manuscrita.',
-                     hijas=[sel('tipo', 'Tipo de firma', ['Firma digital', 'Firma electrónica', 'Ambas'], ('si',))]),
-            pregunta(76, '¿En qué procesos o tipos de documentos se usan las firmas electrónicas o digitales?', [], None,
+                           'administrativo que las regule. No: los documentos se firman solo de forma manuscrita.'),
+            pregunta(76, '¿En qué procesos o tipos de documentos se usan las firmas electrónicas y/o digitales? Por ejemplo: actos '
+                         'administrativos, comunicaciones oficiales, contratos o historias laborales.', [], None,
                      'Procesos o documentos con firma electrónica o digital', tipo='texto', informativa=True, opcional=True,
-                     ayuda='Por ejemplo: actos administrativos, comunicaciones oficiales, contratos o historias laborales. '
-                           'Responda solo si la entidad usa firmas electrónicas o digitales.'),
+                     ayuda='Responda solo si la entidad usa firmas electrónicas o digitales.'),
          ]},
         {'nombre': 'Gestión de metadatos',
          'preguntas': [
             pregunta(77, '¿La entidad cuenta con un esquema de metadatos aprobado para sus documentos y expedientes electrónicos?', SNP,
                      'Esquema o política de metadatos, acta del Comité Institucional de Gestión y Desempeño que lo aprueba y su '
                      'inclusión en el PGD o en el modelo de requisitos del SGDEA.', 'Esquema de metadatos aprobado',
-                     hijas=[sel('estado', 'Estado del esquema', ['Aprobado pero sin implementar', 'En elaboración'], ('parcial',))]),
+                     hijas=[sel('estado', 'Estado del esquema', ['Aprobado e implementado', 'Aprobado pero sin implementar', 'En elaboración'], ('parcial',))]),
          ]},
         {'nombre': 'Índice electrónico',
          'preguntas': [
@@ -617,9 +632,7 @@ COMPONENTES = [
                          'e integridad?', SNP,
                      'Esquema de metadatos aprobado, expediente con índice electrónico y mecanismos de autenticidad.',
                      'Expedientes electrónicos con índice electrónico',
-                     hijas=[multi('elementos', '¿Qué elementos aplica la entidad?',
-                                  ['Captura según la TRD', 'Índice electrónico', 'Disposición final',
-                                   'Metadatos definidos en un esquema aprobado', 'Mecanismos de autenticidad e integridad'])]),
+                     hijas=[texto('elementos', '¿Qué elementos aplica la entidad?')]),
          ]},
     ]},
     {'clave': 'cultura', 'num': 4, 'nombre': 'Cultura archivística', 'peso': 20, 'subcomponentes': [
@@ -637,11 +650,11 @@ COMPONENTES = [
             pregunta(82, '¿La entidad evalúa los resultados de la capacitación específica en gestión documental y ajusta sus contenidos '
                          'según las necesidades detectadas?', SN,
                      'Evaluaciones de las capacitaciones.', 'Evaluación de la capacitación en gestión documental'),
-            informativa_multi(83, 'Frente a la documentación de carácter histórico, ¿qué ha hecho la entidad?',
+            informativa_multi(83, 'Frente a la documentación de carácter histórico, la entidad:',
                               ['Cuenta con documentos en la fase de archivo histórico',
                                'Generó acciones para la conformación del archivo histórico',
                                'Generó acciones para la conservación y preservación de los documentos de carácter histórico',
-                               'Ha generado acciones para promover y divulgar con fines culturales la información de los documentos de carácter histórico',
+                               'Ha generado acciones para promover y divulgar la información con fines culturales, de los documentos de carácter histórico',
                                'Ninguna de las anteriores',
                                'No aplica porque no cuenta con documentación de carácter histórico'],
                               'Acciones sobre la documentación de carácter histórico'),
@@ -649,9 +662,9 @@ COMPONENTES = [
         {'nombre': 'Rendición de cuentas',
          'preguntas': [
             pregunta(84, 'Mencione los temas sobre los cuales la entidad publicó y divulgó información en los espacios de participación '
-                         'ciudadana o de rendición de cuentas durante la vigencia evaluada.', [], None,
-                     'Temas divulgados en participación ciudadana y rendición de cuentas', tipo='texto', informativa=True,
-                     ayuda='Los aspectos que dan cuenta del cumplimiento en gestión documental y administración de archivos.'),
+                         'ciudadana y/o rendición de cuentas, durante la vigencia evaluada (Los aspectos que dan cuenta del cumplimiento '
+                         'en gestión documental y administración de archivos):', [], None,
+                     'Temas divulgados en participación ciudadana y rendición de cuentas', tipo='texto', informativa=True),
             pregunta(85, '¿La entidad incorpora necesidades de la ciudadanía y de los grupos de valor en sus acciones de acceso y '
                          'divulgación documental, articuladas con las políticas institucionales aplicables?', SNP,
                      'Mecanismos de participación o retroalimentación.', 'Necesidades de la ciudadanía en el acceso y la divulgación',
@@ -673,7 +686,7 @@ COMPONENTES = [
             pregunta(88, '¿La entidad conoce el «Protocolo de gestión documental de los archivos referidos a las graves y manifiestas '
                          'violaciones a los Derechos Humanos e infracciones al Derecho Internacional Humanitario, ocurridas con ocasión del '
                          'conflicto armado interno» y ha oficializado su implementación?',
-                     [NO, ('parcial', 'Sí, lo conoce, pero no ha oficializado su implementación'),
+                     [NO, ('parcial', 'Sí, lo conoce pero no ha oficializado su implementación'),
                       ('si', 'Sí, lo conoce y ha oficializado su implementación')],
                      'Acta de comité, plan de trabajo u otro documento que oficialice la implementación del Protocolo.',
                      'Protocolo de gestión documental de archivos de DD. HH. y DIH', tipo='unica',
@@ -682,7 +695,7 @@ COMPONENTES = [
                             url('Enlace (URL) donde se puede consultar el soporte', ('si',)),
                             justificacion(('no',), 'Acciones que la entidad prevé realizar para conocer y formalizar la implementación del Protocolo')]),
             pregunta(89, '¿La entidad ha llevado a cabo actividades de identificación y localización en su(s) fondo(s) documental(es) de '
-                         'archivos de DD. HH., DIH, paz y reconciliación, aplicando los criterios de identificación definidos en el '
+                         'archivos de DD.HH., DIH, paz y reconciliación, aplicando los criterios de identificación definidos en el '
                          'Protocolo y en el Acuerdo 001 de 2024 del AGN?', SNP,
                      'Documento técnico o informe de resultados de la identificación y listado de series, subseries o asuntos identificados.',
                      'Identificación de archivos de DD. HH., DIH, paz y reconciliación',
@@ -692,19 +705,19 @@ COMPONENTES = [
                                 'informe de resultados) y el listado de series, subseries o asuntos que cumplen al menos un criterio'),
                             justificacion(('no',), 'Razones (si respondió No)')]),
             pregunta(90, '¿La entidad ha ajustado sus inventarios documentales, indicando en el área de «Notas» del FUID las unidades '
-                         'documentales identificadas como archivos de DD. HH., DIH, paz y reconciliación?', [NO, SI, PARCIAL, NA_DDHH],
+                         'documentales identificadas como archivos de DD.HH., DIH, paz y reconciliación?', [NO, SI, PARCIAL, NA_DDHH],
                      'Inventarios documentales (FUID) con la anotación en el área de «Notas».',
                      'Inventarios FUID ajustados con archivos de DD. HH.',
                      hijas=[url('Enlace (URL) donde se pueden consultar los inventarios documentales (FUID) ajustados')]),
             pregunta(91, '¿La entidad ha ajustado o actualizado en las Tablas de Retención Documental (TRD) y en las Tablas de Valoración '
                          'Documental (TVD) la valoración, los tiempos de retención y la disposición final de las series, subseries o '
-                         'asuntos identificados como archivos de DD. HH., DIH, paz y reconciliación?', [NO, SI, PARCIAL, NA_DDHH],
+                         'asuntos identificados como archivos de DD.HH., DIH, paz y reconciliación?', [NO, SI, PARCIAL, NA_DDHH],
                      'TRD o TVD ajustadas, fichas de valoración y acto de aprobación o convalidación.',
                      'TRD y TVD ajustadas para archivos de DD. HH.',
                      hijas=[url('Enlace (URL) donde se pueden consultar las TRD o TVD ajustadas y su acto de aprobación o convalidación')]),
-            pregunta(92, '¿La entidad ha inscrito las series o subseries documentales identificadas como relativas a DD. HH., DIH, paz y '
+            pregunta(92, '¿La entidad ha inscrito las series o subseries documentales identificadas como relativas a DD.HH., DIH, paz y '
                          'reconciliación en el Registro Especial de Archivos de Derechos Humanos (READH) ante el Centro Nacional de '
-                         'Memoria Histórica, según lo establecido en la Circular Externa 002 de 2020 del AGN?', [NO, SI, PARCIAL, NA_DDHH],
+                         'Memoria Histórica, según lo establecido en la Circular Externa AGN 002 de 2020?', [NO, SI, PARCIAL, NA_DDHH],
                      'Constancia o certificado de inscripción en el READH expedido por el Centro Nacional de Memoria Histórica.',
                      'Inscripción en el READH',
                      hijas=[url('Enlace (URL) donde se puede consultar la constancia o certificado de inscripción en el READH'),
@@ -733,10 +746,9 @@ COMPONENTES = [
                                                                         'Contratación externa por prestación de servicios',
                                                                         'Personal técnico de archivo general sin especialización',
                                                                         'No cuenta con personal asignado']),
-                            texto('perfiles', 'Perfiles (conservación, restauración, archivística histórica o paleografía)'),
-                            just_na()]),
+                            texto('perfiles', 'Precise los perfiles: conservación, restauración, archivística histórica o paleografía')]),
             pregunta(96, '¿La entidad ha identificado e inventariado los fondos o documentos de especial valor histórico, cultural, social, '
-                         'científico, de Derechos Humanos (DD. HH.), Derecho Internacional Humanitario (DIH) o de conservación permanente '
+                         'científico, de Derechos Humanos (DDHH), Derecho Internacional Humanitario (DIH) o de conservación permanente, '
                          'bajo su custodia, control o responsabilidad?', SNP,
                      'Inventarios, estudios de valoración patrimonial, TRD, TVD, CCD y soportes de identificación.',
                      'Fondos de especial valor identificados e inventariados',
@@ -751,8 +763,8 @@ COMPONENTES = [
                          'estándares de descripción archivística aplicables?', SNP_NA,
                      'Inventarios normalizados, guías, catálogos, instrumentos descriptivos.',
                      'Organización y descripción de acervos patrimoniales o BIC-CDA',
-                     hijas=[sel('cobertura', 'Cobertura de la descripción', ['Total', 'Parcial', 'Iniciada', 'Solo FUID ordinario o sin inventariar']),
-                            texto('estandares', 'Estándares utilizados, cuando aplique (ISAD(G), ISDIAH, ISAAR(CPF) u otros)'),
+                     hijas=[sel('cobertura', 'Cobertura de descripción', ['Total', 'Parcialmente', 'Iniciado', 'Solo FUID ordinario o sin inventariar']),
+                            texto('estandares', 'Indique los estándares utilizados, cuando aplique: ISAD(G), ISDIAH, ISAAR(CPF) u otros'),
                             just_na()]),
             pregunta(99, '¿La entidad aplica acciones periódicas de conservación preventiva, restauración o intervención técnica sobre sus '
                          'acervos patrimoniales o BIC-CDA?', SNP,
@@ -761,8 +773,9 @@ COMPONENTES = [
                      hijas=[multi('acciones', 'Acciones implementadas', ['Plan formalizado con intervenciones periódicas',
                                                                         'Limpieza y monitoreo ambiental puntuales',
                                                                         'Diagnóstico de deterioro sin intervenciones', 'Ninguna acción']),
-                            sel('monitoreo', '¿Se miden la temperatura, la humedad relativa y las plagas?',
-                                ['Sí, con equipos y bitácoras', 'Parcialmente', 'No'])]),
+                            sel('monitoreo', '¿Se miden temperatura, humedad relativa y plagas? ¿Cómo?',
+                                ['Sí, con equipos y bitácoras', 'Parcialmente', 'No'],
+                                (('acciones', 'Limpieza y monitoreo ambiental puntuales'),))]),
             pregunta(100, '¿La entidad dispone de copias digitales de seguridad y estrategias de preservación digital a largo plazo para '
                           'sus documentos históricos o BIC-CDA, cuando corresponda?', SNP,
                      'Inventarios de copias, especificaciones técnicas, repositorios, procedimientos de consulta y plan de preservación digital.',
@@ -770,7 +783,9 @@ COMPONENTES = [
                      hijas=[sel('digitalizacion', 'Estado de digitalización', ['100 % con repositorio seguro', 'Digitalizados parcialmente',
                                                                               'Proyecto de digitalización en curso', 'No digitalizados']),
                             sel('consulta', '¿La consulta se realiza prioritariamente sobre copias digitales para reducir la manipulación del original?',
-                                ['Sí', 'Parcialmente', 'No'])]),
+                                ['Sí', 'Parcialmente', 'No'],
+                                tuple(('digitalizacion', e) for e in ['100 % con repositorio seguro', 'Digitalizados parcialmente',
+                                                                       'Proyecto de digitalización en curso']))]),
             pregunta(101, '¿La entidad ha adelantado gestiones o trámites de postulación, inclusión o declaratoria de sus acervos '
                           'patrimoniales en la Lista Indicativa de Candidatos a Bienes de Interés Cultural (LICBIC-CDA) o en el Registro '
                           'BIC-CDA ante las autoridades competentes?', SNP,
@@ -817,7 +832,8 @@ def _indexar():
                 p['subcomponente'] = sub['nombre']
                 for h in p['hijas']:
                     h['campo'] = f"{p['campo']}_{h['id']}"
-                    h['show'] = ','.join(f"{p['campo']}={c}" for c in h['cuando'])
+                    h['show'] = ','.join(f"{p['campo']}_{c[0]}={c[1]}" if isinstance(c, tuple) else f"{p['campo']}={c}"
+                                         for c in h['cuando'])
                 preguntas.append(p)
     return preguntas
 
@@ -880,8 +896,25 @@ def puntajes_componentes(respuestas):
     return resultado
 
 
+def _valores(respuestas, campo):
+    if hasattr(respuestas, 'getlist'):
+        return respuestas.getlist(campo)
+    v = respuestas.get(campo)
+    return v if isinstance(v, list) else ([v] if v else [])
+
+
 def hija_visible(h, respuestas, p):
-    return respuestas.get(p['campo'], '') in h['cuando']
+    """Si la pregunta hija se muestra: por la respuesta principal o por lo marcado en otra pregunta hija visible."""
+    hijas = {x['id']: x for x in p['hijas']}
+    for c in h['cuando']:
+        if isinstance(c, tuple):
+            otra = hijas.get(c[0])
+            if otra is not None and otra is not h and hija_visible(otra, respuestas, p) \
+                    and c[1] in _valores(respuestas, f"{p['campo']}_{c[0]}"):
+                return True
+        elif respuestas.get(p['campo'], '') == c:
+            return True
+    return False
 
 
 def respondida(p, formulario):

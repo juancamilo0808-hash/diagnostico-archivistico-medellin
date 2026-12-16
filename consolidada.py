@@ -263,7 +263,9 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
                         cuando = hija.get('cuando')
                         if isinstance(cuando, (list, tuple)):
                             etiquetas = dict(p['opciones'])
-                            cuando = ', '.join(etiquetas.get(x, x) for x in cuando)
+                            hijas_p = {x['id']: x for x in p['hijas']}
+                            cuando = ', '.join(f"{hijas_p[x[0]]['etiqueta'] if x[0] in hijas_p else x[0]}: {x[1]}"
+                                               if isinstance(x, tuple) else etiquetas.get(x, x) for x in cuando)
                         opciones_h = hija.get('opciones') or hija.get('filas') or []
                         h.col(banda, color, grupo, titulo, ancho, complementaria, 'url' if es_url else 'texto', color_col=SUBENCABEZADO,
                               dicc=(comp['nombre'], f"P{p['n']}", titulo, hija['etiqueta'] + (f' (se pide cuando la respuesta es: {cuando})' if cuando else ''),

@@ -200,7 +200,7 @@
         <div class="col-md-3"><label class="form-label dq-c" for="codigo_sigep">Código SIGEP</label><input class="form-control" id="codigo_sigep" name="codigo_sigep" inputmode="numeric" autocomplete="off" maxlength="20" aria-describedby="codigo_sigep_ayuda"><div class="form-text" id="codigo_sigep_ayuda">Código de la entidad en el SIGEP II de Función Pública.</div></div>
         <input type="hidden" id="codigo_entidad" name="codigo_entidad"><input type="hidden" id="sigla_entidad" name="sigla_entidad"><input type="hidden" id="campos_corregidos" name="campos_corregidos">
         <input type="hidden" id="grupo_relacion" name="grupo_relacion"><input type="hidden" id="clasificacion_preliminar" name="clasificacion_preliminar"><input type="hidden" id="ambito" name="ambito">
-        <div class="col-md-12"><label class="form-label dq-c" for="nivel_vinculacion"><b>C4.</b> Nivel de vinculación de la entidad con el Distrito de Medellín</label><select id="nivel_vinculacion" class="form-select" name="nivel_vinculacion"><option value="">Seleccione, cuando aplique</option>{% for o in cuestionario.NIVELES_VINCULACION %}<option>{{ o }}</option>{% endfor %}</select></div>
+        <div class="col-md-12"><label class="form-label dq-c" for="nivel_vinculacion"><b>C4.</b> Nivel de vinculación de la entidad con el Distrito de Medellín</label><select id="nivel_vinculacion" class="form-select" name="nivel_vinculacion"><option value="">Seleccione</option>{% for o in cuestionario.NIVELES_VINCULACION %}<option>{{ o }}</option>{% endfor %}</select></div>
         <div class="col-md-8"><label class="form-label dq-c" for="direccion_entidad"><b>C5.</b> Dirección de la sede principal *</label><input class="form-control" name="direccion_entidad" id="direccion_entidad" autocomplete="street-address" maxlength="250" required></div>
         <div class="col-md-4"><label class="form-label dq-c" for="telefono_entidad"><b>C6.</b> Teléfono institucional</label><input class="form-control" type="tel" name="telefono_entidad" id="telefono_entidad" maxlength="40" pattern="[0-9+()\s\-–ext.]{7,40}"></div>
         <div class="col-md-12"><label class="form-label dq-c" for="sitio_web"><b>C7.</b> Sitio web institucional</label><input class="form-control" type="url" name="sitio_web" id="sitio_web" placeholder="https://"></div>
@@ -282,7 +282,8 @@
  }
  function refreshConditional(){
   document.querySelectorAll('.conditional').forEach(box=>{
-   const rules=(box.dataset.show||'').split(',').map(x=>x.trim()).filter(Boolean);
+   /* Varias reglas «campo=valor» separadas por comas; un valor puede tener comas («Elaborado, aprobado…»). */
+   const rules=(box.dataset.show||'').split(/,(?=[A-Za-z0-9_]+=)/).map(x=>x.trim()).filter(Boolean);
    const visible=rules.some(reglaActiva);
    box.hidden=!visible;
    box.querySelectorAll('input,select,textarea').forEach(el=>{el.disabled=!visible; el.required=visible&&el.dataset.req==='1';});

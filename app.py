@@ -1748,7 +1748,7 @@ TRD_PREGUNTA = 'p22'
 
 
 def _etapa_trd(respuestas):
-    """Etapa de las TRD según la pregunta 22: «Sí», «No» o el avance marcado con «Parcialmente»."""
+    """Etapa de las TRD según la pregunta 22: «Sí», «No» o el estado elegido con «Parcialmente»."""
     respuesta = respuestas.get(TRD_PREGUNTA)
     if respuesta == 'si':
         return 'cuenta'
@@ -1757,9 +1757,11 @@ def _etapa_trd(respuestas):
     if respuesta != 'parcial':
         return 'Sin dato'
     avance = ' '.join(_sda_lista(respuestas.get(f'{TRD_PREGUNTA}_avance'))).lower()
-    if 'certificado de convalidación' in avance:
+    if 'no tiene trd' in avance:
+        return 'sin'
+    if any(t in avance for t in ('certificado de convalidación', 'las implementó', 'las publicó', 'las inscribió')):
         return 'convalidada'
-    if 'las aprobó' in avance:
+    if any(t in avance for t in ('las aprobó', 'tramitó el proceso de convalidación')):
         return 'aprobada'
     return 'elaboracion'
 
@@ -2289,9 +2291,10 @@ def tabla_componentes(respuestas, componentes):
             filas.append({'num': comp['num'], 'nombre': comp['nombre'], 'peso': comp['peso'],
                           'preguntas': len(preguntas), 'aplicables': len(puntos),
                           'puntos': round(sum(puntos), 1), 'pct': pct, 'nivel': _nivel_de(pct),
-                          'si': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'si'),
-                          'parcial': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'parcial'),
-                          'no': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'no'),
+                          # Respuestas que suman: 1 punto (Sí), 0,5 (Parcialmente o en proceso) y 0 (No).
+                          'si': sum(1 for v in puntos if v == 1),
+                          'parcial': sum(1 for v in puntos if v == 0.5),
+                          'no': sum(1 for v in puntos if v == 0),
                           'informativas': sum(1 for p in preguntas if p.get('informativa')),
                           'na': len(preguntas) - len(puntos) - 0})
         for f in filas:  # N/A y excluidas = preguntas evaluativas que no cuentan en el puntaje
@@ -3788,9 +3791,10 @@ def _estado_instrumentos(respuestas):
     sic_planes = _sda_lista(respuestas.get('p18_planes'))
     estado = {
         'politica': simple('p13', 'Aprobada y vigente', g('p13_estado') or 'Parcialmente', 'No cuenta'),
-        'dia': simple('p11', 'Actualizado', g('p11_estado') or 'Parcialmente', 'No dispone'),
+        'dia': (('En proceso de actualización', 'parcial') if g('p11') == 'act' else
+                simple('p11', 'Actualizado', 'En proceso de elaboración', 'No dispone')),
         'pgd': simple('p16', 'Aprobado y vigente', g('p16_estado') or 'Parcialmente', 'No cuenta'),
-        'pinar': simple('p20', 'Elaborado, aprobado y en ejecución', g('p20_estado') or 'Parcialmente', 'No cuenta'),
+        'pinar': simple('p20', 'Elaborado, aprobado y en ejecución', 'Parcialmente', g('p20_estado') or 'No cuenta'),
         'trd': trd,
         'tvd': simple('p23', 'Cuenta con TVD', g('p23_estado') or 'Parcialmente', 'No cuenta'),
         'inventarios': simple('p40', 'Los aplica', g('p40_situacion') or 'Parcialmente', 'No los aplica'),
