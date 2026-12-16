@@ -49,18 +49,18 @@
     </div>
     <div class="col-lg-6">
       <h3 class="an-h">Procesos de la gestión documental</h3>
-      <p class="an-sub">Avance promedio de cada proceso del componente 3; los más bajos son candidatos a guías y modelos de procedimiento.</p>
+      <p class="an-sub">Avance promedio de cada proceso del componente Documental; los más bajos son candidatos a guías y modelos de procedimiento.</p>
       {% for p in d.procesos %}
       <div class="an-bar"><span>{{ p.proceso }}</span><div class="b" role="presentation"><span style="width: {{ p.pct }}%"></span></div><span class="val">{{ num(p.pct) }} %</span></div>
       {% endfor %}
     </div>
     <div class="col-12">
-      <h3 class="an-h">TRD y TVD</h3>
+      <h3 class="an-h">Tablas de Retención Documental (TRD)</h3>
       <p class="an-sub">En qué etapa están las Tablas de Retención Documental de las entidades.</p>
       <div class="an-pipe">{% for e in d.etapas_trd %}<div><div class="n">{{ e.entidades }}</div><div class="t">{{ e.etiqueta }}</div><div class="p">{{ num(e.pct) }} %</div></div>{% endfor %}</div>
       <div class="row g-3 mt-1">
-        <div class="col-md-6"><div class="an-nota"><strong>{{ d.trd_con_evidencia }} de {{ d.trd_avanzada }}</strong>entidades con TRD convalidadas o implementadas {{ 'tiene' if d.trd_con_evidencia == 1 else 'tienen' }} enlace a las tablas y a sus actos de aprobación y convalidación.</div></div>
-        <div class="col-md-6"><div class="an-nota"><strong>{{ d.trd_actualizacion }}</strong>{{ 'entidad responde' if d.trd_actualizacion == 1 else 'entidades responden' }} «No» o «Parcialmente» sobre TRD/TVD actualizadas y aprobadas, y podrían llegar a evaluación del Consejo.</div></div>
+        <div class="col-md-6"><div class="an-nota"><strong>{{ d.trd_con_evidencia }} de {{ d.trd_avanzada }}</strong>entidades que cuentan con TRD o las tienen convalidadas {{ 'tiene' if d.trd_con_evidencia == 1 else 'tienen' }} enlace a las tablas aprobadas y vigentes.</div></div>
+        <div class="col-md-6"><div class="an-nota"><strong>{{ d.trd_actualizacion }}</strong>{{ 'entidad responde' if d.trd_actualizacion == 1 else 'entidades responden' }} «No» o «Parcialmente» sobre las TRD, y podrían llegar a evaluación del Consejo.</div></div>
       </div>
       {% if d.otros_trd %}<p class="small text-secondary mt-2 mb-0">Otras respuestas: {% for k, v in d.otros_trd.items() %}{{ k }} ({{ v }}){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
     </div>

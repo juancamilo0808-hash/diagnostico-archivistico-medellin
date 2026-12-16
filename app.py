@@ -871,10 +871,10 @@ def censo():
         obligatorios = ['nombre_entidad', 'nit_entidad', 'naturaleza', 'sector', 'direccion_entidad',
                         'responsable_nombre', 'responsable_cargo', 'responsable_correo']
         if any(not request.form.get(k, '').strip() for k in obligatorios):
-            flash('Complete los campos obligatorios de la caracterización (C1 a C8).', 'danger')
+            flash('Complete los campos obligatorios de la caracterización (C1 a C9).', 'danger')
             return render_template('diagnostico.html')
         sin_responder = [str(p['n']) for p in cq.PREGUNTAS
-                         if request.form.get(p['campo'], '') not in dict(p['opciones'])]
+                         if not p.get('opcional') and not cq.respondida(p, request.form)]
         if sin_responder:
             flash(f'Faltan respuestas en las preguntas: {", ".join(sin_responder)}.', 'danger')
             return render_template('diagnostico.html')
@@ -922,10 +922,12 @@ def censo():
 
         # Todas las respuestas del cuestionario (principales, hijas y caracterización) se
         # conservan en JSON. Las hijas que quedaron ocultas no se envían (campos deshabilitados).
-        excluir = {'borrador_id', 'autoriza_datos', 'campos_corregidos'}
+        excluir = {'borrador_id', 'autoriza_datos', 'campos_corregidos', 'version_cuestionario'}
         respuestas = {k: (request.form.getlist(k) if len(request.form.getlist(k)) > 1 else request.form.get(k, ''))
                       for k in request.form.keys() if k not in excluir}
         for p in cq.PREGUNTAS:  # las selecciones múltiples se guardan siempre como lista
+            if p.get('tipo') == 'multi':
+                respuestas[p['campo']] = [v for v in request.form.getlist(p['campo']) if v]
             for h in p['hijas']:
                 if h['tipo'] == 'multi' and h['campo'] in respuestas and not isinstance(respuestas[h['campo']], list):
                     respuestas[h['campo']] = [respuestas[h['campo']]] if respuestas[h['campo']] else []
@@ -1018,15 +1020,31 @@ MAPAS_COMPONENTES = {
 }
 
 
+class _ComponentesAnteriores(dict):
+    """Puntajes de un formulario anterior. Al consultarlos con la clave de un componente del cuestionario
+    vigente que tiene equivalente (Documental ← Procesos de gestión documental; Cultura archivística ←
+    Cultural), devuelve el valor equivalente, para que los tableros no pierdan esos diagnósticos.
+    No agrega claves: el promedio general sigue calculándose solo con los componentes propios."""
+    EQUIVALENTES = {'documental': 'procesos_documentales', 'cultura': 'cultural'}
+
+    def get(self, clave, defecto=None):
+        if clave not in self and clave in self.EQUIVALENTES:
+            return super().get(self.EQUIVALENTES[clave], defecto)
+        return super().get(clave, defecto)
+
+
 def puntajes_componentes(form):
     """Puntaje de 0 a 1 de cada componente (None si no hay respuestas puntuables).
 
-    Los diagnósticos con el cuestionario V04 se calculan con cuestionario.py; los
-    anteriores, con las equivalencias de MAPAS_COMPONENTES.
+    Los diagnósticos con el cuestionario vigente o con el de 72 preguntas se calculan con su
+    propio cuestionario; los anteriores, con las equivalencias de MAPAS_COMPONENTES.
     """
-    if cq.es_v04(form):
+    Q = cq.definicion(form)
+    if Q is cq:
         return cq.puntajes_componentes(form)
-    componentes = {}
+    if Q is not None:
+        return _ComponentesAnteriores(Q.puntajes_componentes(form))
+    componentes = _ComponentesAnteriores()
     for componente, preguntas in MAPAS_COMPONENTES.items():
         valores = []
         for campo, opciones in preguntas:
@@ -1402,8 +1420,10 @@ def admin():
         try: respuestas=json.loads(x.respuestas_json or '{}')
         except (TypeError,ValueError): respuestas={}
         if isinstance(respuestas, dict) and respuestas:
-            for clave,valor in puntajes_componentes(respuestas).items():
-                if valor is not None and clave in sumas:
+            comps=puntajes_componentes(respuestas)
+            for clave in sumas:
+                valor=comps.get(clave)
+                if valor is not None:
                     sumas[clave][0]+=valor; sumas[clave][1]+=1
         try: antiguas=json.loads(x.q6_json or '{}')
         except (TypeError,ValueError): antiguas={}
@@ -1467,9 +1487,10 @@ def eliminar_diagnostico(censo_id):
 
 def _campos_evidencia(respuestas):
     """Campos con enlace de evidencia (o «Enlace no disponible») que la administración revisa en la ficha."""
-    if cq.es_v04(respuestas):
-        return [h['campo'] for p in cq.PREGUNTAS for h in p['hijas']
-                if h['tipo'] == 'url' and cq.hija_visible(h, respuestas, p) and _valor_hija(h, respuestas)]
+    Q = cq.definicion(respuestas)
+    if Q is not None:
+        return [h['campo'] for p in Q.PREGUNTAS for h in p['hijas']
+                if h['tipo'] == 'url' and Q.hija_visible(h, respuestas, p) and _valor_hija(h, respuestas)]
     return [c for c, v in respuestas.items() if c.startswith('evidencia_') and v]
 
 
@@ -1482,7 +1503,7 @@ def _detalle_puntajes(respuestas):
             for p in sub['preguntas']:
                 v = cq.puntaje_pregunta(p, respuestas)
                 if v is None:
-                    preguntas[p['n']] = 'N/A' if respuestas.get(p['campo']) else None
+                    preguntas[p['n']] = ('Informativa' if p.get('informativa') else 'N/A') if respuestas.get(p['campo']) else None
                 else:
                     preguntas[p['n']] = v
                     valores.append(v)
@@ -1560,7 +1581,7 @@ def _entidades_para_matriz():
         respuestas, actual, componentes = _puntajes_de(r)
         if not actual:
             continue  # registros muy antiguos sin respuestas por componente
-        es_actual = cq.es_v04(respuestas)
+        es_actual = cq.es_actual(respuestas)
         conteos = {}
         if es_actual:
             for fila, (clave_c, _) in zip(tabla_componentes(respuestas, componentes), SDA_COMPONENTES):
@@ -1572,13 +1593,13 @@ def _entidades_para_matriz():
         anterior = None
         for x in historial[1:]:
             resp_x, actual_x, _ = _puntajes_de(x)
-            if actual_x and cq.es_v04(resp_x) == es_actual:
+            if actual_x and _version_de(resp_x) == _version_de(respuestas):
                 anterior = x
                 break
         # Serie por vigencia: el diagnóstico más reciente de cada año, solo con el cuestionario vigente.
         vigencias = {}
         for x in historial:
-            if x.fecha and x.fecha.year not in vigencias and cq.es_v04(_puntajes_de(x)[0]):
+            if x.fecha and x.fecha.year not in vigencias and cq.es_actual(_puntajes_de(x)[0]):
                 vigencias[x.fecha.year] = x.ima or 0
         campos_ev = _campos_evidencia(respuestas)
         rev = revisiones.get(r.id, {})
@@ -1617,7 +1638,8 @@ def _entidades_para_matriz():
 
 
 def _matriz_xlsx(entidades, referencia=None):
-    estructura = [(c['clave'], c['nombre'], [(s['nombre'], [(p['n'], p['tema']) for p in s['preguntas']])
+    # Solo las preguntas que suman puntaje: las informativas no tienen cumplimiento que comparar.
+    estructura = [(c['clave'], c['nombre'], [(s['nombre'], [(p['n'], p['tema']) for p in s['preguntas'] if not p.get('informativa')])
                                              for s in c['subcomponentes']]) for c in cq.COMPONENTES]
     textos = {p['n']: p['texto'] for p in cq.PREGUNTAS}
     return generar_matriz_priorizacion(entidades, SDA_COMPONENTES, UMBRAL_BAJO, UMBRAL_MEDIO, instrumentos=INSTRUMENTOS_MATRIZ,
@@ -1671,7 +1693,7 @@ def exportar_excel():
         if not nit and '| NIT:' in (r.nombre_entidad or ''):
             nit = r.nombre_entidad.split('| NIT:')[-1].strip()
         legado = None
-        if not cq.es_v04(respuestas) and not respuestas.get('q1_politica'):
+        if not cq.es_estructurado(respuestas) and not respuestas.get('q1_politica'):
             try:
                 instrumentos = json.loads(r.q6_json or '{}')
                 instrumentos = instrumentos if isinstance(instrumentos, dict) else {}
@@ -1682,7 +1704,8 @@ def exportar_excel():
                           r.puntaje_obtenido, r.variables_aplicables])
             legado = dict(zip(legado_enc, valores))
         registros.append({'entidad': _sda_nombre(r), 'nit': nit, 'codigo': r.codigo_entidad or respuestas.get('codigo_entidad', ''),
-                          'fecha': r.fecha, 'mas_reciente': clave not in vistos, 'es_actual': cq.es_v04(respuestas),
+                          'fecha': r.fecha, 'mas_reciente': clave not in vistos, 'es_actual': cq.es_actual(respuestas),
+                          'es_72': cq.definicion(respuestas) is cq.cuestionario_v04,
                           'respuestas': respuestas, 'componentes': componentes or {}, 'ima': r.ima, 'legado': legado})
         vistos.add(clave)
     # Una entidad tras otra (en orden alfabético) y, dentro de cada una, del diagnóstico más reciente al más antiguo.
@@ -1702,7 +1725,10 @@ def exportar_excel():
 # entidad individual. El panel de administración siempre ve los datos.
 SDA_MIN_ENTIDADES_PUBLICO = int(os.environ.get('SDA_MIN_ENTIDADES_PUBLICO', '3'))
 
-SDA_COMPONENTES = [
+# Componentes del cuestionario vigente (tableros, priorización, acompañamiento).
+SDA_COMPONENTES = [(c['clave'], c['nombre']) for c in cq.COMPONENTES]
+# Componentes de los formularios anteriores (de 10 y de 72 preguntas).
+SDA_COMPONENTES_ANTERIOR = [
     ('estrategico', 'Estratégico'),
     ('administracion_archivos', 'Administración de archivos'),
     ('procesos_documentales', 'Procesos de gestión documental'),
@@ -1710,32 +1736,50 @@ SDA_COMPONENTES = [
     ('cultural', 'Cultural'),
 ]
 
-# Estado de las TRD en el orden del ciclo que acompaña el Consejo (pregunta 25, hija «Estado de la TRD»).
+# Etapa de las TRD en el orden del ciclo que acompaña el Consejo (pregunta 22 y su avance).
 SDA_ETAPAS_TRD = [
-    ('No cuenta', 'Sin TRD'),
-    ('Elaborada', 'Elaborada'),
-    ('Aprobada', 'Aprobada'),
-    ('Convalidada', 'Convalidada'),
-    ('Implementada', 'Implementada'),
+    ('sin', 'Sin TRD'),
+    ('elaboracion', 'En elaboración'),
+    ('aprobada', 'Aprobada'),
+    ('convalidada', 'Convalidada'),
+    ('cuenta', 'Cuenta con TRD'),
 ]
+TRD_PREGUNTA = 'p22'
+
+
+def _etapa_trd(respuestas):
+    """Etapa de las TRD según la pregunta 22: «Sí», «No» o el avance marcado con «Parcialmente»."""
+    respuesta = respuestas.get(TRD_PREGUNTA)
+    if respuesta == 'si':
+        return 'cuenta'
+    if respuesta == 'no':
+        return 'sin'
+    if respuesta != 'parcial':
+        return 'Sin dato'
+    avance = ' '.join(_sda_lista(respuestas.get(f'{TRD_PREGUNTA}_avance'))).lower()
+    if 'certificado de convalidación' in avance:
+        return 'convalidada'
+    if 'las aprobó' in avance:
+        return 'aprobada'
+    return 'elaboracion'
 
 # Temas de normalización: (clave, tema, instrumento o lineamiento sugerido, pregunta del cuestionario).
 # Hay brecha cuando la entidad responde «No» a la pregunta.
 SDA_TEMAS_NORMALIZACION = [
-    ('politica', 'Política de Gestión Documental', 'Guía para formular, aprobar y hacer seguimiento a la política', 'p2'),
-    ('pgd', 'Programa de Gestión Documental', 'Lineamiento para elaborar y ejecutar el PGD', 'p5'),
-    ('pinar', 'Plan Institucional de Archivos', 'Modelo de PINAR y su actualización', 'p6'),
-    ('depositos', 'Depósitos y condiciones de almacenamiento', 'Lineamiento de condiciones de depósitos', 'p16'),
-    ('trd', 'Tablas de Retención y Valoración Documental', 'Guía de elaboración y presentación de TRD y TVD', 'p25'),
-    ('sic', 'Sistema Integrado de Conservación', 'Guía del Plan de Conservación y del Plan de Preservación Digital', 'p40'),
-    ('sgdea', 'Documento electrónico y SGDEA', 'Lineamiento de requisitos para SGDEA', 'p44'),
-    ('preservacion', 'Preservación digital', 'Guía del Plan de Preservación Digital a Largo Plazo', 'p50'),
-    ('capacitacion', 'Capacitación en gestión documental', 'Plan distrital de capacitación en gestión documental', 'p21'),
-    ('patrimonio', 'Patrimonio documental y archivos de DDHH', 'Lineamiento de identificación de fondos patrimoniales y de DDHH', 'p57'),
+    ('politica', 'Política de Gestión Documental', 'Guía para formular, aprobar y hacer seguimiento a la política', 'p13'),
+    ('pgd', 'Programa de Gestión Documental', 'Lineamiento para elaborar y ejecutar el PGD', 'p16'),
+    ('pinar', 'Plan Institucional de Archivos', 'Modelo de PINAR y su actualización', 'p20'),
+    ('depositos', 'Depósitos y condiciones de almacenamiento', 'Lineamiento de condiciones de depósitos', 'p57'),
+    ('trd', 'Tablas de Retención Documental', 'Guía de elaboración y presentación de TRD y TVD', 'p22'),
+    ('sic', 'Sistema Integrado de Conservación', 'Guía del Plan de Conservación y del Plan de Preservación Digital', 'p18'),
+    ('sgdea', 'Documento electrónico y SGDEA', 'Lineamiento de requisitos para SGDEA', 'p67'),
+    ('preservacion', 'Preservación digital', 'Guía del Plan de Preservación Digital a Largo Plazo', 'p63'),
+    ('capacitacion', 'Capacitación en gestión documental', 'Plan distrital de capacitación en gestión documental', 'p81'),
+    ('patrimonio', 'Patrimonio documental y archivos de DDHH', 'Lineamiento de identificación de fondos patrimoniales y de DDHH', 'p96'),
 ]
 
-# Procesos de la gestión documental: subcomponentes del componente 3 del cuestionario.
-SDA_PROCESOS = [sub for comp in cq.COMPONENTES if comp['clave'] == 'procesos_documentales'
+# Procesos de la gestión documental: subcomponentes del componente Documental del cuestionario.
+SDA_PROCESOS = [sub for comp in cq.COMPONENTES if comp['clave'] == 'documental'
                 for sub in comp['subcomponentes']]
 
 
@@ -1817,9 +1861,9 @@ def indicadores_sistema_distrital():
         lista.sort(key=lambda x: x['ima'])
     focos = sorted([c for c in componentes if c['brecha_critica']], key=lambda c: -c['brecha_pct'])
 
-    # NORMALIZACIÓN: temas con mayor proporción de entidades con brecha.
-    # Solo cuentan los diagnósticos del cuestionario vigente (V04).
-    con_dato = [e for e in entidades if cq.es_v04(e['respuestas'])]
+    # NORMALIZACIÓN: temas con mayor proporción de entidades que responden «No».
+    # Solo cuentan los diagnósticos del cuestionario vigente.
+    con_dato = [e for e in entidades if cq.es_actual(e['respuestas'])]
     temas = []
     for clave, tema, instrumento, campo in SDA_TEMAS_NORMALIZACION:
         brecha = sum(1 for e in con_dato if e['respuestas'].get(campo) == 'no')
@@ -1834,17 +1878,17 @@ def indicadores_sistema_distrital():
                          'pct': round(sum(valores) / len(valores) * 100, 1) if valores else 0})
     procesos.sort(key=lambda p: p['pct'])
 
-    # EVALUACIÓN: ciclo de las TRD (pregunta 25).
+    # EVALUACIÓN: ciclo de las TRD (pregunta 22).
     estados = {}
     for e in con_dato:
-        estado = e['respuestas'].get('p25_trd') or 'Sin dato'
+        estado = _etapa_trd(e['respuestas'])
         estados[estado] = estados.get(estado, 0) + 1
     etapas = [{'estado': est, 'etiqueta': et, 'entidades': estados.get(est, 0),
                'pct': _sda_pct(estados.get(est, 0), len(con_dato))} for est, et in SDA_ETAPAS_TRD]
     otros_trd = {k: v for k, v in estados.items() if k not in dict(SDA_ETAPAS_TRD)}
-    con_trd_avanzada = [e for e in con_dato if e['respuestas'].get('p25_trd') in ('Convalidada', 'Implementada')]
-    con_evidencia = sum(1 for e in con_trd_avanzada if str(e['respuestas'].get('p25_url', '')).startswith('http'))
-    requieren_actualizacion = sum(1 for e in con_dato if e['respuestas'].get('p25') in ('no', 'parcial'))
+    con_trd_avanzada = [e for e in con_dato if _etapa_trd(e['respuestas']) in ('convalidada', 'cuenta')]
+    con_evidencia = sum(1 for e in con_trd_avanzada if str(e['respuestas'].get(f'{TRD_PREGUNTA}_url', '')).startswith('http'))
+    requieren_actualizacion = sum(1 for e in con_dato if e['respuestas'].get(TRD_PREGUNTA) in ('no', 'parcial'))
 
     return {
         'n': n, 'en_curso': en_curso, 'diagnosticos_totales': len(registros),
@@ -2217,12 +2261,13 @@ def _puntajes_de(censo):
         respuestas = {}
     if not isinstance(respuestas, dict):
         respuestas = {}
-    actual = cq.es_v04(respuestas) or bool(respuestas.get('q1_politica'))
+    actual = cq.es_estructurado(respuestas) or bool(respuestas.get('q1_politica'))
     return respuestas, actual, (puntajes_componentes(respuestas) if actual else {})
 
 
 def _version_de(respuestas):
-    return cq.VERSION if cq.es_v04(respuestas) else 'anterior'
+    Q = cq.definicion(respuestas)
+    return Q.VERSION if Q is not None else 'anterior'
 
 
 def _nivel_de(pct):
@@ -2234,10 +2279,11 @@ def _nivel_de(pct):
 def tabla_componentes(respuestas, componentes):
     """Filas de la tabla de resultados: una por componente con su porcentaje."""
     filas = []
-    if cq.es_v04(respuestas):
-        for comp in cq.COMPONENTES:
-            preguntas = [p for p in cq.PREGUNTAS if p['componente'] == comp['clave']]
-            puntos = [v for p in preguntas for v in [cq.puntaje_pregunta(p, respuestas)] if v is not None]
+    Q = cq.definicion(respuestas)
+    if Q is not None:
+        for comp in Q.COMPONENTES:
+            preguntas = [p for p in Q.PREGUNTAS if p['componente'] == comp['clave']]
+            puntos = [v for p in preguntas for v in [Q.puntaje_pregunta(p, respuestas)] if v is not None]
             v = componentes.get(comp['clave'])
             pct = None if v is None else round(v * 100, 1)
             filas.append({'num': comp['num'], 'nombre': comp['nombre'], 'peso': comp['peso'],
@@ -2246,11 +2292,12 @@ def tabla_componentes(respuestas, componentes):
                           'si': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'si'),
                           'parcial': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'parcial'),
                           'no': sum(1 for p in preguntas if respuestas.get(p['campo']) == 'no'),
+                          'informativas': sum(1 for p in preguntas if p.get('informativa')),
                           'na': len(preguntas) - len(puntos) - 0})
-        for f in filas:  # N/A y excluidas = preguntas que no cuentan en el puntaje
-            f['na'] = f['preguntas'] - f['aplicables']
+        for f in filas:  # N/A y excluidas = preguntas evaluativas que no cuentan en el puntaje
+            f['na'] = f['preguntas'] - f['aplicables'] - f['informativas']
     else:
-        for n, (clave, nombre) in enumerate(SDA_COMPONENTES, start=1):
+        for n, (clave, nombre) in enumerate(SDA_COMPONENTES_ANTERIOR, start=1):
             v = componentes.get(clave)
             pct = None if v is None else round(v * 100, 1)
             filas.append({'num': n, 'nombre': nombre, 'peso': 20, 'preguntas': None, 'aplicables': None,
@@ -2278,27 +2325,33 @@ def _valor_hija(h, respuestas):
 
 
 def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
+    """Ficha de los diagnósticos con preguntas numeradas: cuestionario vigente o de 72 preguntas."""
     r = respuestas
+    Q = cq.definicion(r) or cq
+    vigente = Q is cq
     fechas = 'Fecha desconocida' if r.get('fechas_desconocidas') else ' – '.join(
         x for x in [_ficha_valor(r, 'fecha_inicial'), _ficha_valor(r, 'fecha_final')] if x)
     anio = re.search(r'(\d{4})', _ficha_valor(r, 'fecha_inicial'))
-    caracterizacion = [
-        ('C1. Naturaleza jurídica', _ficha_valor(r, 'naturaleza'), []),
-        ('C2. Nombre de la entidad', _ficha_valor(r, 'nombre_entidad'),
+    datos = [
+        ('Naturaleza jurídica', _ficha_valor(r, 'naturaleza'), []),
+        ('Nombre de la entidad', _ficha_valor(r, 'nombre_entidad'),
          [('NIT', _ficha_valor(r, 'nit_entidad')), ('Código SIGEP', _ficha_valor(r, 'codigo_sigep'))]),
-        ('C3. Sector', _ficha_valor(r, 'sector'), [('¿Cuál?', _ficha_valor(r, 'sector_otro'))]),
-        ('C4. Dirección de la sede principal', _ficha_valor(r, 'direccion_entidad'), []),
-        ('C5. Teléfono institucional', _ficha_valor(r, 'telefono_entidad'), []),
-        ('C6. Sitio web institucional', _ficha_valor(r, 'sitio_web'), []),
-        ('C7. Representante legal', _ficha_valor(r, 'rep_nombre'),
+        ('Sector', _ficha_valor(r, 'sector'), [('¿Cuál?', _ficha_valor(r, 'sector_otro'))]),
+    ] + ([('Nivel de vinculación con el Distrito de Medellín', _ficha_valor(r, 'nivel_vinculacion'), [])] if vigente else []) + [
+        ('Dirección de la sede principal', _ficha_valor(r, 'direccion_entidad'), []),
+        ('Teléfono institucional', _ficha_valor(r, 'telefono_entidad'), []),
+        ('Sitio web institucional', _ficha_valor(r, 'sitio_web'), []),
+        ('Representante legal', _ficha_valor(r, 'rep_nombre'),
          [('Cargo', _ficha_valor(r, 'rep_cargo')), ('Correo', _ficha_valor(r, 'rep_correo')), ('Teléfono', _ficha_valor(r, 'rep_telefono'))]),
-        ('C8. Responsable de gestión documental y archivos', _ficha_valor(r, 'responsable_nombre'),
+        ('Responsable de gestión documental y archivos', _ficha_valor(r, 'responsable_nombre'),
          [('Cargo', _ficha_valor(r, 'responsable_cargo')), ('Dependencia', _ficha_valor(r, 'responsable_dependencia')),
           ('Correo', _ficha_valor(r, 'responsable_correo')), ('Teléfono', _ficha_valor(r, 'telefono_responsable'))]),
-        ('C9. Fechas extremas de los documentos', fechas,
+        ('Fechas extremas de los documentos', fechas,
          [('Observaciones', _ficha_valor(r, 'fechas_observaciones')),
           ('Alerta', 'Documentos anteriores a 1911: revisar posible interés patrimonial (BIC-CDA).'
            if anio and int(anio.group(1)) < 1911 else '')]),
+    ]
+    caracterizacion = [(f'C{i}. {t}', v, det) for i, (t, v, det) in enumerate(datos, start=1)] + [
         ('Datos corregidos frente al directorio', _ficha_valor(r, 'correcciones_directorio'),
          [('Nombre que reporta la entidad', _ficha_valor(r, 'nombre_reportado')), ('NIT que reporta la entidad', _ficha_valor(r, 'nit_reportado'))]),
     ]
@@ -2307,22 +2360,23 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
              'preguntas': [{'titulo': t, 'sub': None, 'valor': v, 'etiqueta_principal': None,
                             'detalles': [{'etiqueta': e, 'valor': x, 'es_evidencia': False} for e, x in det if x]}
                            for t, v, det in caracterizacion]}]
-    for comp in cq.COMPONENTES:
+    for comp in Q.COMPONENTES:
         preguntas = []
         for sub in comp['subcomponentes']:
             for n, p in enumerate(sub['preguntas']):
                 detalles = []
                 for h in p['hijas']:
-                    if not cq.hija_visible(h, r, p):
+                    if not Q.hija_visible(h, r, p):
                         continue
                     v = _valor_hija(h, r)
                     if v:
                         detalles.append({'etiqueta': 'Evidencia' if h['tipo'] == 'url' else h['etiqueta'],
                                          'valor': v, 'es_evidencia': h['tipo'] == 'url', 'campo': h['campo']})
-                puntos = cq.puntaje_pregunta(p, r)
+                puntos = Q.puntaje_pregunta(p, r)
                 preguntas.append({'titulo': f"{p['n']}. {p['texto']}", 'sub': sub['nombre'] if n == 0 else None,
-                                  'valor': cq.etiqueta_opcion(p, r.get(p['campo'], '')),
-                                  'puntos': puntos, 'etiqueta_principal': None, 'detalles': detalles})
+                                  'valor': Q.etiqueta_opcion(p, r.get(p['campo'], '')),
+                                  'puntos': puntos, 'informativa': bool(p.get('informativa')),
+                                  'etiqueta_principal': None, 'detalles': detalles})
         v, prev = componentes.get(comp['clave']), componentes_previos.get(comp['clave'])
         pct = None if v is None else round(v * 100, 1)
         pct_prev = None if prev is None else round(prev * 100, 1)
@@ -2351,11 +2405,12 @@ def _contexto_ficha(censo):
                 anterior, componentes_previos = x, comp_x
                 break
 
-    if version == cq.VERSION:
+    if cq.es_estructurado(respuestas):
         componentes_ficha = _componentes_ficha_v04(respuestas, componentes, componentes_previos)
     else:
         componentes_ficha = _componentes_ficha_anteriores(respuestas, componentes, componentes_previos)
     return dict(censo=censo, nombre=_sda_nombre(censo), respuestas=respuestas, version=version,
+                estructurado=cq.es_estructurado(respuestas),
                 formulario_actual=formulario_actual, componentes_ficha=componentes_ficha,
                 tabla_componentes=tabla_componentes(respuestas, componentes) if formulario_actual else [],
                 historial=historial, nombre_de=_sda_nombre, anterior=anterior)
@@ -3668,15 +3723,16 @@ def admin_eliminar_convalidacion(conv_id):
 # ---------------------------------------------------------------------------
 # Acompañamiento a entidades priorizadas
 # ---------------------------------------------------------------------------
-NOMBRE_COMPONENTE = dict(SDA_COMPONENTES)
-NUM_COMPONENTE = {str(i): clave for i, (clave, _) in enumerate(SDA_COMPONENTES, start=1)}
-CLAVE_A_NUM = {clave: n for n, clave in NUM_COMPONENTE.items()}
+NOMBRE_COMPONENTE = {**dict(SDA_COMPONENTES_ANTERIOR), **dict(SDA_COMPONENTES)}
+# Los acompañamientos iniciados con los formularios anteriores guardaron los componentes como números
+# («1,3») en el orden de esos formularios; los nuevos guardan las claves («documental,ddhh_bic»).
+NUM_COMPONENTE = {str(i): clave for i, (clave, _) in enumerate(SDA_COMPONENTES_ANTERIOR, start=1)}
 
 
 @app.template_filter('componentes_acomp')
 def componentes_acompanamiento(valor):
-    """Nombres de los componentes de un acompañamiento. Se guardan como números (\"1,3\");
-    los primeros registros guardaban la clave de un solo componente."""
+    """Nombres de los componentes de un acompañamiento: claves separadas por comas o, en los
+    acompañamientos iniciados con los formularios anteriores, números de componente (\"1,3\")."""
     nombres = []
     for parte in (valor or '').split(','):
         parte = parte.strip()
@@ -3702,10 +3758,11 @@ def _acompanamientos_por_entidad():
     return por_clave
 
 
-# Instrumentos archivísticos para la matriz de priorización (formulario actual).
+# Instrumentos archivísticos para la matriz de priorización (cuestionario vigente).
 # Cada instrumento devuelve (texto, categoría): ok, parcial, falta o na (no aplica / sin dato).
 INSTRUMENTOS_MATRIZ = [
-    ('instrumentos', 'Instrumentos archivísticos (Decreto 1080 de 2015 y Acuerdo 001 de 2024)'),
+    ('politica', 'Política de gestión documental'),
+    ('dia', 'Diagnóstico Integral de Archivos (DIA)'),
     ('pgd', 'Programa de Gestión Documental (PGD)'),
     ('pinar', 'Plan Institucional de Archivos (PINAR)'),
     ('trd', 'Tablas de Retención Documental (TRD)'),
@@ -3716,8 +3773,8 @@ INSTRUMENTOS_MATRIZ = [
 
 
 def _estado_instrumentos(respuestas):
-    """Estado de cada instrumento según las preguntas 4, 5, 6, 25, 35 y 40 del diagnóstico."""
-    g = lambda c: (respuestas.get(c) or '').strip()
+    """Estado de cada instrumento según las preguntas 11, 13, 16, 18, 20, 22, 23 y 40 del cuestionario vigente."""
+    g = lambda c: (respuestas.get(c) or '').strip() if isinstance(respuestas.get(c), str) else ''
     def simple(campo, si, parcial, no):
         v = g(campo)
         if v == 'si': return (si, 'ok')
@@ -3725,25 +3782,20 @@ def _estado_instrumentos(respuestas):
         if v == 'no': return (no, 'falta')
         if v == 'na': return ('No aplica', 'na')
         return ('Sin dato', 'na')
-    def tabla(sub):
-        v = g('p25')
-        if v == 'na': return ('No aplica', 'na')
-        if v == 'no': return ('No cuenta', 'falta')
-        if v not in ('si', 'parcial'): return ('Sin dato', 'na')
-        etapa = g(sub)
-        if etapa in ('Convalidada', 'Implementada'): return (etapa, 'ok')
-        if etapa in ('Elaborada', 'Aprobada'): return (etapa, 'parcial')
-        if etapa == 'No cuenta': return ('No cuenta', 'falta')
-        return ('Sin dato', 'na')
-    sic_plan = g('p40_plan')
+    etapa_trd = _etapa_trd(respuestas)
+    trd = {'cuenta': ('Cuenta con TRD', 'ok'), 'convalidada': ('Convalidada', 'ok'), 'aprobada': ('Aprobada', 'parcial'),
+           'elaboracion': ('En elaboración', 'parcial'), 'sin': ('No cuenta', 'falta')}.get(etapa_trd, ('Sin dato', 'na'))
+    sic_planes = _sda_lista(respuestas.get('p18_planes'))
     estado = {
-        'instrumentos': simple('p4', 'Dispone', 'En elaboración', 'No dispone'),
-        'pgd': simple('p5', 'Aprobado y en ejecución', g('p5_estado') or 'Parcialmente', 'No cuenta'),
-        'pinar': simple('p6', 'Actualizado', 'Parcialmente', 'No actualizado o no cuenta'),
-        'trd': tabla('p25_trd'),
-        'tvd': tabla('p25_tvd'),
-        'inventarios': simple('p35', 'Los aplica', g('p35_situacion') or 'Parcialmente', 'No los aplica'),
-        'sic': simple('p40', 'Implementado', f'Solo {sic_plan}' if sic_plan else 'Parcialmente', 'No cuenta'),
+        'politica': simple('p13', 'Aprobada y vigente', g('p13_estado') or 'Parcialmente', 'No cuenta'),
+        'dia': simple('p11', 'Actualizado', g('p11_estado') or 'Parcialmente', 'No dispone'),
+        'pgd': simple('p16', 'Aprobado y vigente', g('p16_estado') or 'Parcialmente', 'No cuenta'),
+        'pinar': simple('p20', 'Elaborado, aprobado y en ejecución', g('p20_estado') or 'Parcialmente', 'No cuenta'),
+        'trd': trd,
+        'tvd': simple('p23', 'Cuenta con TVD', g('p23_estado') or 'Parcialmente', 'No cuenta'),
+        'inventarios': simple('p40', 'Los aplica', g('p40_situacion') or 'Parcialmente', 'No los aplica'),
+        'sic': simple('p18', 'Aprobado e implementado',
+                      ('Solo ' + ' y '.join(sic_planes)) if sic_planes else (g('p18_estado') or 'Parcialmente'), 'No cuenta'),
     }
     pendientes = sum(1 for _, cat in estado.values() if cat in ('falta', 'parcial'))
     return estado, pendientes
@@ -3826,7 +3878,7 @@ def registrar_acompanamiento(censo_id):
         return redirect(url_for('ficha_diagnostico', censo_id=censo_id) + '#acompanamiento')
     db.session.add(AcompanamientoEntidad(
         entidad_clave=_ficha_clave(censo), entidad_nombre=_sda_nombre(censo), censo_id=censo.id,
-        nivel_inicial=censo.ima or 0, componente=','.join(CLAVE_A_NUM[c] for c in elegidos), tipo=_tipo_acompanamiento(componentes),
+        nivel_inicial=censo.ima or 0, componente=','.join(elegidos), tipo=_tipo_acompanamiento(componentes),
         responsable=responsable[:200], fecha_inicio=inicio,
         observaciones=(request.form.get('observaciones') or '').strip() or None))
     db.session.commit()
@@ -3854,13 +3906,17 @@ def _crear_plan(a):
     if not censo:
         return False
     respuestas, _, _ = _puntajes_de(censo)
-    if not cq.es_v04(respuestas):
+    Q = cq.definicion(respuestas)
+    if Q is None:
         return False
-    claves = _claves_acompanamiento(a)
-    for p in cq.PREGUNTAS:
-        if p['componente'] in claves and cq.puntaje_pregunta(p, respuestas) in (0.0, 0.5):
+    claves = set(_claves_acompanamiento(a))
+    # En los diagnósticos de 72 preguntas, los componentes con equivalente en el cuestionario vigente
+    # se reconocen por su clave anterior.
+    claves |= {anterior for nueva, anterior in _ComponentesAnteriores.EQUIVALENTES.items() if nueva in claves}
+    for p in Q.PREGUNTAS:
+        if p['componente'] in claves and Q.puntaje_pregunta(p, respuestas) in (0.0, 0.5):
             db.session.add(AccionPlan(acompanamiento_id=a.id, pregunta=p['n'], componente=p['componente'],
-                                      texto_pregunta=p['texto'], respuesta=cq.etiqueta_opcion(p, respuestas.get(p['campo']))))
+                                      texto_pregunta=p['texto'], respuesta=Q.etiqueta_opcion(p, respuestas.get(p['campo']))))
     db.session.commit()
     return True
 
@@ -3902,7 +3958,8 @@ def plan_acompanamiento(aid):
         return redirect(url_for('plan_acompanamiento', aid=aid))
     grupos = []
     for clave in _claves_acompanamiento(a):
-        items = [x for x in acciones if x.componente == clave]
+        equivalente = _ComponentesAnteriores.EQUIVALENTES.get(clave)  # acciones de diagnósticos de 72 preguntas
+        items = [x for x in acciones if x.componente in (clave, equivalente)]
         if items:
             grupos.append({'nombre': NOMBRE_COMPONENTE[clave], 'acciones': items, 'avance': _avance_plan(items)})
     return render_template('admin_plan.html', a=a, grupos=grupos, avance=_avance_plan(acciones),
@@ -4639,7 +4696,7 @@ with app.app_context():
                 datos = json.loads(registro.respuestas_json or '{}')
             except (TypeError, ValueError):
                 continue
-            if not isinstance(datos, dict) or not (cq.es_v04(datos) or datos.get('q1_politica')):
+            if not isinstance(datos, dict) or not (cq.es_estructurado(datos) or datos.get('q1_politica')):
                 continue
             total, aplicables, ima, nivel = calcular_diagnostico_nuevo(datos)
             if (registro.ima, registro.nivel, registro.puntaje_obtenido, registro.variables_aplicables) != (ima, nivel, total, aplicables):

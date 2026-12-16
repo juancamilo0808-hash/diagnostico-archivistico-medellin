@@ -68,7 +68,7 @@
     <ol class="gd-steps">
       <li><b>Ingrese con el NIT</b><span>Usuario: NIT. Clave: últimos 4 dígitos. Si varias dependencias comparten el NIT, elija la suya en la lista.</span></li>
       <li><b>Revise la identificación</b><span>Confirme los datos de la entidad y del responsable. El nombre y el NIT quedan fijos según el ingreso.</span></li>
-      <li><b>Complete la caracterización y los cinco componentes</b><span>Primero la caracterización (C1 a C9) y luego {{ cuestionario.TOTAL_PREGUNTAS }} preguntas. Según la respuesta, aparecen preguntas complementarias y un campo para el enlace de la evidencia.</span></li>
+      <li><b>Complete la caracterización y los cinco componentes</b><span>Primero la caracterización (C1 a C10) y luego {{ cuestionario.TOTAL_PREGUNTAS }} preguntas. Según la respuesta, aparecen preguntas complementarias y un campo para el enlace de la evidencia.</span></li>
       <li><b>Autorice y envíe</b><span>Marque la autorización de tratamiento de datos y pulse «Guardar diagnóstico». El diagnóstico queda registrado a nombre de la entidad.</span></li>
     </ol>
     <p class="gd-tip mb-0"><i class="bi bi-cloud-check me-1" aria-hidden="true"></i><strong>El avance se guarda solo.</strong> Puede cerrar la página y continuar después ingresando de nuevo con el NIT: el borrador queda a nombre de la entidad. La sesión se cierra tras 2 horas sin actividad.</p>
@@ -87,11 +87,11 @@
 
   <section class="gd-card" id="secciones" aria-labelledby="t-sec">
     <h2 id="t-sec">Las secciones del formulario</h2>
-    <p>Los cinco componentes corresponden al Modelo de Gestión Documental y Administración de Archivos (MGDA) del Archivo General de la Nación. Las preguntas se responden con «Sí», «No», «Parcialmente» o, en algunas, «N/A – No aplica».</p>
+    <p>El diagnóstico se organiza en cinco componentes propios, que toman como referencia el Modelo de Gestión Documental y Administración de Archivos (MGDA) del Archivo General de la Nación. La mayoría de las preguntas se responden con «Sí», «No», «Parcialmente» o, en algunas, «N/A – No aplica». Las preguntas marcadas como informativas recogen datos de contexto y no suman puntaje.</p>
     <div class="gd-sec">
-      <div><b>C. Caracterización</b><br>Preguntas C1 a C9: datos de la entidad, del representante legal, del responsable de gestión documental y fechas extremas de los documentos.</div>
+      <div><b>C. Caracterización</b><br>Preguntas C1 a C10: datos de la entidad y su nivel de vinculación con el Distrito, del representante legal, del responsable de gestión documental y fechas extremas de los documentos.</div>
       {% for comp in cuestionario.COMPONENTES %}{% set ps = cuestionario.PREGUNTAS|selectattr('componente','equalto',comp.clave)|list %}
-      <div><b>{{ comp.num }}. {{ comp.nombre }}</b><br>Preguntas {{ ps[0].n }} a {{ ps[-1].n }}: {{ comp.subcomponentes|map(attribute='nombre')|join(', ')|lower }}.</div>{% endfor %}
+      <div><b>{{ comp.num }}. {{ comp.nombre }}</b><br>Preguntas {{ ps[0].n }} a {{ ps[-1].n }}: {{ comp.subcomponentes|map(attribute='nombre')|join('; ') }}.</div>{% endfor %}
     </div>
   </section>
 

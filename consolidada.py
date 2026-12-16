@@ -23,22 +23,40 @@ SUBENCABEZADO = 'E3EAF2'   # encabezado de la información complementaria de cad
 FILA_DATOS = 9
 ALTO_FILA = 30             # dos líneas visibles; el texto completo se ve al seleccionar la celda
 
+_DIRECTORIO = ('Directorio', [('correcciones_directorio', 'Datos corregidos frente al directorio', 30),
+                              ('nombre_reportado', 'Nombre que reporta la entidad', 30), ('nit_reportado', 'NIT que reporta la entidad', 16)])
+_REPRESENTANTE = [('rep_nombre', 'Nombre', 26), ('rep_cargo', 'Cargo', 22), ('rep_correo', 'Correo', 28), ('rep_telefono', 'Teléfono', 16)]
+_RESPONSABLE = [('responsable_nombre', 'Nombre', 26), ('responsable_cargo', 'Cargo', 22), ('responsable_dependencia', 'Dependencia', 22),
+                ('responsable_correo', 'Correo', 28), ('telefono_responsable', 'Teléfono', 16)]
+_FECHAS = [('fecha_inicial', 'Fecha inicial', 12), ('fecha_final', 'Fecha final', 12), ('fechas_desconocidas', 'Fecha desconocida', 11),
+           ('fechas_observaciones', 'Observaciones', 28)]
+
+# Caracterización del cuestionario vigente (C1 a C10).
 GRUPOS_CARACTERIZACION = [
+    ('C1 a C7. Datos de la entidad', [('naturaleza', 'C1. Naturaleza jurídica', 18), ('codigo_sigep', 'C2. Código SIGEP', 14),
+                                      ('sector', 'C3. Sector', 26), ('sector_otro', 'C3. Otro sector', 18),
+                                      ('nivel_vinculacion', 'C4. Nivel de vinculación', 24), ('direccion_entidad', 'C5. Dirección', 28),
+                                      ('telefono_entidad', 'C6. Teléfono institucional', 16), ('sitio_web', 'C7. Sitio web', 26)]),
+    ('C8. Representante legal', _REPRESENTANTE),
+    ('C9. Responsable de gestión documental y archivos', _RESPONSABLE),
+    ('C10. Fechas extremas de la documentación', _FECHAS),
+    _DIRECTORIO,
+]
+# Caracterización del formulario de 72 preguntas (C1 a C9).
+GRUPOS_CARACTERIZACION_72 = [
     ('C1 a C6. Datos de la entidad', [('naturaleza', 'C1. Naturaleza jurídica', 18), ('codigo_sigep', 'C2. Código SIGEP', 14),
                                       ('sector', 'C3. Sector', 26),
                                       ('sector_otro', 'C3. Otro sector', 18), ('direccion_entidad', 'C4. Dirección', 28),
                                       ('telefono_entidad', 'C5. Teléfono institucional', 16), ('sitio_web', 'C6. Sitio web', 26)]),
-    ('C7. Representante legal', [('rep_nombre', 'Nombre', 26), ('rep_cargo', 'Cargo', 22), ('rep_correo', 'Correo', 28),
-                                 ('rep_telefono', 'Teléfono', 16)]),
-    ('C8. Responsable de gestión documental y archivos', [('responsable_nombre', 'Nombre', 26), ('responsable_cargo', 'Cargo', 22),
-                                                          ('responsable_dependencia', 'Dependencia', 22),
-                                                          ('responsable_correo', 'Correo', 28), ('telefono_responsable', 'Teléfono', 16)]),
-    ('C9. Fechas extremas de la documentación', [('fecha_inicial', 'Fecha inicial', 12), ('fecha_final', 'Fecha final', 12),
-                                                 ('fechas_desconocidas', 'Fecha desconocida', 11),
-                                                 ('fechas_observaciones', 'Observaciones', 28)]),
-    ('Directorio', [('correcciones_directorio', 'Datos corregidos frente al directorio', 30),
-                    ('nombre_reportado', 'Nombre que reporta la entidad', 30), ('nit_reportado', 'NIT que reporta la entidad', 16)]),
+    ('C7. Representante legal', _REPRESENTANTE),
+    ('C8. Responsable de gestión documental y archivos', _RESPONSABLE),
+    ('C9. Fechas extremas de la documentación', _FECHAS),
+    _DIRECTORIO,
 ]
+
+
+# Componentes de los formularios anteriores (sus diagnósticos guardan estas claves).
+COMPONENTES_ANTERIORES = [(c['clave'], f"{c['num']}. {c['nombre']}") for c in cq.cuestionario_v04.COMPONENTES]
 
 
 def _texto(valor):
@@ -157,20 +175,19 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
     """
     hoy = datetime.now()
     actuales = [r for r in registros if r['es_actual']]
-    anteriores = [r for r in registros if not r['es_actual']]
+    de72 = [r for r in registros if not r['es_actual'] and r.get('es_72')]
+    anteriores = [r for r in registros if not r['es_actual'] and not r.get('es_72')]
     entidades = len({(r['entidad'] or '').casefold() for r in registros})
 
     wb = Workbook()
     contenido = wb.active
     contenido.title = 'Contenido'
     ws = wb.create_sheet('Diagnósticos')
+    ws72 = wb.create_sheet('Formulario de 72 preguntas') if de72 else None
     ws_ant = wb.create_sheet('Formulario anterior') if anteriores else None
     ws_dic = wb.create_sheet('Diccionario de columnas')
 
     # ---------------------------------------------------------------- Diagnósticos
-    h = _Hoja(ws)
-    comps = [(c['clave'], f"{c['num']}. {c['nombre']}") for c in cq.COMPONENTES]
-
     def bloque_registro(hoja):
         hoja.col('Registro', AZUL, 'Entidad y diagnóstico', 'Entidad', 40, lambda r: r['entidad'], 'entidad',
                  dicc=('Registro', '', 'Entidad', 'Nombre de la entidad (C2).', '', 'No'))
@@ -188,10 +205,10 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
         hoja.col('Registro', AZUL, 'Entidad y diagnóstico', 'Código en el directorio', 14, lambda r: r['codigo'], 'texto',
                  dicc=('Registro', '', 'Código en el directorio', 'Código de la entidad en el directorio de entidades.', '', 'No'))
 
-    def bloque_resultados(hoja):
+    def bloque_resultados(hoja, comps):
         for clave, nombre in comps:
             hoja.col('Resultados', EVOL, 'Resultado por componente', f'{nombre} (%)', 14,
-                     lambda r, k=clave: round(r['componentes'][k], 4) if r['componentes'].get(k) is not None else None, 'pct',
+                     lambda r, k=clave: round(r['componentes'].get(k), 4) if r['componentes'].get(k) is not None else None, 'pct',
                      dicc=('Resultados', '', f'{nombre} (%)', 'Promedio de los puntajes de las preguntas del componente.', '', ''))
         hoja.col('Resultados', EVOL, 'Resultado general', 'Nivel de madurez (%)', 14,
                  lambda r: round((r['ima'] or 0) / 100, 4) if r['ima'] is not None else None, 'pct',
@@ -201,73 +218,86 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
                  dicc=('Resultados', '', 'Clasificación', f'Bajo: 0 a {umbral_bajo} %. Medio: más de {umbral_bajo} hasta {umbral_medio} %. '
                                                          f'Alto: más de {umbral_medio} hasta 100 %.', 'Bajo · Medio · Alto', ''))
 
-    bloque_registro(h)
-    for grupo, campos in GRUPOS_CARACTERIZACION:
-        for campo, titulo, ancho in campos:
-            if campo == 'fechas_desconocidas':
-                valor = (lambda r, c=campo: 'Sí' if r['respuestas'].get(c) else '')
-            else:
-                valor = (lambda r, c=campo: _texto(r['respuestas'].get(c)))
-            con_codigo = len(titulo) > 1 and titulo[0] == 'C' and titulo[1].isdigit()
-            h.col('Caracterización', CARACTERIZACION, grupo, titulo, ancho, valor, 'texto',
-                  dicc=('Caracterización', '', titulo if con_codigo else f'{grupo} · {titulo}', '', '', 'No'))
-    bloque_resultados(h)
+    def hoja_cuestionario(ws, Q, regs, grupos, titulo, color_hoja):
+        """Hoja con una fila por diagnóstico y una columna por pregunta del cuestionario Q."""
+        h = _Hoja(ws)
+        comps = [(c['clave'], f"{c['num']}. {c['nombre']}") for c in Q.COMPONENTES]
+        bloque_registro(h)
+        for grupo, campos in grupos:
+            for campo, titulo, ancho in campos:
+                if campo == 'fechas_desconocidas':
+                    valor = (lambda r, c=campo: 'Sí' if r['respuestas'].get(c) else '')
+                else:
+                    valor = (lambda r, c=campo: _texto(r['respuestas'].get(c)))
+                con_codigo = len(titulo) > 1 and titulo[0] == 'C' and titulo[1].isdigit()
+                h.col('Caracterización', CARACTERIZACION, grupo, titulo, ancho, valor, 'texto',
+                      dicc=('Caracterización', '', titulo if con_codigo else f'{grupo} · {titulo}', '', '', 'No'))
+        bloque_resultados(h, comps)
 
-    for k, comp in enumerate(cq.COMPONENTES):
-        color = COLOR_COMPONENTE[k % len(COLOR_COMPONENTE)]
-        banda = f"Componente {comp['num']}. {comp['nombre']}"
-        for sub in comp['subcomponentes']:
-            for p in sub['preguntas']:
-                grupo = f"P{p['n']}. {p['tema']}"
+        for k, comp in enumerate(Q.COMPONENTES):
+            color = COLOR_COMPONENTE[k % len(COLOR_COMPONENTE)]
+            banda = f"Componente {comp['num']}. {comp['nombre']}"
+            for sub in comp['subcomponentes']:
+                for p in sub['preguntas']:
+                    grupo = f"P{p['n']}. {p['tema']}"
 
-                def respuesta(r, p=p):
-                    codigo = r['respuestas'].get(p['campo'])
-                    if not codigo:
-                        return '', None
-                    puntos = cq.puntaje_pregunta(p, r['respuestas'])
-                    return cq.etiqueta_opcion(p, codigo), ('na' if puntos is None else puntos)
-                opciones = ' · '.join(et for _, et in p['opciones'])
-                h.col(banda, color, grupo, 'Respuesta', 16 if p['hijas'] else 22, respuesta, 'respuesta',
-                      dicc=(comp['nombre'], f"P{p['n']}", 'Respuesta', p['texto'], opciones,
-                            'Sí (Sí = 1; Parcialmente = 0,5; No = 0; N/A no se cuenta)', sub['nombre'], p.get('criterio') or ''))
-                for hija in p['hijas']:
-                    def complementaria(r, p=p, hija=hija):
-                        if not cq.hija_visible(hija, r['respuestas'], p):
-                            return ''
-                        return _texto(valor_hija(hija, r['respuestas']))
-                    es_url = hija['tipo'] == 'url'
-                    titulo = 'Evidencia (enlace)' if es_url else hija['etiqueta']
-                    ancho = 30 if es_url else (40 if hija['tipo'] == 'matriz' else (34 if hija['tipo'] == 'textarea' else 26))
-                    cuando = hija.get('cuando')
-                    if isinstance(cuando, (list, tuple)):
-                        etiquetas = dict(p['opciones'])
-                        cuando = ', '.join(etiquetas.get(x, x) for x in cuando)
-                    opciones_h = hija.get('opciones') or hija.get('filas') or []
-                    h.col(banda, color, grupo, titulo, ancho, complementaria, 'url' if es_url else 'texto', color_col=SUBENCABEZADO,
-                          dicc=(comp['nombre'], f"P{p['n']}", titulo, hija['etiqueta'] + (f' (se pide cuando la respuesta es: {cuando})' if cuando else ''),
-                                ' · '.join(map(str, opciones_h)), 'No (información complementaria)', sub['nombre'], ''))
-    h.encabezados()
-    ultima = h.filas(actuales)
-    _titulo(ws, 'Diagnósticos · Cuestionario vigente',
-            f'Consejo Distrital de Archivos de Medellín · {len(actuales)} diagnósticos · Una fila por diagnóstico, incluidos los anteriores de cada entidad', len(h.columnas))
-    ws['B5'] = ('Respuestas en verde (Sí), amarillo (Parcialmente), rojo (No) y gris (no se cuenta). Los encabezados claros son la información '
-                'complementaria y la evidencia de cada pregunta. Filtre «Diagnóstico más reciente» = «Sí» para ver una fila por entidad.')
-    ws['B5'].font = _f(9, italic=True, color=GRIS)
-    if actuales:
-        for letra in h.letra('pct'):
-            _reglas_porcentaje(ws, f'{letra}{FILA_DATOS}:{letra}{ultima}', f'{letra}{FILA_DATOS}', umbral_bajo / 100, umbral_medio / 100)
-        clas = [get_column_letter(c['j']) for c in h.columnas if c['titulo'] == 'Clasificación'][0]
-        _reglas_nivel(ws, f'{clas}{FILA_DATOS}:{clas}{ultima}')
-    else:
-        ws.cell(row=FILA_DATOS, column=2, value='No hay diagnósticos con el cuestionario vigente.').font = _f(10, italic=True, color=GRIS)
-    ws.sheet_properties.tabColor = AZUL
+                    def respuesta(r, p=p):
+                        codigo = r['respuestas'].get(p['campo'])
+                        if not codigo:
+                            return '', None
+                        puntos = Q.puntaje_pregunta(p, r['respuestas'])
+                        return Q.etiqueta_opcion(p, codigo), ('na' if puntos is None else puntos)
+                    opciones = ' · '.join(et for _, et in p['opciones'])
+                    h.col(banda, color, grupo, 'Respuesta', 16 if p['hijas'] else 22, respuesta, 'respuesta',
+                          dicc=(comp['nombre'], f"P{p['n']}", 'Respuesta', p['texto'], opciones,
+                                'No (pregunta informativa)' if p.get('informativa') else 'Sí (Sí = 1; Parcialmente = 0,5; No = 0; N/A no se cuenta)',
+                                sub['nombre'], p.get('criterio') or ''))
+                    for hija in p['hijas']:
+                        def complementaria(r, p=p, hija=hija):
+                            if not Q.hija_visible(hija, r['respuestas'], p):
+                                return ''
+                            return _texto(valor_hija(hija, r['respuestas']))
+                        es_url = hija['tipo'] == 'url'
+                        titulo = 'Evidencia (enlace)' if es_url else hija['etiqueta']
+                        ancho = 30 if es_url else (40 if hija['tipo'] == 'matriz' else (34 if hija['tipo'] == 'textarea' else 26))
+                        cuando = hija.get('cuando')
+                        if isinstance(cuando, (list, tuple)):
+                            etiquetas = dict(p['opciones'])
+                            cuando = ', '.join(etiquetas.get(x, x) for x in cuando)
+                        opciones_h = hija.get('opciones') or hija.get('filas') or []
+                        h.col(banda, color, grupo, titulo, ancho, complementaria, 'url' if es_url else 'texto', color_col=SUBENCABEZADO,
+                              dicc=(comp['nombre'], f"P{p['n']}", titulo, hija['etiqueta'] + (f' (se pide cuando la respuesta es: {cuando})' if cuando else ''),
+                                    ' · '.join(map(str, opciones_h)), 'No (información complementaria)', sub['nombre'], ''))
+        h.encabezados()
+        ultima = h.filas(regs)
+        _titulo(ws, titulo,
+                f'Consejo Distrital de Archivos de Medellín · {len(regs)} diagnósticos · Una fila por diagnóstico, incluidos los anteriores de cada entidad', len(h.columnas))
+        ws['B5'] = ('Respuestas en verde (Sí), amarillo (Parcialmente), rojo (No) y gris (no se cuenta). Los encabezados claros son la información '
+                    'complementaria y la evidencia de cada pregunta. Filtre «Diagnóstico más reciente» = «Sí» para ver una fila por entidad.')
+        ws['B5'].font = _f(9, italic=True, color=GRIS)
+        if regs:
+            for letra in h.letra('pct'):
+                _reglas_porcentaje(ws, f'{letra}{FILA_DATOS}:{letra}{ultima}', f'{letra}{FILA_DATOS}', umbral_bajo / 100, umbral_medio / 100)
+            clas = [get_column_letter(c['j']) for c in h.columnas if c['titulo'] == 'Clasificación'][0]
+            _reglas_nivel(ws, f'{clas}{FILA_DATOS}:{clas}{ultima}')
+        else:
+            ws.cell(row=FILA_DATOS, column=2, value='No hay diagnósticos con este cuestionario.').font = _f(10, italic=True, color=GRIS)
+        ws.sheet_properties.tabColor = color_hoja
+        return h
+
+
+    h = hoja_cuestionario(ws, cq, actuales, GRUPOS_CARACTERIZACION, 'Diagnósticos · Cuestionario vigente', AZUL)
+    h72 = None
+    if ws72 is not None:
+        h72 = hoja_cuestionario(ws72, cq.cuestionario_v04, de72, GRUPOS_CARACTERIZACION_72,
+                                'Diagnósticos · Formulario de 72 preguntas', GRIS)
 
     # -------------------------------------------------------- Formulario anterior
     h_ant = None
     if ws_ant is not None:
         h_ant = _Hoja(ws_ant)
         bloque_registro(h_ant)
-        bloque_resultados(h_ant)
+        bloque_resultados(h_ant, [(c, n) for c, n in COMPONENTES_ANTERIORES])
         etiquetas_anterior = etiquetas_anterior or {}
         for k, seccion in enumerate(ficha_anterior or []):
             color = CARACTERIZACION if seccion.get('componente') is None else COLOR_COMPONENTE[(k - 1) % len(COLOR_COMPONENTE)]
@@ -340,8 +370,11 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
     for jj, t in enumerate(['Hoja', 'Qué contiene'], start=2):
         _encabezado(co.cell(row=6, column=jj, value=t))
     hojas = [('Diagnósticos', 'Una fila por diagnóstico hecho con el cuestionario vigente, incluidos los anteriores de cada entidad: registro, '
-                              'caracterización (C1 a C9), resultado por componente y nivel de madurez, y todas las preguntas en el orden del '
+                              'caracterización (C1 a C10), resultado por componente y nivel de madurez, y todas las preguntas en el orden del '
                               'cuestionario, cada una con su información complementaria y su evidencia.')]
+    if ws72 is not None:
+        hojas.append(('Formulario de 72 preguntas', 'Diagnósticos hechos con el formulario de 72 preguntas, con sus preguntas y respuestas. '
+                                                    'Sus resultados no son comparables con los del cuestionario vigente.'))
     if ws_ant is not None:
         hojas.append(('Formulario anterior', 'Diagnósticos hechos con el formulario anterior, con sus preguntas y respuestas. '
                                              'Sus resultados no son comparables con los del cuestionario vigente.'))
