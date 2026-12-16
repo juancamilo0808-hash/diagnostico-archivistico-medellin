@@ -23,7 +23,9 @@
             <input class="form-control form-control-lg" id="clave" name="clave" type="password" required autocomplete="current-password"></div>
           <button class="btn btn-primary w-100 mt-3" type="submit"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Ingresar</button>
         </form>
-        <p class="small text-secondary mt-3 mb-0">¿Su entidad no puede ingresar o no aparece? Escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> indicando el nombre y el NIT de la entidad.</p>
+        <p class="text-center mt-2 mb-0"><a class="small fw-semibold" href="{{ url_for('recuperar_clave', next=siguiente) }}">¿Olvidó su clave?</a></p>
+        <p class="small text-secondary mt-3 mb-2">Primer ingreso: la clave inicial son los últimos 4 dígitos del NIT. El sistema le pedirá cambiarla por una clave personal y elegir tres preguntas de seguridad, que le servirán si olvida la clave.</p>
+        <p class="small text-secondary mb-0">¿Su entidad no puede ingresar o no aparece? Escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> indicando el nombre y el NIT de la entidad.</p>
       {% elif paso == 'codigo' %}
         <h2 class="h5 fw-bold mb-1">Escriba el código</h2>
         <p class="small text-secondary mb-3">Enviado a <strong>{{ correo }}</strong>. Vence en 10 minutos.</p>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Recuperar la clave | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block content %}
+<section class="tp-hero"><div class="container">
+  <div class="k">Consejo Distrital de Archivos de Medellín</div>
+  <h1>Recuperar la clave</h1>
+  <p>Responda dos de las preguntas de seguridad que la entidad registró y cree una clave nueva.</p>
+</div></section>
+<div class="container tp-wrap">
+  <div class="row justify-content-center"><div class="col-lg-6 col-md-8">
+    <div class="tp-card p-4">
+      {% if paso == 'entidad' %}
+        <h2 class="h5 fw-bold mb-1">Seleccione la entidad</h2>
+        <p class="small text-secondary mb-3">Varias entidades del directorio comparten este NIT.</p>
+        <form method="post">
+          <input type="hidden" name="accion" value="entidad"><input type="hidden" name="next" value="{{ siguiente }}">
+          <fieldset><legend class="visually-hidden">Entidades</legend>
+          {% for clave, nombre in entidades %}<div class="form-check mb-2"><input class="form-check-input" type="radio" name="entidad" id="e{{ loop.index }}" value="{{ clave }}" required {{ 'checked' if loop.first }}><label class="form-check-label" for="e{{ loop.index }}">{{ nombre }}</label></div>{% endfor %}
+          </fieldset>
+          <button class="btn btn-primary w-100 mt-2" type="submit">Continuar</button>
+        </form>
+      {% elif paso == 'preguntas' %}
+        <h2 class="h5 fw-bold mb-1">Preguntas de seguridad</h2>
+        <p class="small text-secondary mb-3">No importan las mayúsculas ni las tildes.</p>
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="accion" value="responder"><input type="hidden" name="next" value="{{ siguiente }}">
+          {% for pid, texto in preguntas %}
+          <div class="mb-3"><label class="form-label fw-semibold" for="r_{{ pid }}">{{ texto }}</label>
+            <input class="form-control" id="r_{{ pid }}" name="r_{{ pid }}" required maxlength="100" autocomplete="off" {{ 'autofocus' if loop.first }}></div>
+          {% endfor %}
+          <button class="btn btn-primary w-100" type="submit">Verificar respuestas</button>
+        </form>
+      {% elif paso == 'nueva' %}
+        <h2 class="h5 fw-bold mb-3">Cree la clave nueva</h2>
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="accion" value="nueva"><input type="hidden" name="next" value="{{ siguiente }}">
+          <div class="mb-3"><label class="form-label fw-semibold" for="nueva">Clave nueva</label>
+            <input class="form-control" id="nueva" name="nueva" type="password" required minlength="8" autocomplete="new-password" aria-describedby="claveAyuda" autofocus>
+            <div class="form-text" id="claveAyuda">Al menos 8 caracteres, con letras y números. No use el NIT.</div></div>
+          <div class="mb-3"><label class="form-label fw-semibold" for="confirmar">Confirme la clave</label>
+            <input class="form-control" id="confirmar" name="confirmar" type="password" required minlength="8" autocomplete="new-password"></div>
+          <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Guardar clave</button>
+        </form>
+      {% else %}
+        <h2 class="h5 fw-bold mb-3">NIT de la entidad</h2>
+        <form method="post" autocomplete="off">
+          <input type="hidden" name="accion" value="nit"><input type="hidden" name="next" value="{{ siguiente }}">
+          <label class="form-label fw-semibold" for="usuario">NIT</label>
+          <input class="form-control form-control-lg" id="usuario" name="usuario" inputmode="numeric" required autofocus placeholder="890905211" aria-describedby="usuarioAyuda">
+          <div class="form-text" id="usuarioAyuda">Sin dígito de verificación, sin puntos ni guiones.</div>
+          <button class="btn btn-primary w-100 mt-3" type="submit">Continuar</button>
+        </form>
+        <p class="small text-secondary mt-3 mb-0">Si es el primer ingreso de la entidad, no necesita recuperar la clave: use la clave inicial (los últimos 4 dígitos del NIT). Si no recuerda las respuestas, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>.</p>
+      {% endif %}
+      <p class="mt-3 mb-0"><a class="small" href="{{ url_for('acceso_entidad', next=siguiente) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al ingreso</a></p>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

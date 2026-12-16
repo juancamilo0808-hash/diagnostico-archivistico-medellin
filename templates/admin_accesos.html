@@ -44,7 +44,9 @@
       {% else %}
       <div class="ad-card p-4"><h2 class="h6 fw-bold">Cómo ingresan las entidades</h2>
         <p class="small mb-2">Usuario: el NIT sin dígito de verificación. Clave inicial: los últimos 4 dígitos del NIT.</p>
-        <p class="small mb-2">Tras 5 intentos fallidos el ingreso se bloquea 15 minutos; puede quitar el bloqueo desde esta tabla.</p>
+        <p class="small mb-2">En el primer ingreso, la entidad cambia la clave inicial por una clave personal y elige tres preguntas de seguridad. Si olvida la clave, en «¿Olvidó su clave?» responde dos de ellas, elegidas al azar, y crea una nueva. La clave y las respuestas se guardan cifradas (hash con sal); nadie puede consultarlas.</p>
+        <p class="small mb-2">Tras 5 intentos fallidos el ingreso se bloquea 15 minutos; puede quitar el bloqueo desde esta tabla. Tras 3 respuestas incorrectas, la recuperación se bloquea 30 minutos.</p>
+        <p class="small mb-2">Si la entidad no recuerda las respuestas (por ejemplo, cambió el responsable), use «Volver a la clave inicial»: en el siguiente ingreso deberá crear una clave nueva y registrar sus preguntas.</p>
         <p class="small mb-0">Las entidades sin NIT registrado aparecen primero: escriba su NIT para que puedan ingresar.</p></div>
       {% endif %}
     </div>
@@ -61,7 +63,9 @@
               <input class="form-control form-control-sm {{ 'border-warning' if not f.nit }}" id="nit-{{ loop.index }}" name="nit" value="{{ f.nit }}" placeholder="Sin NIT" maxlength="30">
               <button class="btn btn-sm btn-outline-primary" type="submit">Guardar</button></form></td>
             <td class="small">{% if not f.nit %}<span class="badge text-bg-warning">No puede ingresar</span>
-              {% else %}<span class="badge text-bg-light border">Clave: {{ (f.nit.split('-')[0]|replace('.', '')|replace(' ', ''))[-4:] }}</span>
+              {% elif a and a.clave_personal %}<span class="badge text-bg-success">Clave personal</span>{% if a.clave_cambiada %} <span class="text-secondary">desde {{ a.clave_cambiada|hora_col('%d/%m/%Y') }}</span>{% endif %}
+              <form method="post" class="mt-1"><input type="hidden" name="accion" value="clave_inicial"><input type="hidden" name="entidad" value="{{ f.clave }}"><button class="btn btn-sm btn-link text-danger p-0" type="submit">Volver a la clave inicial</button></form>
+              {% else %}<span class="badge text-bg-light border">Clave inicial: {{ (f.nit.split('-')[0]|replace('.', '')|replace(' ', ''))[-4:] }}</span>
               {% if a and a.bloqueado_hasta and a.bloqueado_hasta > ahora %}<span class="badge text-bg-danger">Bloqueada</span>{% endif %}
               {% if a and a.ultimo_ingreso %}<div class="text-secondary">Último ingreso {{ a.ultimo_ingreso|hora_col('%d/%m/%Y %I:%M %p') }}</div>{% endif %}
               {% if a and a.bloqueado_hasta and a.bloqueado_hasta > ahora %}<form method="post" class="mt-1"><input type="hidden" name="accion" value="restablecer"><input type="hidden" name="entidad" value="{{ f.clave }}"><button class="btn btn-sm btn-link p-0" type="submit">Quitar bloqueo</button></form>{% endif %}{% endif %}</td></tr>
@@ -85,6 +89,16 @@
         </tbody>
         {% endif %}
       </table></div></div>
+      {% if modo == 'nit' %}
+      <div class="ad-card p-0 mt-4"><div class="p-3 pb-0"><h2 class="h6 fw-bold mb-1">Intentos de recuperación de clave</h2>
+        <p class="small text-secondary mb-2">Últimos 100, con fecha y hora de Colombia, IP y NIT digitado. La entidad aparece en blanco cuando el NIT no está en el directorio.</p></div>
+        <div class="table-responsive"><table class="table table-sm small mb-0">
+          <caption class="visually-hidden">Intentos de recuperación de clave</caption>
+          <thead><tr><th scope="col">Fecha y hora</th><th scope="col">IP</th><th scope="col">NIT</th><th scope="col">Entidad</th><th scope="col">Resultado</th></tr></thead>
+          <tbody>{% for i in intentos_recuperacion %}<tr><td class="text-nowrap">{{ i.fecha|hora_col('%d/%m/%Y %I:%M:%S %p') }}</td><td>{{ i.ip }}</td><td>{{ i.nit }}</td><td>{{ i.entidad }}</td><td>{{ i.resultado }}</td></tr>
+          {% else %}<tr><td colspan="5" class="text-secondary">Aún no hay intentos de recuperación.</td></tr>{% endfor %}</tbody>
+        </table></div></div>
+      {% endif %}
     </div>
   </div>
 </div>

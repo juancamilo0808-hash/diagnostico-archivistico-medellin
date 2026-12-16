@@ -5,6 +5,7 @@ from sqlalchemy.orm import deferred
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from functools import wraps
+from werkzeug.security import generate_password_hash, check_password_hash
 from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -4071,6 +4072,7 @@ def cabeceras_seguridad(respuesta):
 # los que el administrador autorice. No se guardan contraseñas.
 # ============================================================
 
+import random
 import secrets
 import smtplib
 import ssl
@@ -4100,7 +4102,8 @@ class AccesoEntidad(db.Model):
 
 
 class EntidadAcceso(db.Model):
-    """NIT e ingresos de cada entidad del directorio. La clave son los últimos 4 dígitos del NIT."""
+    """NIT e ingresos de cada entidad del directorio. La clave inicial son los últimos 4 dígitos del NIT; en el primer
+    ingreso la entidad la cambia por una clave personal y registra tres preguntas de seguridad para recuperarla."""
     __tablename__ = 'entidad_acceso'
     entidad_clave = db.Column(db.String(120), primary_key=True)
     nit = db.Column(db.String(30))
@@ -4111,27 +4114,154 @@ class EntidadAcceso(db.Model):
     ultimo_ingreso = db.Column(db.DateTime)
     ingresos = db.Column(db.Integer, default=0)
     actualizado = db.Column(db.DateTime, default=datetime.utcnow)
+    # Clave personal y respuestas: solo el hash con sal (scrypt), nunca el texto.
+    clave_personal = db.Column(db.String(255))
+    clave_cambiada = db.Column(db.DateTime)
+    preguntas_seguridad = db.Column(db.Text)       # JSON: [{"id": "q1", "hash": "..."}, ...]
+
+
+class ControlIntentos(db.Model):
+    """Intentos fallidos y bloqueo temporal por NIT (y entidad), existan o no en el directorio: así el bloqueo no
+    revela si un NIT está registrado."""
+    __tablename__ = 'control_intentos'
+    clave = db.Column(db.String(200), primary_key=True)
+    intentos = db.Column(db.Integer, default=0)
+    bloqueado_hasta = db.Column(db.DateTime)
+
+
+class RecuperacionIntento(db.Model):
+    """Registro de cada intento de recuperación de clave: fecha y hora (UTC), IP, NIT digitado y resultado."""
+    __tablename__ = 'recuperacion_intento'
+    id = db.Column(db.Integer, primary_key=True)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    ip = db.Column(db.String(64))
+    nit = db.Column(db.String(30))
+    entidad_clave = db.Column(db.String(120))
+    resultado = db.Column(db.String(40))
+    navegador = db.Column(db.String(200))
 
 
 INTENTOS_NIT_MAX = 5
 BLOQUEO_NIT_MIN = 15
+RECUP_INTENTOS_MAX = 3
+RECUP_BLOQUEO_MIN = 30
+RECUP_VIGENCIA_SEG = 600
+CONFIGURAR_VIGENCIA_SEG = 900
+_RECUP_IP = {}
+
+# Banco de preguntas de seguridad: datos personales que no suelen estar publicados (no cargos, entidades ni fechas
+# que aparezcan en documentos públicos).
+PREGUNTAS_SEGURIDAD = [
+    ('q01', '¿Cuál fue el nombre de su primera mascota?'),
+    ('q02', '¿Cuál era el apodo que le decían en el colegio?'),
+    ('q03', '¿Cómo se llamaba su mejor amigo o amiga de la infancia?'),
+    ('q04', '¿Cuál fue el primer concierto o espectáculo al que asistió?'),
+    ('q05', '¿En qué calle o barrio vivía cuando tenía diez años?'),
+    ('q06', '¿Cuál fue la marca de su primer teléfono celular?'),
+    ('q07', '¿Cómo se llamaba su profesor o profesora favorita del colegio?'),
+    ('q08', '¿Cuál es la comida que menos le gusta?'),
+    ('q09', '¿Cuál fue el primer libro que leyó completo?'),
+    ('q10', '¿En qué ciudad o municipio nació su abuela o abuelo materno?'),
+    ('q11', '¿Cuál fue el destino de su primer viaje fuera de la ciudad?'),
+    ('q12', '¿Cuál es el segundo nombre de su hermano o hermana mayor?'),
+]
+TEXTO_PREGUNTA = dict(PREGUNTAS_SEGURIDAD)
+# Hash de referencia para comparar en tiempo parecido cuando el NIT no tiene preguntas registradas.
+_HASH_REFERENCIA = generate_password_hash(secrets.token_hex(16))
+
+
+def _normalizar_respuesta(texto):
+    """Respuesta sin tildes, en minúsculas y sin signos: «Bogotá D.C.» y «bogota dc» cuentan igual."""
+    texto = unicodedata.normalize('NFKD', texto or '')
+    texto = ''.join(c for c in texto if not unicodedata.combining(c)).lower()
+    texto = re.sub(r'[^a-z0-9ñ ]+', ' ', texto)
+    return re.sub(r'\s+', ' ', texto).strip()
+
+
+def _error_clave_nueva(nueva, confirmar, base):
+    if len(nueva) < 8 or not re.search(r'[A-Za-zÁÉÍÓÚáéíóúÑñ]', nueva) or not re.search(r'\d', nueva):
+        return 'La clave debe tener al menos 8 caracteres, con letras y números.'
+    if base and (base in re.sub(r'\D', '', nueva) or nueva == base[-4:]):
+        return 'La clave no puede contener el NIT.'
+    if nueva != confirmar:
+        return 'La confirmación no coincide con la clave.'
+    return None
+
+
+def _tiene_clave_personal(acc):
+    return bool(acc and acc.clave_personal and acc.preguntas_seguridad)
+
+
+def _preguntas_de(acc):
+    try:
+        return json.loads(acc.preguntas_seguridad or '[]')
+    except ValueError:
+        return []
+
+
+def _candidatas_nit(usuario):
+    """(NIT sin dígito de verificación, [(clave de la entidad, nombre)]). Acepta el NIT con puntos, con guion o con el
+    dígito de verificación pegado al final (8909052111)."""
+    digitos = nit_base(usuario)
+    directorio = obtener_directorio()
+    candidatas = [(clave_de_fila(f), f.get('Entidad', '')) for f in directorio if nit_base(f.get('NIT')) == digitos]
+    if not candidatas and len(digitos) >= 7:
+        base, dv = digitos[:-1], digitos[-1]
+        candidatas = [(clave_de_fila(f), f.get('Entidad', '')) for f in directorio
+                      if nit_base(f.get('NIT')) == base and re.sub(r'\D', '', (f.get('NIT') or '').partition('-')[2]) == dv]
+        if candidatas:
+            digitos = base
+    return digitos, candidatas
+
+
+def _clave_correcta(acc, base, clave):
+    clave = (clave or '').strip()
+    if _tiene_clave_personal(acc):
+        return check_password_hash(acc.clave_personal, clave)
+    return hmac.compare_digest(clave.encode('utf-8'), base[-4:].encode('utf-8'))
+
+
+def _control(clave):
+    c = db.session.get(ControlIntentos, clave[:200])
+    if c is None:
+        c = ControlIntentos(clave=clave[:200], intentos=0)
+        db.session.add(c)
+    return c
+
+
+def _bloqueado(clave):
+    c = db.session.get(ControlIntentos, clave[:200])
+    return bool(c and c.bloqueado_hasta and c.bloqueado_hasta > datetime.utcnow())
+
+
+def _fallo(clave, maximo, minutos):
+    """Suma un intento fallido; devuelve True si con este se bloquea."""
+    c = _control(clave)
+    c.intentos = (c.intentos or 0) + 1
+    if c.intentos >= maximo:
+        c.intentos, c.bloqueado_hasta = 0, datetime.utcnow() + timedelta(minutes=minutos)
+        return True
+    return False
 
 
 def _ingreso_por_nit(usuario, clave):
-    """Devuelve (lista de (clave_entidad, nombre), mensaje_error)."""
-    base = nit_base(usuario)
-    if not 6 <= len(base) <= 10:
+    """Devuelve (lista de (clave_entidad, nombre, requiere_configurar), mensaje_error)."""
+    if not 6 <= len(nit_base(usuario)) <= 10:
         return [], 'Escriba el NIT sin dígito de verificación, por ejemplo 890905211.'
-    candidatas = [(clave_de_fila(f), f.get('Entidad', '')) for f in obtener_directorio() if nit_base(f.get('NIT')) == base]
+    base, candidatas = _candidatas_nit(usuario)
     validas, bloqueada = [], False
+    if not candidatas:
+        # El NIT no está en el directorio: se cuenta el intento igual, para que el bloqueo no revele si existe.
+        llave = f'ingreso|{base}'
+        bloqueada = _bloqueado(llave) or _fallo(llave, INTENTOS_NIT_MAX, BLOQUEO_NIT_MIN)
+        check_password_hash(_HASH_REFERENCIA, clave or '')
     for clave_ent, nombre in candidatas:
         acc = db.session.get(EntidadAcceso, clave_ent)
         if acc and acc.bloqueado_hasta and acc.bloqueado_hasta > datetime.utcnow():
             bloqueada = True
             continue
-        correcta = hmac.compare_digest(clave.strip(), base[-4:])
-        if correcta:
-            validas.append((clave_ent, nombre))
+        if _clave_correcta(acc, base, clave):
+            validas.append((clave_ent, nombre, not _tiene_clave_personal(acc)))
         else:
             if acc is None:
                 acc = EntidadAcceso(entidad_clave=clave_ent)
@@ -4140,6 +4270,7 @@ def _ingreso_por_nit(usuario, clave):
             if acc.intentos_fallidos >= INTENTOS_NIT_MAX:
                 acc.bloqueado_hasta = datetime.utcnow() + timedelta(minutes=BLOQUEO_NIT_MIN)
                 acc.intentos_fallidos = 0
+                bloqueada = True
                 app.logger.warning('Ingreso por NIT bloqueado para %s', clave_ent)
     db.session.commit()
     if validas:
@@ -4147,6 +4278,37 @@ def _ingreso_por_nit(usuario, clave):
     if bloqueada:
         return [], f'Se superaron los intentos permitidos. Espere {BLOQUEO_NIT_MIN} minutos e intente de nuevo.'
     return [], 'El NIT o la clave no son correctos.'
+
+
+def _entrar_o_configurar(clave_ent, nombre, usuario, requiere, siguiente):
+    """Con la clave inicial, la entidad primero cambia la clave y registra sus preguntas de seguridad."""
+    if requiere:
+        session.pop('acceso_pendiente', None)
+        session['configurar'] = {'clave': clave_ent, 'nombre': nombre, 'usuario': nit_base(usuario), 't': time.time()}
+        return redirect(url_for('configurar_clave', next=siguiente))
+    _registrar_ingreso_nit(clave_ent, nombre, usuario)
+    flash(f'Ingresó como {nombre}.', 'success')
+    return redirect(siguiente)
+
+
+def _registrar_recuperacion(nit, entidad_clave, resultado):
+    try:
+        db.session.add(RecuperacionIntento(ip=_ip_cliente()[:64], nit=(nit or '')[:30], entidad_clave=entidad_clave or None,
+                                           resultado=resultado, navegador=(request.headers.get('User-Agent') or '')[:200]))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No se pudo registrar el intento de recuperación')
+
+
+def _guardar_clave_y_preguntas(acc, nueva, preguntas):
+    acc.clave_personal = generate_password_hash(nueva)
+    if preguntas is not None:
+        acc.preguntas_seguridad = json.dumps([{'id': pid, 'hash': generate_password_hash(_normalizar_respuesta(resp))}
+                                              for pid, resp in preguntas])
+    acc.clave_cambiada = datetime.utcnow()
+    acc.intentos_fallidos, acc.bloqueado_hasta = 0, None
+    acc.actualizado = datetime.utcnow()
 
 
 def _registrar_ingreso_nit(clave_ent, nombre, usuario):
@@ -4280,8 +4442,8 @@ def correo_configurado():
 
 def modo_acceso():
     """Variable ACCESO_ENTIDADES en Render:
-    - vacía o «nit» (predeterminado): usuario = NIT de la entidad y clave = últimos 4 dígitos
-      del NIT.
+    - vacía o «nit» (predeterminado): usuario = NIT de la entidad; clave inicial = últimos 4 dígitos
+      del NIT, que la entidad cambia en el primer ingreso (con tres preguntas de seguridad para recuperarla).
     - «correo»: código de un solo uso enviado por correo (requiere servicio de correo).
     - «prueba»: como «correo», pero el código se muestra en pantalla.
     - «no»: el diagnóstico queda abierto, sin ingreso."""
@@ -4469,11 +4631,10 @@ def _acceso_por_nit(siguiente):
     if request.method == 'POST' and request.form.get('accion') == 'elegir':
         pendiente = session.get('acceso_pendiente') or {}
         clave_ent = request.form.get('entidad', '')
-        if pendiente and time.time() - pendiente.get('t', 0) < 600 and clave_ent in dict(pendiente.get('opciones', [])):
-            nombre = dict(pendiente['opciones'])[clave_ent]
-            _registrar_ingreso_nit(clave_ent, nombre, pendiente['usuario'])
-            flash(f'Ingresó como {nombre}.', 'success')
-            return redirect(siguiente)
+        opciones = {o[0]: o for o in pendiente.get('opciones', [])}
+        if pendiente and time.time() - pendiente.get('t', 0) < 600 and clave_ent in opciones:
+            _, nombre, requiere = opciones[clave_ent]
+            return _entrar_o_configurar(clave_ent, nombre, pendiente['usuario'], requiere, siguiente)
         flash('La selección venció. Ingrese de nuevo.', 'danger')
     elif request.method == 'POST':
         ip = _ip_cliente()
@@ -4486,14 +4647,183 @@ def _acceso_por_nit(siguiente):
         if error:
             flash(error, 'danger')
         elif len(validas) == 1:
-            _registrar_ingreso_nit(validas[0][0], validas[0][1], usuario)
             _SOLICITUDES_IP.pop(ip, None)
-            flash(f'Ingresó como {validas[0][1]}.', 'success')
-            return redirect(siguiente)
+            return _entrar_o_configurar(validas[0][0], validas[0][1], _candidatas_nit(usuario)[0], validas[0][2], siguiente)
         else:
-            session['acceso_pendiente'] = {'usuario': nit_base(usuario), 'opciones': validas, 't': time.time()}
-            return render_template('acceso.html', paso='entidad', entidades=validas, siguiente=siguiente)
+            session['acceso_pendiente'] = {'usuario': _candidatas_nit(usuario)[0], 'opciones': validas, 't': time.time()}
+            return render_template('acceso.html', paso='entidad', entidades=[(c, n) for c, n, _ in validas], siguiente=siguiente)
     return render_template('acceso.html', paso='nit', usuario=usuario, siguiente=siguiente)
+
+
+@app.route('/acceso/clave', methods=['GET', 'POST'])
+def configurar_clave():
+    """Cambio de la clave inicial (obligatorio en el primer ingreso) o, con la sesión abierta, cambio de la clave
+    y de las preguntas de seguridad."""
+    if modo_acceso() != 'nit':
+        return redirect(url_for('acceso_entidad'))
+    siguiente = destino_seguro(request.values.get('next'), url_for('censo'))
+    pendiente = session.get('configurar') or {}
+    obligatorio = bool(pendiente) and time.time() - pendiente.get('t', 0) < CONFIGURAR_VIGENCIA_SEG
+    entidad = None if obligatorio else entidad_en_sesion()
+    if not obligatorio and not entidad:
+        session.pop('configurar', None)
+        flash('Ingrese con el NIT y la clave de la entidad.', 'warning')
+        return redirect(url_for('acceso_entidad', next=siguiente))
+    clave_ent = pendiente['clave'] if obligatorio else entidad['clave']
+    nombre = pendiente['nombre'] if obligatorio else entidad['nombre']
+    base = pendiente['usuario'] if obligatorio else (entidad.get('usuario') or '')
+    elegidas = [request.form.get(f'pregunta_{i}', '') for i in (1, 2, 3)]
+    if request.method == 'POST':
+        acc = db.session.get(EntidadAcceso, clave_ent)
+        respuestas = [request.form.get(f'respuesta_{i}', '') for i in (1, 2, 3)]
+        normalizadas = [_normalizar_respuesta(r) for r in respuestas]
+        nueva, confirmar = request.form.get('nueva', ''), request.form.get('confirmar', '')
+        error = None
+        if not obligatorio and not _clave_correcta(acc, base, request.form.get('actual', '')):
+            error = 'La clave actual no es correcta.'
+        elif any(p not in TEXTO_PREGUNTA for p in elegidas) or len(set(elegidas)) != 3:
+            error = 'Elija tres preguntas distintas.'
+        elif any(len(r) < 3 for r in normalizadas):
+            error = 'Cada respuesta debe tener al menos 3 letras o números.'
+        elif len(set(normalizadas)) < 3:
+            error = 'Use una respuesta diferente para cada pregunta.'
+        else:
+            error = _error_clave_nueva(nueva, confirmar, base)
+        if error:
+            flash(error, 'danger')
+        else:
+            if acc is None:
+                acc = EntidadAcceso(entidad_clave=clave_ent)
+                db.session.add(acc)
+            _guardar_clave_y_preguntas(acc, nueva, list(zip(elegidas, respuestas)))
+            db.session.commit()
+            app.logger.info('Clave personal y preguntas registradas para %s', clave_ent)
+            if obligatorio:
+                session.pop('configurar', None)
+                _registrar_ingreso_nit(clave_ent, nombre, base)
+                flash('Su clave y sus preguntas de seguridad quedaron registradas.', 'success')
+                return redirect(siguiente)
+            flash('Se cambiaron la clave y las preguntas de seguridad.', 'success')
+            return redirect(url_for('mi_entidad'))
+    return render_template('acceso_clave.html', obligatorio=obligatorio, nombre=nombre, siguiente=siguiente,
+                           preguntas=PREGUNTAS_SEGURIDAD, elegidas=elegidas)
+
+
+def _iniciar_reto(base, clave_ent):
+    """Elige dos de las tres preguntas registradas. Si el NIT no tiene preguntas (o no está en el directorio), se
+    muestran dos preguntas del banco elegidas siempre igual para ese NIT, y ninguna respuesta es válida: la pantalla
+    es la misma en ambos casos."""
+    acc = db.session.get(EntidadAcceso, clave_ent) if clave_ent else None
+    aleatorio = secrets.SystemRandom()
+    if _tiene_clave_personal(acc):
+        tres = [p['id'] for p in _preguntas_de(acc)]
+    else:
+        semilla = hmac.new(app.secret_key.encode() if isinstance(app.secret_key, str) else app.secret_key,
+                           f'{base}|{clave_ent}'.encode(), hashlib.sha256).digest()
+        tres = random.Random(semilla).sample([p for p, _ in PREGUNTAS_SEGURIDAD], 3)
+    session['recuperacion'] = {'nit': base, 'ent': clave_ent, 'preg': aleatorio.sample(tres, 2), 't': time.time()}
+    _registrar_recuperacion(base, clave_ent, 'preguntas mostradas')
+
+
+@app.route('/acceso/recuperar', methods=['GET', 'POST'])
+def recuperar_clave():
+    if modo_acceso() != 'nit':
+        return redirect(url_for('acceso_entidad'))
+    siguiente = destino_seguro(request.values.get('next'), url_for('censo'))
+    accion = request.form.get('accion') if request.method == 'POST' else None
+    rec = session.get('recuperacion') or {}
+    vigente = bool(rec) and time.time() - rec.get('t', 0) < RECUP_VIGENCIA_SEG
+
+    def pantalla(paso, **extra):
+        preguntas = [(p, TEXTO_PREGUNTA.get(p, '')) for p in (session.get('recuperacion') or {}).get('preg', [])]
+        return render_template('acceso_recuperar.html', paso=paso, siguiente=siguiente, preguntas=preguntas, **extra)
+
+    if accion == 'nit':
+        ip = _ip_cliente()
+        recientes = [t for t in _RECUP_IP.get(ip, []) if time.time() - t < 900]
+        if len(recientes) >= 10:
+            flash('Demasiadas solicitudes desde esta conexión. Espere 15 minutos.', 'danger')
+            return pantalla('nit'), 429
+        _RECUP_IP[ip] = recientes + [time.time()]
+        usuario = request.form.get('usuario', '')
+        if not 6 <= len(nit_base(usuario)) <= 10:
+            flash('Escriba el NIT sin dígito de verificación, por ejemplo 890905211.', 'danger')
+            return pantalla('nit')
+        base, candidatas = _candidatas_nit(usuario)
+        if len(candidatas) > 1:
+            session['recuperacion'] = {'nit': base, 'opciones': [c for c, _ in candidatas], 't': time.time()}
+            return pantalla('entidad', entidades=candidatas)
+        clave_ent = candidatas[0][0] if candidatas else ''
+        if _bloqueado(f'recuperar|{base}|{clave_ent}'):
+            _registrar_recuperacion(base, clave_ent, 'bloqueado')
+            flash(f'La recuperación está bloqueada temporalmente. Intente de nuevo en {RECUP_BLOQUEO_MIN} minutos.', 'danger')
+            return pantalla('nit')
+        _iniciar_reto(base, clave_ent)
+        return pantalla('preguntas')
+    if accion == 'entidad':
+        clave_ent = request.form.get('entidad', '')
+        if not vigente or clave_ent not in rec.get('opciones', []):
+            flash('La solicitud venció. Escriba de nuevo el NIT.', 'danger')
+            return pantalla('nit')
+        if _bloqueado(f"recuperar|{rec['nit']}|{clave_ent}"):
+            _registrar_recuperacion(rec['nit'], clave_ent, 'bloqueado')
+            flash(f'La recuperación está bloqueada temporalmente. Intente de nuevo en {RECUP_BLOQUEO_MIN} minutos.', 'danger')
+            return pantalla('nit')
+        _iniciar_reto(rec['nit'], clave_ent)
+        return pantalla('preguntas')
+    if accion == 'responder':
+        if not vigente or len(rec.get('preg', [])) != 2:
+            flash('La solicitud venció. Escriba de nuevo el NIT.', 'danger')
+            return pantalla('nit')
+        llave = f"recuperar|{rec['nit']}|{rec['ent']}"
+        if _bloqueado(llave):
+            _registrar_recuperacion(rec['nit'], rec['ent'], 'bloqueado')
+            session.pop('recuperacion', None)
+            flash(f'La recuperación está bloqueada temporalmente. Intente de nuevo en {RECUP_BLOQUEO_MIN} minutos.', 'danger')
+            return pantalla('nit')
+        acc = db.session.get(EntidadAcceso, rec['ent']) if rec['ent'] else None
+        registradas = {p['id']: p['hash'] for p in _preguntas_de(acc)} if _tiene_clave_personal(acc) else {}
+        correctas = True
+        for pid in rec['preg']:
+            respuesta = _normalizar_respuesta(request.form.get(f'r_{pid}', ''))
+            correcta = check_password_hash(registradas.get(pid, _HASH_REFERENCIA), respuesta)
+            correctas = correctas and correcta and pid in registradas
+        if correctas:
+            _control(llave).intentos = 0
+            db.session.commit()
+            rec.update(ok=True, t=time.time())
+            session['recuperacion'] = rec
+            _registrar_recuperacion(rec['nit'], rec['ent'], 'respuestas correctas')
+            return pantalla('nueva')
+        bloqueo = _fallo(llave, RECUP_INTENTOS_MAX, RECUP_BLOQUEO_MIN)
+        db.session.commit()
+        _registrar_recuperacion(rec['nit'], rec['ent'], 'bloqueado' if bloqueo else 'respuestas incorrectas')
+        if bloqueo:
+            session.pop('recuperacion', None)
+            flash(f'Las respuestas no son correctas. Se superaron los {RECUP_INTENTOS_MAX} intentos: la recuperación '
+                  f'queda bloqueada {RECUP_BLOQUEO_MIN} minutos.', 'danger')
+            return pantalla('nit')
+        restantes = RECUP_INTENTOS_MAX - _control(llave).intentos
+        flash(f'Las respuestas no son correctas. Le quedan {restantes} {"intento" if restantes == 1 else "intentos"}.', 'danger')
+        return pantalla('preguntas')
+    if accion == 'nueva':
+        if not vigente or not rec.get('ok') or not rec.get('ent'):
+            session.pop('recuperacion', None)
+            flash('La solicitud venció. Escriba de nuevo el NIT.', 'danger')
+            return pantalla('nit')
+        error = _error_clave_nueva(request.form.get('nueva', ''), request.form.get('confirmar', ''), rec['nit'])
+        if error:
+            flash(error, 'danger')
+            return pantalla('nueva')
+        acc = db.session.get(EntidadAcceso, rec['ent'])
+        _guardar_clave_y_preguntas(acc, request.form.get('nueva', ''), None)
+        db.session.commit()
+        session.pop('recuperacion', None)
+        _registrar_recuperacion(rec['nit'], rec['ent'], 'clave cambiada')
+        flash('Su clave se cambió. Ingrese con el NIT y la nueva clave.', 'success')
+        return redirect(url_for('acceso_entidad', next=siguiente))
+    session.pop('recuperacion', None)
+    return pantalla('nit')
 
 
 @app.route('/acceso/salir', methods=['POST'])
@@ -4573,6 +4903,16 @@ def admin_accesos():
                 acc.intentos_fallidos, acc.bloqueado_hasta = 0, None
                 db.session.commit()
                 flash('Se quitó el bloqueo de ingreso.', 'success')
+        elif accion == 'clave_inicial':
+            acc = db.session.get(EntidadAcceso, request.form.get('entidad', ''))
+            if acc:
+                acc.clave_personal, acc.preguntas_seguridad, acc.clave_cambiada = None, None, None
+                acc.intentos_fallidos, acc.bloqueado_hasta = 0, None
+                ControlIntentos.query.filter(ControlIntentos.clave.like(f'recuperar|%|{acc.entidad_clave}')).delete(synchronize_session=False)
+                db.session.add(RecuperacionIntento(ip=_ip_cliente()[:64], nit=nit_base((fila_por_clave(acc.entidad_clave) or {}).get('NIT')),
+                                                   entidad_clave=acc.entidad_clave, resultado='restablecida por administración'))
+                db.session.commit()
+                flash('La entidad vuelve a la clave inicial; en su próximo ingreso deberá cambiarla y registrar sus preguntas.', 'success')
         elif accion == 'prueba':
             correo = request.form.get('correo', '').strip()
             try:
@@ -4594,7 +4934,12 @@ def admin_accesos():
                       'nit': fila.get('NIT', ''), 'acceso': acc,
                       'correos': [{'correo': c, 'origen': o, 'registro': registros.get((c, clave))} for c, o in correos]})
     filas.sort(key=lambda f: (bool(f['nit']) if modo_acceso() == 'nit' else bool(f['correos']), f['nombre']))
-    return render_template('admin_accesos.html', filas=filas, servicio=correo_configurado(), modo=modo_acceso(), ahora=datetime.utcnow())
+    nombres = {f['clave']: f['nombre'] for f in filas}
+    intentos = [{'fecha': i.fecha, 'ip': i.ip, 'nit': i.nit, 'entidad': nombres.get(i.entidad_clave, ''),
+                 'resultado': i.resultado}
+                for i in RecuperacionIntento.query.order_by(RecuperacionIntento.id.desc()).limit(100).all()]
+    return render_template('admin_accesos.html', filas=filas, servicio=correo_configurado(), modo=modo_acceso(), ahora=datetime.utcnow(),
+                           intentos_recuperacion=intentos)
 
 
 def _sql_default(columna, dialecto):

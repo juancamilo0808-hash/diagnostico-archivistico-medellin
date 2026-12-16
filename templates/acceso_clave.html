@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Clave y preguntas de seguridad | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block content %}
+<section class="tp-hero"><div class="container">
+  <div class="k">Consejo Distrital de Archivos de Medellín</div>
+  <h1>Clave y preguntas de seguridad</h1>
+  {% if obligatorio %}<p>Es el primer ingreso de <strong>{{ nombre }}</strong>: cambie la clave inicial por una clave personal y elija tres preguntas de seguridad: si olvida la clave, le pediremos responder dos de ellas.</p>
+  {% else %}<p>Cambie la clave de <strong>{{ nombre }}</strong> y sus preguntas de seguridad.</p>{% endif %}
+</div></section>
+<div class="container tp-wrap">
+  <div class="row justify-content-center"><div class="col-lg-7 col-md-9">
+    <div class="tp-card p-4">
+      <form method="post" autocomplete="off" id="formClave">
+        <input type="hidden" name="next" value="{{ siguiente }}">
+        {% if not obligatorio %}
+        <div class="mb-3"><label class="form-label fw-semibold" for="actual">Clave actual</label>
+          <input class="form-control" id="actual" name="actual" type="password" required autocomplete="current-password"></div>
+        {% endif %}
+        <h2 class="h6 fw-bold mb-2">Nueva clave</h2>
+        <div class="row g-3 mb-1">
+          <div class="col-sm-6"><label class="form-label" for="nueva">Clave</label>
+            <input class="form-control" id="nueva" name="nueva" type="password" required minlength="8" autocomplete="new-password" aria-describedby="claveAyuda"></div>
+          <div class="col-sm-6"><label class="form-label" for="confirmar">Confirme la clave</label>
+            <input class="form-control" id="confirmar" name="confirmar" type="password" required minlength="8" autocomplete="new-password"></div>
+        </div>
+        <div class="form-text mb-4" id="claveAyuda">Al menos 8 caracteres, con letras y números. No use el NIT.</div>
+        <h2 class="h6 fw-bold mb-1">Preguntas de seguridad</h2>
+        <p class="small text-secondary mb-3">Elija tres preguntas distintas cuya respuesta solo conozca usted y pueda recordar. No importan las mayúsculas ni las tildes.</p>
+        {% for i in (1, 2, 3) %}
+        <div class="row g-2 mb-3 pb-1">
+          <div class="col-12"><label class="form-label small fw-semibold" for="pregunta_{{ i }}">Pregunta {{ i }}</label>
+            <select class="form-select dq-preg" id="pregunta_{{ i }}" name="pregunta_{{ i }}" required>
+              <option value="">Seleccione</option>
+              {% for pid, texto in preguntas %}<option value="{{ pid }}" {{ 'selected' if elegidas[i-1] == pid }}>{{ texto }}</option>{% endfor %}
+            </select></div>
+          <div class="col-12"><label class="visually-hidden" for="respuesta_{{ i }}">Respuesta {{ i }}</label>
+            <input class="form-control" id="respuesta_{{ i }}" name="respuesta_{{ i }}" required minlength="3" maxlength="100" autocomplete="off" placeholder="Respuesta"></div>
+        </div>
+        {% endfor %}
+        <div class="alert alert-light border small mb-3"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>La clave y las respuestas se guardan cifradas: ni el Consejo puede consultarlas. Si cambia la persona responsable, entregue la clave en el empalme; si nadie la recuerda, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> para volver a la clave inicial.</div>
+        <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ 'Guardar y continuar' if obligatorio else 'Guardar cambios' }}</button>
+      </form>
+      {% if obligatorio %}<p class="small text-secondary mt-3 mb-0">Hasta que guarde la clave y las preguntas, la sesión de la entidad no queda abierta.</p>
+      {% else %}<p class="mt-3 mb-0"><a class="small" href="{{ url_for('mi_entidad') }}">Volver a Mi entidad</a></p>{% endif %}
+    </div>
+  </div></div>
+</div>
+<script>
+  (function () {
+    var selects = document.querySelectorAll('.dq-preg');
+    function actualizar() {
+      var usados = Array.prototype.map.call(selects, function (s) { return s.value; });
+      selects.forEach(function (s) {
+        Array.prototype.forEach.call(s.options, function (o) {
+          o.disabled = !!o.value && o.value !== s.value && usados.indexOf(o.value) !== -1;
+        });
+      });
+    }
+    selects.forEach(function (s) { s.addEventListener('change', actualizar); });
+    actualizar();
+  })();
+</script>
+{% endblock %}

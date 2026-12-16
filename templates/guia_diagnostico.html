@@ -54,7 +54,7 @@
   <section class="gd-card" id="antes" aria-labelledby="t-antes">
     <h2 id="t-antes">Antes de empezar</h2>
     <ul class="mb-2">
-      <li><strong>NIT de la entidad,</strong> sin dígito de verificación. Es el usuario de ingreso; la clave son sus últimos 4 dígitos.</li>
+      <li><strong>NIT de la entidad,</strong> sin dígito de verificación. Es el usuario de ingreso; la clave inicial son sus últimos 4 dígitos.</li>
       <li><strong>Datos del representante legal y del responsable de gestión documental:</strong> nombre, cargo, correo y teléfono. Si la entidad está en el directorio, algunos se cargan solos y puede corregirlos.</li>
       <li><strong>Fechas extremas de los documentos que conserva la entidad:</strong> el año del documento más antiguo y del más reciente.</li>
       <li><strong>Documentos de soporte a la mano:</strong> Política de Gestión Documental, Programa de Gestión Documental (PGD), Tablas de Retención Documental (TRD), plan de capacitación y, si existe, información del sistema de gestión de documentos electrónicos.</li>
@@ -66,7 +66,7 @@
   <section class="gd-card" id="pasos" aria-labelledby="t-pasos">
     <h2 id="t-pasos">Paso a paso</h2>
     <ol class="gd-steps">
-      <li><b>Ingrese con el NIT</b><span>Usuario: NIT. Clave: últimos 4 dígitos. Si varias dependencias comparten el NIT, elija la suya en la lista.</span></li>
+      <li><b>Ingrese con el NIT</b><span>Usuario: NIT. Clave inicial: últimos 4 dígitos. En el primer ingreso, cámbiela por una clave personal y elija tres preguntas de seguridad. Si varias dependencias comparten el NIT, elija la suya en la lista.</span></li>
       <li><b>Revise la identificación</b><span>Confirme los datos de la entidad y del responsable. El nombre y el NIT quedan fijos según el ingreso.</span></li>
       <li><b>Complete la caracterización y los cinco componentes</b><span>Primero la caracterización (C1 a C10) y luego {{ cuestionario.TOTAL_PREGUNTAS }} preguntas. Según la respuesta, aparecen preguntas complementarias y un campo para el enlace de la evidencia.</span></li>
       <li><b>Autorice y envíe</b><span>Marque la autorización de tratamiento de datos y pulse «Guardar diagnóstico». El diagnóstico queda registrado a nombre de la entidad.</span></li>
@@ -100,7 +100,7 @@
     <div class="accordion gd-q" id="acFaq">
       {% set faq = [
         ('f1', '¿Quién debe diligenciar el diagnóstico?', 'El responsable de gestión documental de la entidad, con apoyo de las áreas que tengan la información (planeación, tecnología, talento humano).'),
-        ('f2', '¿Olvidé la clave o la entidad no puede ingresar?', 'La clave son los últimos 4 dígitos del NIT, sin el dígito de verificación. Si la entidad no aparece o el NIT no coincide, escriba a consejodarchivo@medellin.gov.co con el nombre de la entidad y el NIT.'),
+        ('f2', '¿Olvidé la clave o la entidad no puede ingresar?', 'Si la entidad aún no ha ingresado, la clave inicial son los últimos 4 dígitos del NIT, sin el dígito de verificación. Si ya la cambió y no la recuerda, use «¿Olvidó su clave?» en la página de ingreso: responda dos de sus preguntas de seguridad y cree una clave nueva. Si no recuerda las respuestas, o la entidad no aparece o el NIT no coincide, escriba a consejodarchivo@medellin.gov.co con el nombre de la entidad y el NIT.'),
         ('f3', 'Mi entidad comparte NIT con otras dependencias, ¿qué hago?', 'Después de ingresar, elija su dependencia en la lista. Cada dependencia tiene su propio diagnóstico y su propio borrador.'),
         ('f4', '¿Puedo corregir el diagnóstico después de enviarlo?', 'Puede enviar uno nuevo cuando lo necesite; el anterior queda en el historial de la entidad.'),
         ('f5', '¿Cada cuánto se debe diligenciar?', 'Cuando el Consejo lo convoque, y cada vez que la entidad tenga avances importantes que quiera reflejar.'),

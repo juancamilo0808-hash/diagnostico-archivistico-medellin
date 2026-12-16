@@ -31,6 +31,9 @@
     </table></div>
     {% else %}<p class="tp-meta mb-0">No hay solicitudes registradas con el nombre de esta entidad.</p>{% endif %}
   </div>
-  <form method="post" action="{{ url_for('salir_entidad') }}" class="mt-3"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button></form>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if modo_acceso_entidades == 'nit' %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('configurar_clave') }}"><i class="bi bi-key" aria-hidden="true"></i> Cambiar clave y preguntas de seguridad</a>{% endif %}
+    <form method="post" action="{{ url_for('salir_entidad') }}"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button></form>
+  </div>
 </div>
 {% endblock %}
