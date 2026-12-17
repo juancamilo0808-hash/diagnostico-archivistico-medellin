@@ -59,13 +59,13 @@ def just_na(etiqueta='Justificación de N/A'):
 
 
 def sel(id_, etiqueta, opciones, cuando=('si', 'parcial'), otro=None):
-    """Lista desplegable. `otro` es la opción que habilita el campo «¿Cuál?»."""
+    """Lista desplegable. `otro` es la opción que habilita el campo «¿Cuál?» («¿Cuáles?» si la opción es Otros u Otras)."""
     return {'id': id_, 'tipo': 'select', 'etiqueta': etiqueta, 'opciones': opciones, 'cuando': cuando,
             'otro': otro}
 
 
 def multi(id_, etiqueta, opciones, cuando=('si', 'parcial'), otro=None):
-    """Selección múltiple. `otro` es la opción que habilita el campo «¿Cuál?»."""
+    """Selección múltiple. `otro` es la opción que habilita el campo «¿Cuáles?»."""
     return {'id': id_, 'tipo': 'multi', 'etiqueta': etiqueta, 'opciones': opciones,
             'cuando': cuando, 'otro': otro}
 
@@ -945,5 +945,5 @@ def campos_formulario():
                 if h['tipo'] == 'url':
                     campos.append((f"{h['campo']}_nd", f"P{p['n']} · Enlace no disponible"))
                 if h.get('otro'):
-                    campos.append((f"{h['campo']}_otro", f"P{p['n']} · {h['otro']} (¿cuál?)"))
+                    campos.append((f"{h['campo']}_otro", f"P{p['n']} · {h['otro']} ({'¿cuál?' if h['tipo'] == 'select' and h['otro'] not in ('Otros', 'Otras') else '¿cuáles?'})"))
     return campos

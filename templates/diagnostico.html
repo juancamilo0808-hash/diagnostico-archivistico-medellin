@@ -119,11 +119,11 @@
   {%- if h.tipo == 'select' %}
     <label class="form-label" for="{{ h.campo }}">{{ h.etiqueta }}</label>
     <select class="form-select" id="{{ h.campo }}" name="{{ h.campo }}"><option value="">Seleccione</option>{% for o in h.opciones %}<option>{{ o }}</option>{% endfor %}</select>
-    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label" for="{{ h.campo }}_otro">¿Cuál?</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
+    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label" for="{{ h.campo }}_otro">{{ '¿Cuáles?' if h.otro in ('Otros', 'Otras') else '¿Cuál?' }}</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
   {%- elif h.tipo == 'multi' %}
     <fieldset><legend class="form-label">{{ h.etiqueta }} <span class="dq-varias">(puede marcar varias)</span></legend>
     <div class="row g-1">{% for o in h.opciones %}<div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="{{ h.campo }}" value="{{ o }}" id="{{ h.campo }}_{{ loop.index }}"><label class="form-check-label" for="{{ h.campo }}_{{ loop.index }}">{{ o }}</label></div></div>{% endfor %}</div>
-    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label" for="{{ h.campo }}_otro">¿Cuál?</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
+    {%- if h.otro %}<div class="conditional mt-2" data-show="{{ h.campo }}={{ h.otro }}"><label class="form-label" for="{{ h.campo }}_otro">¿Cuáles?</label><input class="form-control" id="{{ h.campo }}_otro" name="{{ h.campo }}_otro" maxlength="250"></div>{% endif %}
     </fieldset>
   {%- elif h.tipo == 'matriz' %}
     <fieldset><legend class="form-label">{{ h.etiqueta }}</legend>
