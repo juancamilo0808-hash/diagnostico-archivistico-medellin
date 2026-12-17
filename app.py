@@ -4435,7 +4435,10 @@ def _migrar_claves_directorio():
     tablas = [(Censo, Censo.codigo_entidad, 'nulo'), (BorradorDiagnostico, BorradorDiagnostico.entidad_clave, 'marca'),
               (AccesoEntidad, AccesoEntidad.entidad_clave, 'marca'), (EntidadAcceso, EntidadAcceso.entidad_clave, 'marca'),
               (AcompanamientoEntidad, AcompanamientoEntidad.entidad_clave, 'marca'),
-              (UbicacionEntidad, UbicacionEntidad.codigo_entidad, 'borrar')]
+              (UbicacionEntidad, UbicacionEntidad.codigo_entidad, 'borrar'),
+              (DirectorioDato, DirectorioDato.entidad_clave, 'borrar'),
+              (DirectorioCambio, DirectorioCambio.entidad_clave, 'marca'),
+              (RecuperacionIntento, RecuperacionIntento.entidad_clave, 'marca')]
     try:
         movidos = 0
         for modelo, col, retirada in tablas:
@@ -4457,6 +4460,11 @@ def _migrar_claves_directorio():
                 else:
                     db.session.execute(tabla.update().where(col == temporal).values({col.name: 'ret:' + vieja[:110]}))
                 movidos += 1
+        # El NIT que la administración guardó en Accesos ya no hace falta si el directorio nuevo trae el mismo.
+        nits_csv = {clave_de_fila(f): nit_base(f.get('NIT')) for f in _leer_directorio_csv()}
+        for acc in EntidadAcceso.query.filter(EntidadAcceso.nit.isnot(None)).all():
+            if nit_base(acc.nit) and nit_base(acc.nit) == nits_csv.get(acc.entidad_clave):
+                acc.nit = None
         db.session.commit()
         app.logger.warning('Directorio %s: %s claves de entidad actualizadas en los registros guardados', datos['id'], movidos)
     except Exception:
