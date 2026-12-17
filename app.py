@@ -4440,6 +4440,12 @@ def correo_configurado():
     return None
 
 
+def permite_mantener_clave_inicial():
+    """Variable MANTENER_CLAVE_INICIAL en Render. Vacía o «si» (predeterminado, etapa de pruebas): en el primer ingreso
+    la entidad puede seguir con la clave inicial. Con «no», debe cambiarla y registrar sus preguntas de seguridad."""
+    return os.environ.get('MANTENER_CLAVE_INICIAL', 'si').strip().lower() not in ('no', '0', 'false')
+
+
 def modo_acceso():
     """Variable ACCESO_ENTIDADES en Render:
     - vacía o «nit» (predeterminado): usuario = NIT de la entidad; clave inicial = últimos 4 dígitos
@@ -4515,7 +4521,8 @@ def entidad_en_sesion():
 
 @app.context_processor
 def inyectar_entidad():
-    return {'entidad_sesion': session.get('entidad'), 'modo_acceso_entidades': modo_acceso()}
+    return {'entidad_sesion': session.get('entidad'), 'modo_acceso_entidades': modo_acceso(),
+            'mantener_clave_inicial': permite_mantener_clave_inicial()}
 
 
 def _iniciar_sesion_entidad(correo, clave, nombre):
@@ -4673,6 +4680,12 @@ def configurar_clave():
     nombre = pendiente['nombre'] if obligatorio else entidad['nombre']
     base = pendiente['usuario'] if obligatorio else (entidad.get('usuario') or '')
     elegidas = [request.form.get(f'pregunta_{i}', '') for i in (1, 2, 3)]
+    if request.method == 'POST' and request.form.get('accion') == 'mantener' and obligatorio and permite_mantener_clave_inicial():
+        session.pop('configurar', None)
+        _registrar_ingreso_nit(clave_ent, nombre, base)
+        flash(f'Ingresó como {nombre} con la clave inicial. Puede cambiarla y registrar sus preguntas de seguridad '
+              'cuando quiera, desde Mi entidad.', 'success')
+        return redirect(siguiente)
     if request.method == 'POST':
         acc = db.session.get(EntidadAcceso, clave_ent)
         respuestas = [request.form.get(f'respuesta_{i}', '') for i in (1, 2, 3)]

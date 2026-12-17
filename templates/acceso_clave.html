@@ -4,12 +4,22 @@
 <section class="tp-hero"><div class="container">
   <div class="k">Consejo Distrital de Archivos de Medellín</div>
   <h1>Clave y preguntas de seguridad</h1>
-  {% if obligatorio %}<p>Es el primer ingreso de <strong>{{ nombre }}</strong>: cambie la clave inicial por una clave personal y elija tres preguntas de seguridad: si olvida la clave, le pediremos responder dos de ellas.</p>
+  {% if obligatorio and mantener_clave_inicial %}<p><strong>{{ nombre }}</strong> ingresa con la clave inicial. Le recomendamos cambiarla por una clave personal y elegir tres preguntas de seguridad: si olvida la clave, le pediremos responder dos de ellas. Por ahora también puede mantener la clave actual.</p>
+  {% elif obligatorio %}<p>Es el primer ingreso de <strong>{{ nombre }}</strong>: cambie la clave inicial por una clave personal y elija tres preguntas de seguridad: si olvida la clave, le pediremos responder dos de ellas.</p>
   {% else %}<p>Cambie la clave de <strong>{{ nombre }}</strong> y sus preguntas de seguridad.</p>{% endif %}
 </div></section>
 <div class="container tp-wrap">
   <div class="row justify-content-center"><div class="col-lg-7 col-md-9">
     <div class="tp-card p-4">
+      {% if obligatorio and mantener_clave_inicial %}
+      <div class="alert alert-light border d-flex flex-column flex-sm-row align-items-sm-center gap-2 mb-4">
+        <div class="small flex-grow-1"><strong>¿Prefiere seguir con la clave inicial por ahora?</strong><br>Seguirá ingresando con los últimos 4 dígitos del NIT. Puede cambiarla más adelante desde Mi entidad.</div>
+        <form method="post" class="flex-shrink-0">
+          <input type="hidden" name="accion" value="mantener"><input type="hidden" name="next" value="{{ siguiente }}">
+          <button class="btn btn-outline-primary btn-sm" type="submit">Mantener la clave y continuar</button>
+        </form>
+      </div>
+      {% endif %}
       <form method="post" autocomplete="off" id="formClave">
         <input type="hidden" name="next" value="{{ siguiente }}">
         {% if not obligatorio %}
@@ -40,7 +50,7 @@
         <div class="alert alert-light border small mb-3"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>La clave y las respuestas se guardan cifradas: ni el Consejo puede consultarlas. Si cambia la persona responsable, entregue la clave en el empalme; si nadie la recuerda, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a> para volver a la clave inicial.</div>
         <button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ 'Guardar y continuar' if obligatorio else 'Guardar cambios' }}</button>
       </form>
-      {% if obligatorio %}<p class="small text-secondary mt-3 mb-0">Hasta que guarde la clave y las preguntas, la sesión de la entidad no queda abierta.</p>
+      {% if obligatorio %}<p class="small text-secondary mt-3 mb-0">{{ 'Si prefiere, puede seguir con la clave inicial usando el botón de arriba.' if mantener_clave_inicial else 'Hasta que guarde la clave y las preguntas, la sesión de la entidad no queda abierta.' }}</p>
       {% else %}<p class="mt-3 mb-0"><a class="small" href="{{ url_for('mi_entidad') }}">Volver a Mi entidad</a></p>{% endif %}
     </div>
   </div></div>

@@ -44,7 +44,7 @@
       {% else %}
       <div class="ad-card p-4"><h2 class="h6 fw-bold">Cómo ingresan las entidades</h2>
         <p class="small mb-2">Usuario: el NIT sin dígito de verificación. Clave inicial: los últimos 4 dígitos del NIT.</p>
-        <p class="small mb-2">En el primer ingreso, la entidad cambia la clave inicial por una clave personal y elige tres preguntas de seguridad. Si olvida la clave, en «¿Olvidó su clave?» responde dos de ellas, elegidas al azar, y crea una nueva. La clave y las respuestas se guardan cifradas (hash con sal); nadie puede consultarlas.</p>
+        <p class="small mb-2">En el primer ingreso, la entidad {{ 'puede cambiar la clave inicial por una clave personal y elegir' if mantener_clave_inicial else 'cambia la clave inicial por una clave personal y elige' }} tres preguntas de seguridad{{ '; por ahora también puede mantener la clave inicial (variable MANTENER_CLAVE_INICIAL en Render; con «no», el cambio es obligatorio)' if mantener_clave_inicial }}. Si olvida la clave, en «¿Olvidó su clave?» responde dos de ellas, elegidas al azar, y crea una nueva. La clave y las respuestas se guardan cifradas (hash con sal); nadie puede consultarlas.</p>
         <p class="small mb-2">Tras 5 intentos fallidos el ingreso se bloquea 15 minutos; puede quitar el bloqueo desde esta tabla. Tras 3 respuestas incorrectas, la recuperación se bloquea 30 minutos.</p>
         <p class="small mb-2">Si la entidad no recuerda las respuestas (por ejemplo, cambió el responsable), use «Volver a la clave inicial»: en el siguiente ingreso deberá crear una clave nueva y registrar sus preguntas.</p>
         <p class="small mb-0">Las entidades sin NIT registrado aparecen primero: escriba su NIT para que puedan ingresar.</p></div>

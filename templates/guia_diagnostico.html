@@ -66,7 +66,7 @@
   <section class="gd-card" id="pasos" aria-labelledby="t-pasos">
     <h2 id="t-pasos">Paso a paso</h2>
     <ol class="gd-steps">
-      <li><b>Ingrese con el NIT</b><span>Usuario: NIT. Clave inicial: últimos 4 dígitos. En el primer ingreso, cámbiela por una clave personal y elija tres preguntas de seguridad. Si varias dependencias comparten el NIT, elija la suya en la lista.</span></li>
+      <li><b>Ingrese con el NIT</b><span>Usuario: NIT. Clave inicial: últimos 4 dígitos. En el primer ingreso, {{ 'puede cambiarla' if mantener_clave_inicial else 'cámbiela' }} por una clave personal y elija tres preguntas de seguridad. Si varias dependencias comparten el NIT, elija la suya en la lista.</span></li>
       <li><b>Revise la identificación</b><span>Confirme los datos de la entidad y del responsable. El nombre y el NIT quedan fijos según el ingreso.</span></li>
       <li><b>Complete la caracterización y los cinco componentes</b><span>Primero la caracterización (C1 a C10) y luego {{ cuestionario.TOTAL_PREGUNTAS }} preguntas. Según la respuesta, aparecen preguntas complementarias y un campo para el enlace de la evidencia.</span></li>
       <li><b>Autorice y envíe</b><span>Marque la autorización de tratamiento de datos y pulse «Guardar diagnóstico». El diagnóstico queda registrado a nombre de la entidad.</span></li>

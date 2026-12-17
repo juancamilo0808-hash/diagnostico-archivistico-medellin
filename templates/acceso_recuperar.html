@@ -50,7 +50,7 @@
           <div class="form-text" id="usuarioAyuda">Sin dígito de verificación, sin puntos ni guiones.</div>
           <button class="btn btn-primary w-100 mt-3" type="submit">Continuar</button>
         </form>
-        <p class="small text-secondary mt-3 mb-0">Si es el primer ingreso de la entidad, no necesita recuperar la clave: use la clave inicial (los últimos 4 dígitos del NIT). Si no recuerda las respuestas, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>.</p>
+        <p class="small text-secondary mt-3 mb-0">Si la entidad no ha cambiado la clave inicial, no necesita recuperarla: son los últimos 4 dígitos del NIT. Si no recuerda las respuestas, escriba a <a href="mailto:consejodarchivo@medellin.gov.co">consejodarchivo@medellin.gov.co</a>.</p>
       {% endif %}
       <p class="mt-3 mb-0"><a class="small" href="{{ url_for('acceso_entidad', next=siguiente) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al ingreso</a></p>
     </div>
