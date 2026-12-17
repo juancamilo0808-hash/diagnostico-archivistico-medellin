@@ -946,7 +946,7 @@ def censo():
             'responsable_correo': correo,
         })
         # Con ingreso por NIT, el diagnóstico queda asociado a la entidad de la sesión; si la entidad corrigió
-        # con el lápiz su nombre o su NIT, la corrección se guarda aparte para actualizar el directorio.
+        # su nombre o su NIT, la corrección se guarda aparte para actualizar el directorio.
         if entidad and nombre_form and clave_entidad(nombre_form) != clave_entidad(nombre):
             respuestas['nombre_reportado'] = nombre_form[:250]
         if entidad and nit_form and re.sub(r'\D', '', nit_form) != re.sub(r'\D', '', nit_entidad):
