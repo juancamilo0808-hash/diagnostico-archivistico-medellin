@@ -231,7 +231,7 @@
         <div class="col-12"><label class="form-label" for="fechas_observaciones">Observaciones</label><textarea class="form-control" id="fechas_observaciones" name="fechas_observaciones" rows="2" maxlength="500"></textarea></div>
       </div>
       <div id="alerta1911" class="alert alert-info small mt-3 mb-0" role="status" hidden><i class="bi bi-bank me-1" aria-hidden="true"></i>La entidad conserva documentos anteriores a 1911. Quedan marcados para revisar su posible interés patrimonial (BIC-CDA). La antigüedad por sí sola no determina la declaratoria. <a href="{{ url_for('patrimonio_documental') }}" target="_blank" rel="noopener">¿Qué es un BIC-CDA?</a></div>
-      <small class="text-muted d-block mt-3">{% if entidad_directorio %}Los datos con <i class="bi bi-pencil" aria-label="lápiz"></i> vienen del directorio del Consejo. Todos los campos se pueden modificar: si alguno está mal o desactualizado, corríjalo escribiendo directamente o con el lápiz, y el Consejo actualizará el directorio.{% else %}Escriba el nombre de la entidad y selecciónela de la lista para cargar sus datos del directorio. Los datos cargados quedan con un lápiz. Todos los campos se pueden modificar: si alguno está mal o desactualizado, corríjalo.{% endif %}</small>
+      <small class="text-muted d-block mt-3">{% if entidad_directorio %}Los datos con <i class="bi bi-pencil" aria-label="lápiz"></i> vienen del directorio del Consejo. Todos los campos se pueden modificar: si alguno está mal, desactualizado o vacío, corríjalo escribiendo directamente o con el lápiz. Al guardar el diagnóstico, los datos corregidos quedan actualizados en el directorio (el NIT lo corrige el Consejo).{% else %}Escriba el nombre de la entidad y selecciónela de la lista para cargar sus datos del directorio. Los datos cargados quedan con un lápiz. Todos los campos se pueden modificar: si alguno está mal o desactualizado, corríjalo.{% endif %}</small>
     </div></section>
     </div>
 
@@ -348,7 +348,7 @@
   const nitCampo=document.getElementById('nit_entidad'); if(nitCampo&&ENTIDAD_SESION['NIT']){if(!nitCampo.value.trim())nitCampo.value=ENTIDAD_SESION['NIT'];nitCampo.dataset.dir=ENTIDAD_SESION['NIT'];}
   ponerLapiz(name); ponerLapiz(nitCampo);
   const ayuda=document.createElement('div'); ayuda.id='entidadSesionAyuda'; ayuda.className='form-text';
-  ayuda.textContent='Datos de su entidad según el directorio. Si alguno está mal o desactualizado, corríjalo: puede escribir directamente o usar el lápiz.'; name.parentNode.after(ayuda);
+  ayuda.textContent='Datos de su entidad según el directorio. Si alguno está mal o desactualizado, corríjalo: al guardar el diagnóstico se actualiza el directorio.'; name.parentNode.after(ayuda);
  }
 
  /* ===== 2. Navegación por secciones =====

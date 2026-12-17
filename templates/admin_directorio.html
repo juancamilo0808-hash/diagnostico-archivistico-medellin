@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Directorio de entidades · Administración{% endblock %}
+{% block content %}
+<style>
+  .ad-hero { background: linear-gradient(125deg,#062d4e,#0b527c 68%,#167d91); color:#fff; border-radius:22px; padding:26px 30px; }
+  .ad-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
+  .ad-card { background:#fff; border:1px solid #e4ebf1; border-radius:16px; }
+  .dir-val { min-width: 12rem; max-width: 24rem; overflow-wrap: break-word; }
+  .dir-ent { min-width: 14rem; }
+</style>
+<div class="container-fluid px-lg-5 py-4">
+  <section class="ad-hero mb-4 d-flex justify-content-between flex-wrap gap-3 align-items-center">
+    <div><div class="k">ADMINISTRACIÓN · DIRECTORIO</div><h1 class="h3 fw-bold mb-1">Directorio de entidades</h1>
+      <p class="mb-0 opacity-75">{{ actualizadas }} de {{ total_entidades }} entidades han actualizado datos del directorio.</p></div>
+    <a class="btn btn-light fw-semibold" href="{{ url_for('admin_directorio_excel') }}"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Descargar directorio (Excel)</a>
+  </section>
+  {% from '_admin_nav.html' import admin_nav %}
+  {% call admin_nav('directorio') %}{% endcall %}
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="ad-card p-4"><h2 class="h6 fw-bold">Cómo se actualiza</h2>
+        <p class="small mb-2">Cuando una entidad guarda su diagnóstico, los datos de la caracterización que corrigió o completó reemplazan los del directorio: nombre, código SIGEP, dirección, sitio web, representante legal y su correo, y responsable de gestión documental (nombre, cargo, correo y teléfono).</p>
+        <p class="small mb-2">El NIT no cambia así, porque es el usuario de ingreso: se corrige en <a href="{{ url_for('admin_accesos') }}">Accesos</a>.</p>
+        <p class="small mb-2">Si un cambio no corresponde, use «Deshacer»: el directorio vuelve al dato anterior. Solo se puede deshacer el cambio más reciente de cada dato.</p>
+        <p class="small mb-0">El Excel trae el directorio vigente (los datos actualizados por las entidades, en amarillo) y el historial de cambios.</p></div>
+    </div>
+    <div class="col-12">
+      <div class="ad-card p-0"><div class="p-3 pb-0"><h2 class="h6 fw-bold mb-1">Cambios al directorio</h2>
+        <p class="small text-secondary mb-2">Últimos 300, con fecha y hora de Colombia.</p></div>
+        <div class="table-responsive"><table class="table table-sm small mb-0 align-top">
+          <caption class="visually-hidden">Cambios al directorio de entidades</caption>
+          <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Entidad</th><th scope="col">Dato</th><th scope="col">Antes</th><th scope="col">Ahora</th><th scope="col">Origen</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead>
+          <tbody>{% for x in cambios %}{% set c = x.c %}
+            <tr{% if c.revertido %} class="text-secondary"{% endif %}><td class="text-nowrap">{{ c.fecha|hora_col('%d/%m/%Y %I:%M %p') }}</td><td class="dir-ent">{{ x.entidad }}</td><td>{{ c.campo }}</td>
+              <td class="dir-val">{{ c.anterior or '—' }}</td><td class="dir-val">{% if c.revertido and c.origen != 'Deshecho por administración' %}<s>{{ c.nuevo }}</s>{% else %}{{ c.nuevo or '—' }}{% endif %}</td>
+              <td>{{ c.origen }}{% if c.censo_id %} <a href="{{ url_for('ficha_diagnostico', censo_id=c.censo_id) }}">(diagnóstico {{ c.censo_id }})</a>{% endif %}</td>
+              <td>{% if x.puede_deshacer %}<form method="post"><input type="hidden" name="accion" value="deshacer"><input type="hidden" name="cambio" value="{{ c.id }}"><button class="btn btn-sm btn-link text-danger p-0" type="submit">Deshacer</button></form>{% endif %}</td></tr>
+          {% else %}<tr><td colspan="7" class="text-secondary">Aún no hay cambios: aparecerán cuando las entidades guarden sus diagnósticos con datos corregidos.</td></tr>{% endfor %}</tbody>
+        </table></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -12,6 +12,7 @@
       </ul>
     </div>
     <a href="{{ url_for('admin_solicitudes') }}" {% if activa=='solicitudes' %}aria-current="page"{% endif %}>Solicitudes</a>
+    <a href="{{ url_for('admin_directorio') }}" {% if activa=='directorio' %}aria-current="page"{% endif %}>Directorio</a>
     <a href="{{ url_for('admin_accesos') }}" {% if activa=='accesos' %}aria-current="page"{% endif %}>Accesos</a>
   </div>
   <div class="adm-nav-acciones">{{ caller() if caller is defined else '' }}</div>

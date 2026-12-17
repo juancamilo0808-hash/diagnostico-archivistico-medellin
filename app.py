@@ -661,19 +661,80 @@ def _leer_directorio_csv():
 
 
 def obtener_directorio():
-    """Directorio del CSV con el NIT que el administrador registre en la base de datos."""
+    """Directorio del CSV con el NIT que el administrador registre y los datos que cada entidad actualizó al
+    guardar su diagnóstico (tabla directorio_dato)."""
     filas = _leer_directorio_csv()
     try:
         nits = {e.entidad_clave: e.nit for e in EntidadAcceso.query.filter(EntidadAcceso.nit.isnot(None)).all()}
+        datos = {}
+        for d in DirectorioDato.query.all():
+            datos.setdefault(d.entidad_clave, {})[d.campo] = d.valor
     except Exception:
         db.session.rollback()
-        nits = {}
+        nits, datos = {}, {}
     for fila in filas:
+        clave = clave_de_fila(fila)
         fila.setdefault('NIT', '')
-        nit = nits.get(clave_de_fila(fila))
+        nit = nits.get(clave)
         if nit:
             fila['NIT'] = nit
+        for campo, valor in datos.get(clave, {}).items():
+            if valor is not None:
+                fila[campo] = valor
     return filas
+
+
+class DirectorioDato(db.Model):
+    """Dato del directorio actualizado por la entidad al guardar su diagnóstico. Reemplaza el del CSV."""
+    __tablename__ = 'directorio_dato'
+    entidad_clave = db.Column(db.String(120), primary_key=True)
+    campo = db.Column(db.String(80), primary_key=True)
+    valor = db.Column(db.Text)
+    actualizado = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class DirectorioCambio(db.Model):
+    """Historial de cambios al directorio: qué dato, valor anterior, valor nuevo, cuándo y desde qué diagnóstico."""
+    __tablename__ = 'directorio_cambio'
+    id = db.Column(db.Integer, primary_key=True)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    entidad_clave = db.Column(db.String(120), index=True)
+    campo = db.Column(db.String(80))
+    anterior = db.Column(db.Text)
+    nuevo = db.Column(db.Text)
+    censo_id = db.Column(db.Integer)
+    origen = db.Column(db.String(60))
+    revertido = db.Column(db.Boolean, default=False)
+
+
+# Campos de la caracterización que actualizan el directorio cuando la entidad los corrige. El NIT no está: es el
+# usuario de ingreso y lo corrige la administración en Accesos.
+DIRECTORIO_DESDE_FORMULARIO = {
+    'nombre_entidad': 'Entidad', 'codigo_sigep': 'Código SIGEP', 'direccion_entidad': 'Dirección',
+    'sitio_web': 'Sitio web / fuente', 'rep_nombre': 'Gerente/Director de la entidad',
+    'rep_correo': 'Contacto Gerente/Director', 'responsable_nombre': 'Responsable de gestión documental',
+    'responsable_cargo': 'Cargo Responsable GD', 'responsable_correo': 'Correo Responsable GD',
+    'telefono_responsable': 'Teléfono Responsable GD',
+}
+
+
+def _cambios_directorio(fila, formulario):
+    """[(columna, valor actual, valor nuevo)] de los datos que la entidad corrigió o completó en la caracterización."""
+    corregidos = set((formulario.get('campos_corregidos') or '').split(','))
+    cambios = []
+    for campo_form, columna in DIRECTORIO_DESDE_FORMULARIO.items():
+        if columna == 'Correo Responsable GD' and modo_acceso() in ('correo', 'prueba'):
+            continue  # en esos modos el correo es el usuario de ingreso
+        if columna == 'Entidad' and not str(fila.get('Código', '')).strip():
+            continue  # sin código, el nombre identifica a la entidad
+        nuevo = re.sub(r'\s+', ' ', formulario.get(campo_form) or '').strip()[:300]
+        actual = (fila.get(columna) or '').strip()
+        if not nuevo or (actual and campo_form not in corregidos):
+            continue
+        if normalizar_texto(nuevo) == normalizar_texto(actual):
+            continue
+        cambios.append((columna, actual, nuevo))
+    return cambios
 
 
 def buscar_entidades_directorio(termino):
@@ -902,11 +963,17 @@ def censo():
         nombre = request.form.get('nombre_entidad', '').strip()
         nombre_form, nit_form = nombre, request.form.get('nit_entidad', '').strip()
         codigo_enviado = request.form.get('codigo_entidad', '').strip()
+        cambios_directorio = []
+        fila_sesion = {}
         if entidad:
             # Con ingreso por código, la entidad la define la sesión y no el formulario.
             fila_sesion = fila_por_clave(entidad['clave']) or {}
             nombre = fila_sesion.get('Entidad') or entidad['nombre']
             codigo_enviado = str(fila_sesion.get('Código', '')).strip()
+            # Los datos que la entidad corrigió o completó actualizan el directorio al guardar.
+            if fila_sesion:
+                cambios_directorio = _cambios_directorio(fila_sesion, request.form)
+                nombre = next((nuevo for columna, _, nuevo in cambios_directorio if columna == 'Entidad'), nombre)
         nit_entidad = request.form.get('nit_entidad', '').strip()
         if entidad and (fila_por_clave(entidad['clave']) or {}).get('NIT'):
             nit_entidad = fila_por_clave(entidad['clave'])['NIT']
@@ -915,7 +982,9 @@ def censo():
                             if str(fila.get('Código', '')).strip() == codigo_enviado), None)
         fila_nombre = next((fila for fila in filas_directorio
                             if clave_entidad(fila.get('Entidad', '')) == clave_entidad(nombre)), None)
-        if fila_codigo and clave_entidad(fila_codigo.get('Entidad', '')) == clave_entidad(nombre):
+        if entidad and str(fila_sesion.get('Código', '')).strip():
+            fila_vinculo = fila_sesion
+        elif fila_codigo and clave_entidad(fila_codigo.get('Entidad', '')) == clave_entidad(nombre):
             fila_vinculo = fila_codigo
         else:
             fila_vinculo = fila_nombre
@@ -944,6 +1013,7 @@ def censo():
             'correcciones_directorio': ', '.join(CAMPOS_CORREGIBLES[c] for c in request.form.get('campos_corregidos', '').split(',')
                                                  if c in CAMPOS_CORREGIBLES),
             'responsable_correo': correo,
+            'directorio_actualizado': ', '.join(columna for columna, _, _ in cambios_directorio),
         })
         # Con ingreso por NIT, el diagnóstico queda asociado a la entidad de la sesión; si la entidad corrigió
         # su nombre o su NIT, la corrección se guarda aparte para actualizar el directorio.
@@ -976,6 +1046,14 @@ def censo():
                 borrador = db.session.get(BorradorDiagnostico, codigo_borrador)
                 if borrador is not None and borrador.estado == 'finalizado':
                     borrador.censo_id = r.id
+            for columna, anterior, nuevo in cambios_directorio:
+                dato = db.session.get(DirectorioDato, (entidad['clave'], columna))
+                if dato is None:
+                    dato = DirectorioDato(entidad_clave=entidad['clave'], campo=columna)
+                    db.session.add(dato)
+                dato.valor, dato.actualizado = nuevo, datetime.utcnow()
+                db.session.add(DirectorioCambio(entidad_clave=entidad['clave'], campo=columna, anterior=anterior,
+                                                nuevo=nuevo, censo_id=r.id, origen='Diagnóstico de la entidad'))
             db.session.commit()
             session['mis_diagnosticos'] = (session.get('mis_diagnosticos', []) + [r.id])[-10:]
             flash('Diagnóstico guardado correctamente.', 'success')
@@ -2357,7 +2435,8 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
     ]
     caracterizacion = [(f'C{i}. {t}', v, det) for i, (t, v, det) in enumerate(datos, start=1)] + [
         ('Datos corregidos frente al directorio', _ficha_valor(r, 'correcciones_directorio'),
-         [('Nombre que reporta la entidad', _ficha_valor(r, 'nombre_reportado')), ('NIT que reporta la entidad', _ficha_valor(r, 'nit_reportado'))]),
+         [('Datos actualizados en el directorio', _ficha_valor(r, 'directorio_actualizado')),
+          ('Nombre que reporta la entidad', _ficha_valor(r, 'nombre_reportado')), ('NIT que reporta la entidad', _ficha_valor(r, 'nit_reportado'))]),
     ]
     secciones = [{'clave': 'identificacion', 'letra': 'C', 'nombre': 'Identificación y caracterización institucional',
              'componente': None, 'puntaje': None, 'anterior': None, 'cambio': None, 'extra': None,
@@ -4864,6 +4943,100 @@ def mi_entidad():
                    if clave_entidad(s.entidad or '') == clave_entidad(entidad['nombre'])]
     return render_template('mi_entidad.html', entidad=entidad, diagnosticos=_diagnosticos_de(entidad),
                            solicitudes=solicitudes)
+
+
+def _ultimos_cambios_directorio():
+    """Id del último cambio vigente de cada dato (entidad, campo): solo ese se puede deshacer."""
+    ultimos = {}
+    for c in DirectorioCambio.query.order_by(DirectorioCambio.id).all():
+        ultimos[(c.entidad_clave, c.campo)] = c.id
+    return set(ultimos.values())
+
+
+@app.route('/admin/directorio', methods=['GET', 'POST'])
+@admin_required
+def admin_directorio():
+    if request.method == 'POST' and request.form.get('accion') == 'deshacer':
+        cambio = db.session.get(DirectorioCambio, request.form.get('cambio', type=int) or 0)
+        if cambio is None or cambio.revertido or cambio.id not in _ultimos_cambios_directorio():
+            flash('Ese cambio ya no se puede deshacer: hay uno más reciente del mismo dato.', 'warning')
+        else:
+            original = next((f.get(cambio.campo, '') for f in _leer_directorio_csv() if clave_de_fila(f) == cambio.entidad_clave), '')
+            dato = db.session.get(DirectorioDato, (cambio.entidad_clave, cambio.campo))
+            if (cambio.anterior or '').strip() == (original or '').strip():
+                if dato is not None:
+                    db.session.delete(dato)
+            else:
+                if dato is None:
+                    dato = DirectorioDato(entidad_clave=cambio.entidad_clave, campo=cambio.campo)
+                    db.session.add(dato)
+                dato.valor, dato.actualizado = cambio.anterior, datetime.utcnow()
+            cambio.revertido = True
+            db.session.add(DirectorioCambio(entidad_clave=cambio.entidad_clave, campo=cambio.campo, anterior=cambio.nuevo,
+                                            nuevo=cambio.anterior, origen='Deshecho por administración', revertido=True))
+            db.session.commit()
+            flash('Se restableció el dato anterior en el directorio.', 'success')
+        return redirect(url_for('admin_directorio'))
+    nombres = {clave_de_fila(f): f.get('Entidad', '') for f in obtener_directorio()}
+    vigentes = _ultimos_cambios_directorio()
+    cambios = [{'c': c, 'entidad': nombres.get(c.entidad_clave, c.entidad_clave), 'puede_deshacer': c.id in vigentes and not c.revertido}
+               for c in DirectorioCambio.query.order_by(DirectorioCambio.id.desc()).limit(300).all()]
+    return render_template('admin_directorio.html', cambios=cambios, total_entidades=len(nombres),
+                           actualizadas=len({c.entidad_clave for c in DirectorioDato.query.all()}))
+
+
+@app.route('/admin/directorio.xlsx')
+@admin_required
+def admin_directorio_excel():
+    """Directorio vigente (CSV, NIT de Accesos y datos actualizados por las entidades) y su historial de cambios."""
+    filas = obtener_directorio()
+    columnas = list(dict.fromkeys(c for f in _leer_directorio_csv()[:1] for c in f)) or ['Código', 'Entidad', 'NIT']
+    actualizados = {}
+    for d in DirectorioDato.query.all():
+        actualizados.setdefault(d.entidad_clave, {})[d.campo] = d.actualizado
+    encabezado = Font(bold=True, color='FFFFFF')
+    fondo = PatternFill('solid', fgColor='0B2D50')
+    marcado = PatternFill('solid', fgColor='FFF2CC')
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = 'Directorio'
+    hoja.append(columnas + ['Actualizado por la entidad'])
+    for fila in filas:
+        clave = clave_de_fila(fila)
+        cambios = actualizados.get(clave, {})
+        ultima = max(cambios.values()) if cambios else None
+        hoja.append([fila.get(c, '') for c in columnas] + [hora_colombia(ultima, '%d/%m/%Y %I:%M %p') if ultima else ''])
+        for i, c in enumerate(columnas, start=1):
+            if c in cambios:
+                hoja.cell(row=hoja.max_row, column=i).fill = marcado
+    hist = libro.create_sheet('Cambios')
+    hist.append(['Fecha y hora (Colombia)', 'Código', 'Entidad', 'Dato', 'Valor anterior', 'Valor nuevo', 'Origen', 'Diagnóstico N.°'])
+    nombres = {clave_de_fila(f): f.get('Entidad', '') for f in filas}
+    for c in DirectorioCambio.query.order_by(DirectorioCambio.id).all():
+        hist.append([hora_colombia(c.fecha, '%d/%m/%Y %I:%M %p') if c.fecha else '', c.entidad_clave, nombres.get(c.entidad_clave, ''),
+                     c.campo, c.anterior or '', c.nuevo or '', c.origen or '', c.censo_id or ''])
+    nota = libro.create_sheet('Notas')
+    for linea in ['Directorio de entidades del Consejo Distrital de Archivos de Medellín.',
+                  f'Generado el {hora_colombia(datetime.utcnow(), "%d/%m/%Y %I:%M %p")} (hora de Colombia).',
+                  'Las celdas en amarillo son datos que la entidad actualizó al guardar su diagnóstico.',
+                  'El NIT corresponde al registrado en Administración > Accesos cuando existe; si no, al del directorio base.',
+                  'La hoja «Cambios» muestra el historial: valor anterior, valor nuevo, fecha y origen.']:
+        nota.append([linea])
+    for ws in (hoja, hist):
+        for celda in ws[1]:
+            celda.font, celda.fill = encabezado, fondo
+            celda.alignment = Alignment(vertical='center', wrap_text=True)
+        ws.freeze_panes = 'A2'
+        ws.auto_filter.ref = ws.dimensions
+        for i, col in enumerate(ws.iter_cols(min_row=1, max_row=min(ws.max_row, 200)), start=1):
+            ancho = max((len(str(c.value or '')) for c in col), default=10)
+            ws.column_dimensions[get_column_letter(i)].width = min(max(12, ancho + 2), 45)
+    nota.column_dimensions['A'].width = 110
+    salida = BytesIO()
+    libro.save(salida)
+    salida.seek(0)
+    return send_file(salida, as_attachment=True, download_name=f'Directorio_entidades_CDA_{hora_colombia(datetime.utcnow(), "%Y-%m-%d")}.xlsx',
+                     mimetype=XLSX_MIME)
 
 
 @app.route('/admin/accesos', methods=['GET', 'POST'])
