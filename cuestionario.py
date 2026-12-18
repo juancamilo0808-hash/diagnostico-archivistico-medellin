@@ -760,7 +760,7 @@ COMPONENTES = [
                                                                         'Contratación externa por prestación de servicios',
                                                                         'Personal técnico de archivo general sin especialización',
                                                                         'No cuenta con personal asignado']),
-                            texto('perfiles', 'Precise los perfiles: conservación, restauración, archivística histórica o paleografía')]),
+                            multi('perfiles', 'Precise los perfiles', ['Conservación', 'Restauración', 'Archivística histórica', 'Paleografía'])]),
             pregunta(96, '¿La entidad ha identificado e inventariado los fondos o documentos de especial valor histórico, cultural, social, '
                          'científico, de Derechos Humanos (DDHH), Derecho Internacional Humanitario (DIH) o de conservación permanente, '
                          'bajo su custodia, control o responsabilidad?', SNP,
@@ -778,7 +778,8 @@ COMPONENTES = [
                      'Inventarios normalizados, guías, catálogos, instrumentos descriptivos.',
                      'Organización y descripción de acervos patrimoniales o BIC-CDA',
                      hijas=[sel('cobertura', 'Cobertura de descripción', ['Total', 'Parcialmente', 'Iniciado', 'Solo FUID ordinario o sin inventariar']),
-                            texto('estandares', 'Indique los estándares utilizados, cuando aplique: ISAD(G), ISDIAH, ISAAR(CPF) u otros'),
+                            multi('estandares', 'Indique los estándares utilizados, cuando aplique', ['ISAD(G)', 'ISDIAH', 'ISAAR(CPF)', 'Otros'],
+                                  otro='Otros'),
                             just_na()]),
             pregunta(99, '¿La entidad aplica acciones periódicas de conservación preventiva, restauración o intervención técnica sobre sus '
                          'acervos patrimoniales o BIC-CDA?', SNP,
