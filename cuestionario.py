@@ -245,6 +245,8 @@ COMPONENTES = [
                          'de medición y evaluación previstas?',
                      [('si', 'Sí, y cuenta con las evidencias'), ('parcial', 'Parcialmente, y cuenta con las evidencias'), NO],
                      'Informes de seguimiento y control.', 'Seguimiento y control al Diagnóstico Integral de Archivos',
+                     hijas=[url('Enlace (URL) donde se pueden consultar los informes de seguimiento y control del Diagnóstico '
+                                'Integral de Archivos')],
                      tipo='unica', informativa=True),
          ]},
         {'nombre': 'Política institucional de gestión documental',
@@ -262,7 +264,9 @@ COMPONENTES = [
                                    'Gestión del conocimiento', 'Otra'], otro='Otra')]),
             pregunta(15, '¿La entidad evalúa los resultados de la Política de Gestión Documental y utiliza sus hallazgos para formular '
                          'y establecer acciones de mejora institucional?', SN,
-                     'Indicadores, actas, responsables, informes de seguimiento.', 'Evaluación de la política y acciones de mejora'),
+                     'Indicadores, actas, responsables, informes de seguimiento.', 'Evaluación de la política y acciones de mejora',
+                     hijas=[url('Enlace (URL) donde se pueden consultar los indicadores, actas o informes de seguimiento de la '
+                                'evaluación de la política', ('si',))]),
          ]},
         {'nombre': 'Programa de Gestión Documental (PGD)',
          'preguntas': [
@@ -290,7 +294,9 @@ COMPONENTES = [
                      # igual que en la pregunta 20: se muestra con cualquier respuesta.
                      hijas=[sel('estado', 'Estado del SIC', ESTADOS_SIC, ('no', 'si', 'parcial')),
                             sel('planes', 'Indique cuál de los dos planes tiene e implementa',
-                                ['Plan de Conservación Documental', 'Plan de Preservación Digital a Largo Plazo'], ('parcial',))]),
+                                ['Plan de Conservación Documental', 'Plan de Preservación Digital a Largo Plazo'], ('parcial',)),
+                            url('Enlace (URL) donde se puede consultar el Sistema Integrado de Conservación (SIC) y los registros '
+                                'de su implementación')]),
             pregunta(19, '¿La entidad tiene publicado el SIC en su sitio web oficial en la sección de “Transparencia y acceso a información pública”?', SN,
                      'Enlace de la página web donde se encuentra publicado.', 'SIC publicado en la sección de transparencia',
                      hijas=[url('Enlace (URL) de la página web donde se encuentra publicado el SIC', ('si',))]),
@@ -342,7 +348,7 @@ COMPONENTES = [
                      'Vínculo del instrumento.', 'Mapas de procesos, flujos documentales y funciones',
                      hijas=[url(URL_INSTRUMENTO)]),
             pregunta(27, '¿La entidad tiene Fondo Documental Acumulado – FDA?', [SI, NO], None, 'Fondo Documental Acumulado (FDA)',
-                     informativa=True, hijas=[texto('metros', 'Cantidad de metros lineales', ('si', 'no'), 50)]),
+                     informativa=True, hijas=[texto('metros', 'Cantidad de metros lineales', ('si',), 50)]),
             informativa_multi(28, '¿Qué acciones realizó la entidad para organizar el Fondo Documental Acumulado – FDA durante la vigencia evaluada?',
                               ['Elaboró el inventario del Fondo Documental Acumulado',
                                'Elaboró y aprobó las Tablas de Valoración Documental – TVD',
@@ -358,9 +364,10 @@ COMPONENTES = [
                      hijas=[sel('estado', 'Estado del instrumento', ['Formalizado y aplicado', 'Formalizado con aplicación parcial', 'En elaboración']),
                             url('Enlace a las TCA o matriz de permisos, sin exponer información protegida')]),
             pregunta(30, '¿La entidad dispone de un banco terminológico de series, subseries y tipos documentales y lo utiliza para '
-                         'normalizar la denominación y descripción de sus documentos?', [NO, ('si', 'Sí, elaborado, actualizado y aplicado')],
+                         'normalizar la denominación y descripción de sus documentos?', SN,
                      'Banco terminológico (BANTER).', 'Banco terminológico (BANTER)',
-                     hijas=[url('Enlace (URL) donde se puede consultar el banco terminológico de series, subseries y tipos documentales', ('si',))]),
+                     hijas=[sel('estado', 'Estado del banco terminológico', ['Elaborado', 'Actualizado', 'Aplicado'], ('si',)),
+                            url('Enlace (URL) donde se puede consultar el banco terminológico de series, subseries y tipos documentales', ('si',))]),
          ]},
         {'nombre': 'Producción documental',
          'preguntas': [
@@ -409,7 +416,8 @@ COMPONENTES = [
             pregunta(40, '¿La entidad aplica inventarios documentales y controles de foliación u ordenación, según el soporte, para '
                          'localizar y verificar expedientes?', SNP,
                      'URL del FUID.', 'Inventarios y controles de foliación u ordenación',
-                     hijas=[sel('situacion', 'Situación', ['Inventariado y no foliado', 'Foliado y no inventariado'], ('parcial',))]),
+                     hijas=[sel('situacion', 'Situación', ['Inventariado y no foliado', 'Foliado y no inventariado'], ('parcial',)),
+                            url('Enlace (URL) donde se puede consultar el inventario documental (FUID)')]),
             informativa_unica(41, 'La totalidad de las dependencias de la entidad tienen inventariada la documentación de sus archivos de '
                                   'gestión en el Formato Único de Inventario Documental - FUID:', PORCENTAJES_FUID,
                               'Inventario FUID de los archivos de gestión',
@@ -570,7 +578,8 @@ COMPONENTES = [
             pregunta(67, '¿La entidad cuenta con un SGDEA para la administración, trámite y preservación de sus expedientes y documentos '
                          'electrónicos que responde a las necesidades de la entidad?', SNP,
                      'Enlace del SGDEA.', 'SGDEA que responde a las necesidades de la entidad',
-                     hijas=[justificacion(etiqueta='Justifique por qué la respuesta es Parcialmente')]),
+                     hijas=[url('Enlace (URL) del SGDEA'),
+                            justificacion(etiqueta='Justifique por qué la respuesta es Parcialmente')]),
             pregunta(68, '¿El Sistema de Gestión de Documentos Electrónicos de Archivo (SGDEA) de la entidad cuenta con todos los '
                          'parámetros establecidos por el Modelo de Requisitos Electrónicos (MOREQ)?', SNP,
                      'MoReq, manual de procesos y procedimientos del SGDEA.', 'SGDEA conforme al MoReq', hijas=[justificacion()]),
