@@ -998,6 +998,8 @@ def censo():
         for p in cq.PREGUNTAS:  # las selecciones múltiples se guardan siempre como lista
             if p.get('tipo') == 'multi':
                 respuestas[p['campo']] = [v for v in request.form.getlist(p['campo']) if v]
+            if p.get('tipo') == 'matriz':  # respuesta resumida (Sí, Parcialmente o No); el puntaje es el promedio de las filas
+                respuestas[p['campo']] = cq.codigo_matriz(p, respuestas)
             for h in p['hijas']:
                 if h['tipo'] == 'multi' and h['campo'] in respuestas and not isinstance(respuestas[h['campo']], list):
                     respuestas[h['campo']] = [respuestas[h['campo']]] if respuestas[h['campo']] else []
@@ -1597,6 +1599,7 @@ def _detalle_respuestas(respuestas, revision):
     for p in cq.PREGUNTAS:
         codigo = respuestas.get(p['campo'], '')
         complementos, enlaces, estados, fechas = [], [], [], []
+        complementos += [f"{fila}: {valor}" for fila, valor in cq.filas_respondidas(p, respuestas)]
         for h in p['hijas']:
             if not cq.hija_visible(h, respuestas, p):
                 continue
@@ -2370,9 +2373,9 @@ def tabla_componentes(respuestas, componentes):
             filas.append({'num': comp['num'], 'nombre': comp['nombre'], 'peso': comp['peso'],
                           'preguntas': len(preguntas), 'aplicables': len(puntos),
                           'puntos': round(sum(puntos), 1), 'pct': pct, 'nivel': _nivel_de(pct),
-                          # Respuestas que suman: 1 punto (Sí), 0,5 (Parcialmente o en proceso) y 0 (No).
+                          # Respuestas que suman: 1 punto (Sí), entre 0 y 1 (Parcialmente, en proceso o promedio de una tabla) y 0 (No).
                           'si': sum(1 for v in puntos if v == 1),
-                          'parcial': sum(1 for v in puntos if v == 0.5),
+                          'parcial': sum(1 for v in puntos if 0 < v < 1),
                           'no': sum(1 for v in puntos if v == 0),
                           'informativas': sum(1 for p in preguntas if p.get('informativa')),
                           'na': len(preguntas) - len(puntos) - 0})
@@ -2447,7 +2450,8 @@ def _componentes_ficha_v04(respuestas, componentes, componentes_previos):
         preguntas = []
         for sub in comp['subcomponentes']:
             for n, p in enumerate(sub['preguntas']):
-                detalles = []
+                detalles = [{'etiqueta': fila, 'valor': valor, 'es_evidencia': False}
+                            for fila, valor in (Q.filas_respondidas(p, r) if hasattr(Q, 'filas_respondidas') else [])]
                 for h in p['hijas']:
                     if not Q.hija_visible(h, r, p):
                         continue
@@ -3999,7 +4003,8 @@ def _crear_plan(a):
     # se reconocen por su clave anterior.
     claves |= {anterior for nueva, anterior in _ComponentesAnteriores.EQUIVALENTES.items() if nueva in claves}
     for p in Q.PREGUNTAS:
-        if p['componente'] in claves and Q.puntaje_pregunta(p, respuestas) in (0.0, 0.5):
+        puntos = Q.puntaje_pregunta(p, respuestas)
+        if p['componente'] in claves and puntos is not None and puntos < 1:
             db.session.add(AccionPlan(acompanamiento_id=a.id, pregunta=p['n'], componente=p['componente'],
                                       texto_pregunta=p['texto'], respuesta=Q.etiqueta_opcion(p, respuestas.get(p['campo']))))
     db.session.commit()

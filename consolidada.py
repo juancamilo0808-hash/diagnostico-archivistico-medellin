@@ -252,6 +252,15 @@ def generar_matriz_consolidada(registros, valor_hija, umbral_bajo=40, umbral_med
                           dicc=(comp['nombre'], f"P{p['n']}", 'Respuesta', p['texto'], opciones,
                                 'No (pregunta informativa)' if p.get('informativa') else 'Sí (Sí = 1; Parcialmente = 0,5; No = 0; N/A no se cuenta)',
                                 sub['nombre'], p.get('criterio') or ''))
+                    for i, fila in enumerate(p.get('filas') or []):  # pregunta en tabla: una columna por fila
+                        def respuesta_fila(r, p=p, i=i):
+                            codigo = r['respuestas'].get(f"{p['campo']}_{i}")
+                            if not codigo:
+                                return '', None
+                            return dict(p['opciones']).get(codigo, codigo), Q.PUNTOS.get(codigo)
+                        h.col(banda, color, grupo, fila, 22, respuesta_fila, 'respuesta', color_col=SUBENCABEZADO,
+                              dicc=(comp['nombre'], f"P{p['n']}", fila, f"Actividad de la pregunta {p['n']}. La pregunta vale el promedio "
+                                    'de sus actividades.', opciones, 'Sí (promedio de las actividades)', sub['nombre'], ''))
                     for hija in p['hijas']:
                         def complementaria(r, p=p, hija=hija):
                             if not Q.hija_visible(hija, r['respuestas'], p):

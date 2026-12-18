@@ -76,12 +76,14 @@ def texto(id_, etiqueta, cuando=('si', 'parcial'), max_=500, requerido=False):
 
 
 def pregunta(n, texto_, opciones, criterio, tema, hijas=(), ayuda=None, excluir=None,
-             tipo='snp', informativa=False, opcional=False):
-    """tipo: 'snp' (botones), 'unica' (lista de opciones), 'multi' (casillas) o 'texto' (respuesta abierta).
+             tipo='snp', informativa=False, opcional=False, filas=None):
+    """tipo: 'snp' (botones), 'unica' (lista de opciones), 'multi' (casillas), 'texto' (respuesta abierta)
+    o 'matriz' (cada fila de `filas` se responde con las opciones; la pregunta vale el promedio de sus filas).
     informativa: se responde, pero no suma puntaje. opcional: puede quedar sin respuesta."""
     return {'n': n, 'campo': f'p{n}', 'texto': texto_, 'opciones': list(opciones),
             'criterio': criterio, 'tema': tema, 'hijas': list(hijas), 'ayuda': ayuda,
-            'excluir': excluir, 'tipo': tipo, 'informativa': informativa, 'opcional': opcional}
+            'excluir': excluir, 'tipo': tipo, 'informativa': informativa, 'opcional': opcional,
+            'filas': list(filas) if filas else None}
 
 
 def informativa_multi(n, texto_, opciones, tema, ayuda=None, opcional=False):
@@ -517,17 +519,17 @@ COMPONENTES = [
             pregunta(58, '¿La entidad aplica medidas de conservación preventiva y de prevención y atención de emergencias para sus documentos físicos?', SNP,
                      'Sistema Integrado de Conservación (SIC), plan y acciones de conservación y emergencias según riesgos, informes de '
                      'implementación de los programas del SIC.', 'Conservación preventiva y atención de emergencias'),
+            # Cada actividad se responde No / Sí / Parcialmente y la pregunta vale el promedio de las actividades.
+            # La opción «No realizó actividades de conservación documental de los soportes físicos» no va como fila:
+            # se expresa respondiendo No en todas.
             pregunta(59, 'Frente a la conservación documental de los soportes físicos, la entidad durante la vigencia evaluada:', SNP,
-                     None, 'Actividades de conservación de los soportes físicos',
-                     hijas=[multi('actividades', 'Actividades realizadas',
-                                  ['Realizó capacitación y sensibilización en referencia a la conservación documental (Cronograma)',
-                                   'Realizó mantenimiento a los sistemas de almacenamiento e instalaciones físicas (reparación locativa, limpieza)',
-                                   'Realizó saneamiento ambiental de áreas de archivo (fumigación, desinfección, desratización, desinsectación)',
-                                   'Realizó monitoreo y control (con equipos de medición) de las condiciones ambientales',
-                                   'Realizó almacenamiento y re-almacenamiento en unidades adecuadas (cajas, carpetas, estantería)',
-                                   'Realizó actividades de prevención de emergencias y atención de desastres en archivos',
-                                   'No realizó actividades de conservación documental de los soportes físicos'],
-                                  ('no', 'si', 'parcial'))]),
+                     None, 'Actividades de conservación de los soportes físicos', tipo='matriz',
+                     filas=['Realizó capacitación y sensibilización en referencia a la conservación documental (Cronograma)',
+                            'Realizó mantenimiento a los sistemas de almacenamiento e instalaciones físicas (reparación locativa, limpieza)',
+                            'Realizó saneamiento ambiental de áreas de archivo (fumigación, desinfección, desratización, desinsectación)',
+                            'Realizó monitoreo y control (con equipos de medición) de las condiciones ambientales',
+                            'Realizó almacenamiento y re-almacenamiento en unidades adecuadas (cajas, carpetas, estantería)',
+                            'Realizó actividades de prevención de emergencias y atención de desastres en archivos']),
             pregunta(60, '¿La entidad cuenta con depósitos de archivo con la capacidad de almacenamiento suficiente de acuerdo a sus necesidades?', SNP,
                      'Informe de depósitos de archivo y su capacidad.', 'Capacidad de los depósitos de archivo',
                      hijas=[multi('capacidad', 'Capacidad de recepción', ['Con capacidad de recepción', 'Sin capacidad de recepción', 'Otros'], otro='Otros')]),
@@ -837,6 +839,55 @@ COMPONENTES = [
 ]
 
 
+# ----- Enlaces de evidencia -----------------------------------------------------------
+# Preguntas a las que el documento de preguntas agrega «Campo URL (http/https); permitir «Enlace no disponible»;
+# no adjuntar archivos; no puntuable» después del criterio de verificación. El enlace se pide con Sí y, si la
+# pregunta la tiene, con Parcialmente; va antes de la justificación.
+ENLACES_EVIDENCIA = {
+    32: 'Enlace (URL) donde se puede consultar el programa de normalización de formas y formularios electrónicos',
+    34: 'Enlace (URL) donde se pueden consultar el avance de las actividades del programa y los informes de seguimiento',
+    38: 'Enlace (URL) donde se pueden consultar las imágenes del almacenamiento y la conservación de los expedientes',
+    39: 'Enlace (URL) donde se pueden consultar los inventarios de entrega, los registros de copias de seguridad o las actas de '
+        'entrega del puesto de trabajo o empalme',
+    43: 'Enlace (URL) donde se pueden consultar la hoja de control o los índices electrónicos',
+    50: 'Enlace (URL) donde se pueden consultar las imágenes de las evidencias',
+    52: 'Enlace (URL) donde se pueden consultar los inventarios, actas y soportes de la eliminación documental',
+    57: 'Enlace (URL) donde se pueden consultar las evidencias de verificación o seguimiento de las condiciones físicas',
+    58: 'Enlace (URL) donde se pueden consultar el SIC, el plan de conservación y emergencias y los informes de implementación',
+    64: 'Enlace (URL) donde se pueden consultar el programa de documentos vitales o esenciales y sus informes de implementación',
+    65: 'Enlace (URL) donde se puede consultar el manual de procedimiento del SGDEA',
+    66: 'Enlace (URL) donde se pueden consultar los protocolos de migración, los controles de integridad y las actas de validación',
+    68: 'Enlace (URL) donde se pueden consultar los requisitos (MoReq) y el manual de procesos y procedimientos del SGDEA',
+    70: 'Enlace (URL) donde se pueden consultar el índice de información clasificada y reservada y las tablas de control de acceso',
+    72: 'Enlace (URL) donde se puede consultar el inventario de sistemas y su interoperabilidad',
+    74: 'Enlace (URL) donde se pueden consultar los informes, indicadores y planes de mejora',
+    75: 'Enlace (URL) donde se pueden consultar el acto administrativo que regula el uso de firmas electrónicas o digitales y '
+        'sus soportes',
+    77: 'Enlace (URL) donde se pueden consultar el esquema o la política de metadatos y el acta que lo aprueba',
+    78: 'Enlace (URL) donde se pueden consultar el esquema de metadatos, el expediente con índice electrónico y los mecanismos '
+        'de autenticidad',
+    79: 'Enlace (URL) donde se puede consultar el informe de seguimiento e implementación de las políticas institucionales',
+    80: 'Enlace (URL) donde se pueden consultar las asistencias a las actividades de sensibilización o formación',
+    82: 'Enlace (URL) donde se pueden consultar las evaluaciones de las capacitaciones',
+    85: 'Enlace (URL) donde se pueden consultar los mecanismos de participación o retroalimentación',
+    87: 'Enlace (URL) donde se pueden consultar los indicadores o registros de consumo y las acciones de mejora',
+    93: 'Enlace (URL) donde se pueden consultar las medidas de protección, acceso y conservación',
+    97: 'Enlace (URL) donde se pueden consultar los criterios de identificación, los inventarios y los registros de valoración',
+    98: 'Enlace (URL) donde se pueden consultar los inventarios, guías, catálogos o instrumentos descriptivos',
+    99: 'Enlace (URL) donde se pueden consultar el plan de conservación, los registros de intervención y las bitácoras ambientales',
+    100: 'Enlace (URL) donde se pueden consultar los inventarios de copias, los repositorios y el plan de preservación digital',
+}
+
+
+def _agregar_enlace(p, etiqueta):
+    if any(h['tipo'] == 'url' for h in p['hijas']):
+        return
+    codigos = {c for c, _ in p['opciones']}
+    hija = url(etiqueta, ('si', 'parcial') if 'parcial' in codigos else ('si',))
+    pos = next((i for i, h in enumerate(p['hijas']) if h['id'] in ('just', 'just_na')), len(p['hijas']))
+    p['hijas'].insert(pos, hija)
+
+
 # ----- Índices y utilidades ----------------------------------------------------------
 def _indexar():
     preguntas = []
@@ -845,6 +896,8 @@ def _indexar():
             for p in sub['preguntas']:
                 p['componente'] = comp['clave']
                 p['subcomponente'] = sub['nombre']
+                if p['n'] in ENLACES_EVIDENCIA:
+                    _agregar_enlace(p, ENLACES_EVIDENCIA[p['n']])
                 for h in p['hijas']:
                     h['campo'] = f"{p['campo']}_{h['id']}"
                     h['show'] = ','.join(f"{p['campo']}_{c[0]}={c[1]}" if isinstance(c, tuple) else f"{p['campo']}={c}"
@@ -899,7 +952,28 @@ def puntaje_pregunta(p, respuestas):
         hija, valor = p['excluir']
         if respuestas.get(f"{p['campo']}_{hija}") == valor:
             return None
+    if p.get('filas'):
+        filas = [PUNTOS.get(respuestas.get(f"{p['campo']}_{i}", '')) for i in range(len(p['filas']))]
+        if filas and all(v is not None for v in filas):
+            return sum(filas) / len(filas)
     return PUNTOS.get(codigo) if isinstance(codigo, str) else None
+
+
+def codigo_matriz(p, respuestas):
+    """Respuesta resumida de una pregunta en tabla: Sí si todas las filas son Sí, No si todas son No; si no, Parcialmente."""
+    codigos = [respuestas.get(f"{p['campo']}_{i}", '') for i in range(len(p['filas']))]
+    if not all(c in dict(p['opciones']) for c in codigos):
+        return ''
+    return 'si' if all(c == 'si' for c in codigos) else 'no' if all(c == 'no' for c in codigos) else 'parcial'
+
+
+def filas_respondidas(p, respuestas):
+    """[(actividad, respuesta legible)] de una pregunta en tabla."""
+    if not p.get('filas'):
+        return []
+    etiquetas = dict(p['opciones'])
+    return [(f, etiquetas.get(respuestas.get(f"{p['campo']}_{i}", ''), '')) for i, f in enumerate(p['filas'])
+            if respuestas.get(f"{p['campo']}_{i}")]
 
 
 def puntajes_componentes(respuestas):
@@ -941,6 +1015,8 @@ def respondida(p, formulario):
         return any(v in validas for v in valores)
     if p['tipo'] == 'texto':
         return bool((formulario.get(p['campo']) or '').strip())
+    if p['tipo'] == 'matriz':
+        return all(formulario.get(f"{p['campo']}_{i}", '') in dict(p['opciones']) for i in range(len(p['filas'])))
     return formulario.get(p['campo'], '') in dict(p['opciones'])
 
 
@@ -949,6 +1025,8 @@ def campos_formulario():
     campos = []
     for p in PREGUNTAS:
         campos.append((p['campo'], f"P{p['n']}. {p['tema']}"))
+        for i, fila in enumerate(p.get('filas') or []):
+            campos.append((f"{p['campo']}_{i}", f"P{p['n']} · {fila}"))
         for h in p['hijas']:
             if h['tipo'] == 'matriz':
                 for i, fila in enumerate(h['filas']):
