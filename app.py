@@ -3879,7 +3879,8 @@ def _estado_instrumentos(respuestas):
         'tvd': simple('p23', 'Cuenta con TVD', g('p23_estado') or 'Parcialmente', 'No cuenta'),
         'inventarios': simple('p40', 'Los aplica', g('p40_situacion') or 'Parcialmente', 'No los aplica'),
         'sic': simple('p18', 'Aprobado e implementado',
-                      ('Solo ' + ' y '.join(sic_planes)) if sic_planes else (g('p18_estado') or 'Parcialmente'), 'No cuenta'),
+                      ('Solo ' + ' y '.join(sic_planes)) if sic_planes else (g('p18_estado') or 'Parcialmente'),
+                      g('p18_estado') or 'No cuenta'),
     }
     pendientes = sum(1 for _, cat in estado.values() if cat in ('falta', 'parcial'))
     return estado, pendientes

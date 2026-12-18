@@ -286,11 +286,14 @@ COMPONENTES = [
                          'Institucional de Gestión y Desempeño o quien haga sus veces y se implementa?', SNP,
                      'SIC, planes de conservación y preservación, registros de ejecución.',
                      'Sistema Integrado de Conservación (SIC) aprobado e implementado',
-                     hijas=[sel('estado', 'Estado del SIC', ESTADOS_SIC, ('parcial',)),
+                     # En el documento el desplegable va como opción aparte («Parcialmente (0,5); (Desplegable…)»),
+                     # igual que en la pregunta 20: se muestra con cualquier respuesta.
+                     hijas=[sel('estado', 'Estado del SIC', ESTADOS_SIC, ('no', 'si', 'parcial')),
                             sel('planes', 'Indique cuál de los dos planes tiene e implementa',
                                 ['Plan de Conservación Documental', 'Plan de Preservación Digital a Largo Plazo'], ('parcial',))]),
             pregunta(19, '¿La entidad tiene publicado el SIC en su sitio web oficial en la sección de “Transparencia y acceso a información pública”?', SN,
-                     'Enlace de la página web donde se encuentra publicado.', 'SIC publicado en la sección de transparencia'),
+                     'Enlace de la página web donde se encuentra publicado.', 'SIC publicado en la sección de transparencia',
+                     hijas=[url('Enlace (URL) de la página web donde se encuentra publicado el SIC', ('si',))]),
          ]},
         {'nombre': 'Plan Institucional de Archivos (PINAR)',
          'preguntas': [
