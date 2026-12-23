@@ -1,31 +1,6 @@
 {
- "id": "directorio-cda-2026-v0.1-17dic",
- "descripcion": "Cambio de códigos al pasar al Directorio CDA Medellín 2026 V 0.1 (17 de diciembre de 2026): desde CDA-029 los códigos se corren; salen el Centro de Desarrollo Cultural Moravia y el Cementerio Museo San Pedro; entra la Fundación EPM.",
- "claves": {
-  "CDA-030": "CDA-029",
-  "CDA-031": "CDA-030",
-  "CDA-032": "CDA-031",
-  "CDA-033": "CDA-032",
-  "CDA-034": "CDA-033",
-  "CDA-035": "CDA-034",
-  "CDA-036": "CDA-035",
-  "CDA-037": "CDA-036",
-  "CDA-038": "CDA-037",
-  "CDA-039": "CDA-038",
-  "CDA-040": null,
-  "CDA-041": "CDA-039",
-  "CDA-042": "CDA-040",
-  "CDA-043": "CDA-041",
-  "CDA-044": "CDA-042",
-  "CDA-045": "CDA-043",
-  "CDA-046": "CDA-044",
-  "CDA-047": "CDA-045",
-  "CDA-048": "CDA-046",
-  "CDA-049": "CDA-047",
-  "CDA-050": "CDA-048",
-  "CDA-051": null,
-  "CDA-052": "CDA-049",
-  "CDA-053": "CDA-050",
-  "CDA-054": "CDA-051"
- }
+ "id": "directorio-cda-2026-v0.2-23dic",
+ "descripcion": "Directorio CDA Medellín 2026 V 0.2 (23 de diciembre de 2026): se conservan los códigos CDA-001 a CDA-052 y entran las 31 notarías de Medellín (CDA-053 a CDA-083). Las entidades con dirección corregida vuelven a ubicarse en el mapa.",
+ "claves": {},
+ "reubicar": ["CDA-017", "CDA-018", "CDA-019", "CDA-020", "CDA-037", "CDA-042", "CDA-048"]
 }

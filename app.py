@@ -660,6 +660,20 @@ def _leer_directorio_csv():
         return []
 
 
+def _leer_no_obligados():
+    """Sujetos no obligados del directorio (datos/directorio_no_obligados.csv). Solo se consultan en la administración:
+    no tienen NIT ni ingresan al diagnóstico."""
+    ruta = BASE_DIR / 'datos' / 'directorio_no_obligados.csv'
+    if not ruta.exists():
+        return []
+    try:
+        with ruta.open(mode='r', encoding='utf-8-sig', newline='') as archivo:
+            return [{str(k).strip(): str(v or '').strip() for k, v in fila.items() if k} for fila in csv.DictReader(archivo)]
+    except (OSError, csv.Error):
+        app.logger.exception('No fue posible leer el directorio de sujetos no obligados.')
+        return []
+
+
 def obtener_directorio():
     """Directorio del CSV con el NIT que el administrador registre y los datos que cada entidad actualizó al
     guardar su diagnóstico (tabla directorio_dato)."""
@@ -4438,7 +4452,16 @@ def _migrar_claves_directorio():
         db.session.rollback()          # otro proceso ya la está aplicando
         return
     claves = datos.get('claves') or {}
-    tablas = [(Censo, Censo.codigo_entidad, 'nulo'), (BorradorDiagnostico, BorradorDiagnostico.entidad_clave, 'marca'),
+    # Entidades cuya dirección cambió: se borra su ubicación guardada para que el mapa la busque de nuevo.
+    reubicar = [str(c) for c in (datos.get('reubicar') or []) if c]
+    if reubicar:
+        try:
+            UbicacionEntidad.query.filter(UbicacionEntidad.codigo_entidad.in_(reubicar)).delete(synchronize_session=False)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            app.logger.exception('No se pudieron reiniciar las ubicaciones del directorio %s', datos['id'])
+    tablas = [] if not claves else [(Censo, Censo.codigo_entidad, 'nulo'), (BorradorDiagnostico, BorradorDiagnostico.entidad_clave, 'marca'),
               (AccesoEntidad, AccesoEntidad.entidad_clave, 'marca'), (EntidadAcceso, EntidadAcceso.entidad_clave, 'marca'),
               (AcompanamientoEntidad, AcompanamientoEntidad.entidad_clave, 'marca'),
               (UbicacionEntidad, UbicacionEntidad.codigo_entidad, 'borrar'),
@@ -4996,6 +5019,7 @@ def admin_directorio():
     cambios = [{'c': c, 'entidad': nombres.get(c.entidad_clave, c.entidad_clave), 'puede_deshacer': c.id in vigentes and not c.revertido}
                for c in DirectorioCambio.query.order_by(DirectorioCambio.id.desc()).limit(300).all()]
     return render_template('admin_directorio.html', cambios=cambios, total_entidades=len(nombres),
+                           total_no_obligados=len(_leer_no_obligados()),
                            actualizadas=len({c.entidad_clave for c in DirectorioDato.query.all()}))
 
 
@@ -5013,7 +5037,7 @@ def admin_directorio_excel():
     marcado = PatternFill('solid', fgColor='FFF2CC')
     libro = Workbook()
     hoja = libro.active
-    hoja.title = 'Directorio'
+    hoja.title = 'Sujetos obligados'
     hoja.append(columnas + ['Actualizado por la entidad'])
     for fila in filas:
         clave = clave_de_fila(fila)
@@ -5023,6 +5047,12 @@ def admin_directorio_excel():
         for i, c in enumerate(columnas, start=1):
             if c in cambios:
                 hoja.cell(row=hoja.max_row, column=i).fill = marcado
+    no_obligados = _leer_no_obligados()
+    hoja_no = libro.create_sheet('Sujetos no obligados')
+    columnas_no = list(dict.fromkeys(c for f in no_obligados[:1] for c in f)) or ['Código', 'Organización']
+    hoja_no.append(columnas_no)
+    for fila in no_obligados:
+        hoja_no.append([fila.get(c, '') for c in columnas_no])
     hist = libro.create_sheet('Cambios')
     hist.append(['Fecha y hora (Colombia)', 'Código', 'Entidad', 'Dato', 'Valor anterior', 'Valor nuevo', 'Origen', 'Diagnóstico N.°'])
     nombres = {clave_de_fila(f): f.get('Entidad', '') for f in filas}
@@ -5034,9 +5064,11 @@ def admin_directorio_excel():
                   f'Generado el {hora_colombia(datetime.utcnow(), "%d/%m/%Y %I:%M %p")} (hora de Colombia).',
                   'Las celdas en amarillo son datos que la entidad actualizó al guardar su diagnóstico.',
                   'El NIT corresponde al registrado en Administración > Accesos cuando existe; si no, al del directorio base.',
+                  'La hoja «Sujetos no obligados» trae las organizaciones a las que se ofrece acompañamiento voluntario; '
+                  'no tienen NIT de ingreso al diagnóstico.',
                   'La hoja «Cambios» muestra el historial: valor anterior, valor nuevo, fecha y origen.']:
         nota.append([linea])
-    for ws in (hoja, hist):
+    for ws in (hoja, hoja_no, hist):
         for celda in ws[1]:
             celda.font, celda.fill = encabezado, fondo
             celda.alignment = Alignment(vertical='center', wrap_text=True)
