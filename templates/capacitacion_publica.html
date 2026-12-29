@@ -25,6 +25,14 @@
   .cpp-escala input:focus-visible + label { outline:3px solid #d6a62c; outline-offset:2px; }
   .cpp-crit.invalido { border-color:#b42318; }
   .cpp-leyenda { display:none; }
+  .cpp-firma { position:relative; border:1.5px dashed #9aa4ae; border-radius:12px; background:#fff; height:170px; }
+  .cpp-firma canvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; border-radius:12px; }
+  .cpp-firma-guia { position:absolute; left:0; right:0; bottom:14px; text-align:center; color:#9aa4ae; font-size:.85rem; pointer-events:none; }
+  .cpp-firma.con-firma .cpp-firma-guia { display:none; }
+  .cpp-firma.invalido { border-color:#b42318; }
+  .cpp-aviso { background:#f7f7f5; border:1px solid #e4e2da; border-radius:12px; padding:.7rem .9rem; font-size:.78rem; color:#4a5560; }
+  .cpp-aviso summary { font-weight:700; color:#1f2d3d; cursor:pointer; margin-bottom:.4rem; }
+  .cpp-aviso p { max-height:9.5rem; overflow:auto; }
   .hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
   @media (max-width: 575.98px) { .cpp-card { padding:1.3rem; } .cpp-escala label .nm { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } .cpp-escala label { padding:.6rem .25rem; } .cpp-leyenda { display:block; } }
 </style>
@@ -44,27 +52,88 @@
       <div class="cpp-info"><i class="bi bi-clock" aria-hidden="true"></i><div>{% if cap.estado == 'Cerrada' %}La capacitación ya terminó y el registro de asistencia está cerrado.{% else %}El registro de asistencia se habilita durante la sesión. Vuelva a abrir este enlace cuando el equipo del Consejo lo indique.{% endif %}</div></div>
     {% else %}
       {% if errores.get('general') %}<div class="alert alert-danger">{{ errores.general }}</div>{% elif errores %}<div class="alert alert-danger">Revise los campos marcados.</div>{% endif %}
-      <form method="post" class="d-grid gap-3" novalidate>
+      <form method="post" class="d-grid gap-3 cpp-form-asis" novalidate>
         <div class="hp" aria-hidden="true"><label>No diligencie este campo <input name="sitio_web_alterno" tabindex="-1" autocomplete="off"></label></div>
-        <div><label class="form-label" for="a-nombre">Nombre completo <span class="text-danger">*</span></label>
+        <div class="row g-3">
+          <div class="col-sm-5"><label class="form-label" for="a-tipodoc">Tipo de documento <span class="text-danger">*</span></label>
+            <select class="form-select form-select-lg{% if errores.get('tipo_documento') %} is-invalid{% endif %}" id="a-tipodoc" name="tipo_documento" required>
+              {% for t in tipos_documento %}<option {% if v.get('tipo_documento', 'Cédula de Ciudadanía') == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+            </select>
+            {% if errores.get('tipo_documento') %}<div class="invalid-feedback d-block">{{ errores.tipo_documento }}</div>{% endif %}</div>
+          <div class="col-sm-7"><label class="form-label" for="a-doc">Número de documento <span class="text-danger">*</span></label>
+            <input class="form-control form-control-lg{% if errores.get('numero_documento') %} is-invalid{% endif %}" id="a-doc" name="numero_documento" inputmode="numeric" maxlength="20" autocomplete="off" required value="{{ v.get('numero_documento', '') }}">
+            {% if errores.get('numero_documento') %}<div class="invalid-feedback d-block">{{ errores.numero_documento }}</div>{% else %}<div class="form-text">Sin puntos ni espacios.</div>{% endif %}</div>
+        </div>
+        <div><label class="form-label" for="a-nombre">Nombres y apellidos <span class="text-danger">*</span></label>
           <input class="form-control form-control-lg{% if errores.get('nombre') %} is-invalid{% endif %}" id="a-nombre" name="nombre" maxlength="200" autocomplete="name" required value="{{ v.get('nombre', '') }}">
           {% if errores.get('nombre') %}<div class="invalid-feedback d-block">{{ errores.nombre }}</div>{% endif %}</div>
-        <div><label class="form-label" for="a-cargo">Cargo</label>
-          <input class="form-control form-control-lg" id="a-cargo" name="cargo" maxlength="200" autocomplete="organization-title" value="{{ v.get('cargo', '') }}"></div>
-        <div><label class="form-label" for="a-entidad">Entidad <span class="text-danger">*</span></label>
+        <div><label class="form-label" for="a-cargo">Cargo / empleo / calidad en la que actúa <span class="text-danger">*</span></label>
+          <input class="form-control form-control-lg{% if errores.get('cargo') %} is-invalid{% endif %}" id="a-cargo" name="cargo" maxlength="200" autocomplete="organization-title" placeholder="Por ejemplo: Profesional universitario, Contratista" required value="{{ v.get('cargo', '') }}">
+          {% if errores.get('cargo') %}<div class="invalid-feedback d-block">{{ errores.cargo }}</div>{% endif %}</div>
+        <div><label class="form-label" for="a-entidad">Empresa / entidad / dependencia / organización <span class="text-danger">*</span></label>
           <input class="form-control form-control-lg{% if errores.get('entidad') %} is-invalid{% endif %}" id="a-entidad" name="entidad" list="a-entidades" maxlength="300" autocomplete="organization" required value="{{ v.get('entidad', '') }}">
           <datalist id="a-entidades">{% for e in entidades %}<option value="{{ e }}">{% endfor %}</datalist>
           {% if errores.get('entidad') %}<div class="invalid-feedback d-block">{{ errores.entidad }}</div>{% else %}<div class="form-text">Escriba y elija su entidad de la lista; si no aparece, escríbala completa.</div>{% endif %}</div>
-        <div><label class="form-label" for="a-correo">Correo institucional <span class="text-danger">*</span></label>
-          <input class="form-control form-control-lg{% if errores.get('correo') %} is-invalid{% endif %}" id="a-correo" name="correo" type="email" maxlength="200" autocomplete="email" required value="{{ v.get('correo', '') }}">
-          {% if errores.get('correo') %}<div class="invalid-feedback d-block">{{ errores.correo }}</div>{% else %}<div class="form-text">Lo necesitará para responder la encuesta de satisfacción.</div>{% endif %}</div>
+        <div class="row g-3">
+          <div class="col-sm-5"><label class="form-label" for="a-tel">Teléfono fijo / número celular <span class="text-danger">*</span></label>
+            <input class="form-control form-control-lg{% if errores.get('telefono') %} is-invalid{% endif %}" id="a-tel" name="telefono" type="tel" maxlength="20" autocomplete="tel" required value="{{ v.get('telefono', '') }}">
+            {% if errores.get('telefono') %}<div class="invalid-feedback d-block">{{ errores.telefono }}</div>{% endif %}</div>
+          <div class="col-sm-7"><label class="form-label" for="a-correo">Correo electrónico <span class="text-danger">*</span></label>
+            <input class="form-control form-control-lg{% if errores.get('correo') %} is-invalid{% endif %}" id="a-correo" name="correo" type="email" maxlength="200" autocomplete="email" required value="{{ v.get('correo', '') }}">
+            {% if errores.get('correo') %}<div class="invalid-feedback d-block">{{ errores.correo }}</div>{% else %}<div class="form-text">Lo necesitará para responder la encuesta de satisfacción.</div>{% endif %}</div>
+        </div>
+        <div>
+          <div class="d-flex justify-content-between align-items-end"><label class="form-label mb-1" id="a-firma-lab">Firma <span class="text-danger">*</span></label><button type="button" class="btn btn-link btn-sm p-0" id="a-firma-borrar">Borrar firma</button></div>
+          <div class="cpp-firma{% if errores.get('firma') %} invalido{% endif %}"><canvas id="a-firma-lienzo" aria-labelledby="a-firma-lab" role="img"></canvas><span class="cpp-firma-guia" aria-hidden="true">Firme aquí con el dedo o el mouse</span></div>
+          <input type="hidden" name="firma" id="a-firma">
+          {% if errores.get('firma') %}<div class="invalid-feedback d-block">{{ errores.firma }}{% if errores|length > 1 %} Si corrigió otros datos, vuelva a firmar.{% endif %}</div>{% endif %}
+          <div class="invalid-feedback" id="a-firma-error">Firme en el recuadro antes de registrar la asistencia.</div>
+        </div>
+        <details class="cpp-aviso" open>
+          <summary>Aviso de privacidad y autorización</summary>
+          <p class="mb-0">{{ aviso }}</p>
+        </details>
         <div class="form-check">
           <input class="form-check-input{% if errores.get('autoriza_datos') %} is-invalid{% endif %}" type="checkbox" name="autoriza_datos" value="1" id="a-datos" required>
-          <label class="form-check-label small" for="a-datos">Autorizo el tratamiento de mi nombre, cargo, entidad y correo para registrar mi asistencia a esta capacitación y enviarme la encuesta de satisfacción, conforme a la <a href="{{ url_for('politica_datos') }}" target="_blank" rel="noopener">política de tratamiento de datos personales</a> (Ley 1581 de 2012). <span class="text-danger">*</span></label>
+          <label class="form-check-label small" for="a-datos">He leído el aviso de privacidad y autorizo el tratamiento de mis datos personales para el registro de asistencia a esta capacitación. <span class="text-danger">*</span></label>
           {% if errores.get('autoriza_datos') %}<div class="invalid-feedback d-block">{{ errores.autoriza_datos }}</div>{% endif %}
         </div>
-        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-person-check" aria-hidden="true"></i> Registrar asistencia</button>
+        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-pen" aria-hidden="true"></i> Firmar y registrar asistencia</button>
       </form>
+      <script>
+      (() => {
+        const lienzo = document.getElementById('a-firma-lienzo'), campo = document.getElementById('a-firma');
+        const ctx = lienzo.getContext('2d'); let trazos = 0, dibujando = false, ultimo = null;
+        function ajustar() {
+          const r = lienzo.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+          lienzo.width = Math.round(r.width * d); lienzo.height = Math.round(r.height * d);
+          ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+          trazos = 0; campo.value = ''; lienzo.parentElement.classList.remove('con-firma');
+        }
+        function punto(e) { const r = lienzo.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        lienzo.addEventListener('pointerdown', e => { dibujando = true; ultimo = punto(e); lienzo.setPointerCapture(e.pointerId); e.preventDefault(); });
+        lienzo.addEventListener('pointermove', e => {
+          if (!dibujando) return; const p = punto(e);
+          ctx.beginPath(); ctx.moveTo(ultimo[0], ultimo[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ultimo = p; trazos++;
+          lienzo.parentElement.classList.add('con-firma'); e.preventDefault();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => lienzo.addEventListener(t, () => { dibujando = false; }));
+        document.getElementById('a-firma-borrar').addEventListener('click', () => ajustar());
+        window.addEventListener('resize', () => { if (!trazos) ajustar(); });
+        ajustar();
+        const form = lienzo.closest('form');
+        form.addEventListener('submit', e => {
+          const err = document.getElementById('a-firma-error');
+          const malos = [...form.querySelectorAll('input,select')].filter(x => x.willValidate && !x.checkValidity());
+          form.querySelectorAll('.is-invalid').forEach(x => x.classList.remove('is-invalid'));
+          if (malos.length) { e.preventDefault(); malos.forEach(x => x.classList.add('is-invalid')); malos[0].focus(); malos[0].reportValidity(); return; }
+          if (trazos < 5) { e.preventDefault(); err.classList.add('d-block'); lienzo.parentElement.classList.add('invalido'); lienzo.scrollIntoView({block: 'center'}); return; }
+          err.classList.remove('d-block'); campo.value = lienzo.toDataURL('image/png');
+          const b = form.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Registrando…';
+        });
+        window.addEventListener('pageshow', ev => { if (ev.persisted) { const b = form.querySelector('button[type=submit]'); b.disabled = false; } });
+      })();
+      </script>
     {% endif %}
 
   {% else %}

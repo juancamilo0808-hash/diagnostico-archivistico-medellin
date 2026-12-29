@@ -2288,7 +2288,39 @@ def admin_actualizar_solicitud(solicitud_id):
 import segno
 
 CAP_ESTADOS = ['Programada', 'Realizada', 'Cerrada', 'Cancelada']
-CAP_MODALIDADES = ['Virtual', 'Presencial']
+CAP_MODALIDADES = ['Presencial', 'Virtual', 'Mixta']
+CAP_TIPOS_REUNION = ['Capacitación', 'Entrenamiento', 'Formación', 'Informativa', 'Seguimiento',
+                     'Toma de decisiones', 'Otra']
+CAP_TIPOS_DOCUMENTO = ['Cédula de Ciudadanía', 'Cédula de Extranjería', 'Tarjeta de Identidad', 'Pasaporte',
+                       'Permiso por Protección Temporal']
+# Formato institucional de la Alcaldía para la planilla de asistencia que se descarga en PDF.
+CAP_FORMATO_CODIGO = 'FO-GINF-0762'
+CAP_FORMATO_VERSION = '9'
+CAP_FORMATO_TITULO = 'FO-GINF Asistencia a reuniones, eventos y capacitaciones - Con autorización del Titular'
+CAP_DEPENDENCIA = 'Secretaría de Innovación Digital'
+CAP_ORGANIZADOR = 'Consejo Distrital de Archivos de Medellín'
+CAP_AVISO_PRIVACIDAD = (
+    'En cumplimiento de la Ley 1581 de 2012 y sus normas reglamentarias y complementarias autorizo al Distrito '
+    'Especial de Ciencia, Tecnología e Innovación de Medellín identificado con NIT 890.905.211-1 y con domicilio en '
+    'el Centro Administrativo Distrital (CAD), Calle 44 N° 52-165, y contacto en la Línea Única (+57) 6044444144, '
+    'como Responsable para tratar mis datos personales conforme a su Política de Tratamiento de Datos Personales '
+    'Decreto 0268 de 2025 disponible en www.medellin.gov.co, con las finalidades: Registro de asistencia a eventos, '
+    'reuniones o actividades institucionales; para comunicaciones, notificaciones o requerimientos relacionados con '
+    'trámites administrativos del Distrito de Medellín y además el envío y la consolidación de la encuesta de '
+    'satisfacción de la capacitación. Con la presente autorización se recolectarán datos sensibles y entiendo que su '
+    'entrega es facultativa y por lo tanto puedo abstenerme de suministrarlos, teniendo siempre presente el derecho a '
+    'no responder este tipo de preguntas conforme a lo establecido en la Ley 1581 de 2012 y sus normas '
+    'reglamentarias. La información personal suministrada podrá ser almacenada de forma segura en archivos o bases '
+    'de datos del Distrito de Medellín para los fines indicados; también, podrá ser transmitida a terceros encargados '
+    'del tratamiento, con quienes el Distrito tenga relación contractual o legal, para cumplir con las finalidades '
+    'aquí descritas y las obligaciones legales del Distrito. En esa medida declaro que esta información es correcta, '
+    'veraz, verificable y actualizada y podrá ser sometida a operaciones de recolección, almacenamiento, uso, '
+    'circulación, indexación y/o analítica dentro del marco legal aplicable. He sido informado sobre mi derecho a '
+    'conocer, consultar, actualizar, rectificar y suprimir mi información; acceder a ella de forma gratuita; solicitar '
+    'prueba de esta autorización y revocarla; presentar quejas ante la Superintendencia de Industria y Comercio (SIC), '
+    'los que puedo ejercer gratuitamente a través de los canales de atención habilitados para el efecto, relacionados '
+    'en la Política de Tratamiento de Datos Personales (Decreto 0268 de 2025), disponible en el portal web '
+    'www.medellin.gov.co. MI AUTORIZACIÓN SE PERFECCIONA al momento de diligenciar y/o firmar el presente documento.')
 CAP_VINCULOS = ['Equipo del Consejo Distrital de Archivos', 'Invitado externo']
 CAP_CRITERIOS = [
     ('dominio', 'Dominio del tema por parte del expositor'),
@@ -2325,6 +2357,10 @@ class Capacitacion(db.Model):
     hora_fin = db.Column(db.String(5), nullable=False)
     modalidad = db.Column(db.String(20), nullable=False)
     lugar = db.Column(db.String(600))                             # dirección o enlace de la sesión
+    tipo_reunion = db.Column(db.String(40))                       # casillas del formato de asistencia
+    dependencia = db.Column(db.String(200))
+    organizador = db.Column(db.String(200))
+    responsable = db.Column(db.String(200))
     cupos = db.Column(db.Integer)
     estado = db.Column(db.String(20), nullable=False, default='Programada')
     token = db.Column(db.String(40), unique=True, index=True, nullable=False)
@@ -2349,6 +2385,11 @@ class AsistenteCapacitacion(db.Model):
     entidad = db.Column(db.String(300), nullable=False)
     entidad_codigo = db.Column(db.String(20))                     # código del directorio, si coincide
     correo = db.Column(db.String(200), nullable=False)
+    tipo_documento = db.Column(db.String(40))
+    numero_documento = db.Column(db.String(30), index=True)
+    telefono = db.Column(db.String(40))
+    firma = deferred(db.Column(db.Text))                          # PNG en base64, dibujada al registrar la asistencia
+    ip = db.Column(db.String(64))
     registrado = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 
@@ -2453,7 +2494,8 @@ def _cap_resumen(cap, asistentes=None, encuestas=None):
 
 def _cap_leer_form(f):
     campos = ['tema', 'objetivo', 'publico', 'expositor', 'expositor_vinculo', 'expositor_cargo', 'fecha',
-              'hora_inicio', 'hora_fin', 'modalidad', 'lugar', 'cupos', 'observaciones']
+              'hora_inicio', 'hora_fin', 'modalidad', 'lugar', 'cupos', 'observaciones', 'tipo_reunion',
+              'dependencia', 'organizador', 'responsable']
     v = {k: (f.get(k, '') or '').strip() for k in campos}
     errores = []
     if not v['tema']:
@@ -2474,6 +2516,8 @@ def _cap_leer_form(f):
         errores.append('La hora de fin debe ser posterior a la de inicio.')
     if v['modalidad'] not in CAP_MODALIDADES:
         errores.append('Seleccione la modalidad.')
+    if v['tipo_reunion'] not in CAP_TIPOS_REUNION:
+        errores.append('Seleccione el tipo de reunión.')
     if v['modalidad'] == 'Virtual' and v['lugar'] and not re.match(r'^https://\S+$', v['lugar']):
         errores.append('En la modalidad virtual, el enlace de la sesión debe comenzar por https://')
     cupos = None
@@ -2483,7 +2527,7 @@ def _cap_leer_form(f):
         else:
             errores.append(f'Los cupos deben ser un número entre 1 y {CAP_MAX_ASISTENTES}.')
     limites = {'tema': 200, 'publico': 300, 'expositor': 200, 'expositor_cargo': 200, 'lugar': 600,
-               'objetivo': 4000, 'observaciones': 4000}
+               'objetivo': 4000, 'observaciones': 4000, 'dependencia': 200, 'organizador': 200, 'responsable': 200}
     for campo, maximo in limites.items():
         if len(v[campo]) > maximo:
             errores.append(f'El campo {campo.replace("_", " ")} admite máximo {maximo} caracteres.')
@@ -2529,10 +2573,13 @@ def _cap_vista_lista(valores=None, errores=None, solicitud=None):
         'encuestas': len(todas_enc),
         'general': (sum(e.general for e in todas_enc) / len(todas_enc)) if todas_enc else None,
     }
+    valores = {'tipo_reunion': 'Capacitación', 'dependencia': CAP_DEPENDENCIA, 'organizador': CAP_ORGANIZADOR,
+               **(valores or {})}
     return render_template('admin_capacitaciones.html', caps=caps, resumenes=resumenes, kpi=kpi,
-                           expositores=expositores, pendientes=_cap_pendientes(), valores=valores or {},
+                           expositores=expositores, pendientes=_cap_pendientes(), valores=valores,
                            errores=errores or [], solicitud=solicitud, modalidades=CAP_MODALIDADES,
-                           vinculos=CAP_VINCULOS, temas=SDA_TIPOS['capacitacion']['temas'])
+                           vinculos=CAP_VINCULOS, temas=SDA_TIPOS['capacitacion']['temas'],
+                           tipos_reunion=CAP_TIPOS_REUNION)
 
 
 @app.route('/admin/capacitaciones')
@@ -2574,6 +2621,8 @@ def admin_capacitacion_nueva():
                            expositor_cargo=v['expositor_cargo'] or None, fecha=fecha, hora_inicio=v['hora_inicio'],
                            hora_fin=v['hora_fin'], modalidad=v['modalidad'], lugar=v['lugar'] or None, cupos=cupos,
                            observaciones=v['observaciones'] or None, estado='Programada',
+                           tipo_reunion=v['tipo_reunion'], dependencia=v['dependencia'] or None,
+                           organizador=v['organizador'] or None, responsable=v['responsable'] or None,
                            token=secrets.token_urlsafe(12))
         db.session.add(cap)
         db.session.flush()
@@ -2611,10 +2660,12 @@ def admin_capacitacion(cap_id):
     encuesta_por_asistente = {e.asistente_id: e for e in encuestas}
     valores = {k: getattr(cap, k) or '' for k in ('tema', 'objetivo', 'publico', 'expositor', 'expositor_vinculo',
                                                   'expositor_cargo', 'hora_inicio', 'hora_fin', 'modalidad', 'lugar',
-                                                  'observaciones')}
+                                                  'observaciones', 'tipo_reunion', 'dependencia', 'organizador',
+                                                  'responsable')}
+    valores['tipo_reunion'] = valores['tipo_reunion'] or 'Capacitación'
     valores.update({'fecha': cap.fecha.isoformat(), 'cupos': str(cap.cupos or '')})
     return render_template('admin_capacitacion.html', cap=cap, asistentes=asistentes, encuestas=encuestas,
-                           valores=valores, temas=SDA_TIPOS['capacitacion']['temas'],
+                           valores=valores, temas=SDA_TIPOS['capacitacion']['temas'], tipos_reunion=CAP_TIPOS_REUNION,
                            encuesta_por_asistente=encuesta_por_asistente, solicitud=solicitud, linea=linea,
                            enlaces=enlaces, qr=qr, resumen=_cap_resumen(cap, asistentes, encuestas),
                            criterios=CAP_CRITERIOS, modalidades=CAP_MODALIDADES, vinculos=CAP_VINCULOS,
@@ -2650,6 +2701,8 @@ def admin_capacitacion_editar(cap_id):
     cap.expositor, cap.expositor_vinculo, cap.expositor_cargo = v['expositor'], v['expositor_vinculo'], v['expositor_cargo'] or None
     cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad = fecha, v['hora_inicio'], v['hora_fin'], v['modalidad']
     cap.lugar, cap.cupos, cap.observaciones = v['lugar'] or None, cupos, v['observaciones'] or None
+    cap.tipo_reunion, cap.dependencia = v['tipo_reunion'], v['dependencia'] or None
+    cap.organizador, cap.responsable = v['organizador'] or None, v['responsable'] or None
     try:
         if antes != (cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad, cap.lugar or ''):
             _cap_evento(cap, 'Reprogramada', _cap_datos_sesion(cap))
@@ -2847,15 +2900,18 @@ def admin_capacitaciones_excel():
                   + [round(r['promedios'][k], 2) if r['promedios'][k] is not None else '' for k, _ in CAP_CRITERIOS]
                   + ['; '.join(getattr(c, k) for k, _ in CAP_EVIDENCIAS if getattr(c, k)), c.observacion_cierre or ''])
     h2 = libro.create_sheet('Asistentes')
-    h2.append(['Capacitación', 'Tema', 'Fecha', 'Nombre', 'Cargo', 'Entidad', 'Código del directorio', 'Correo',
-               'Registro (hora Colombia)', 'Respondió la encuesta'])
+    h2.append(['Capacitación', 'Tema', 'Fecha', 'Tipo de documento', 'Número de documento', 'Nombres y apellidos',
+               'Cargo', 'Entidad', 'Código del directorio', 'Teléfono', 'Correo', 'Registro (hora Colombia)',
+               'Firmó', 'Respondió la encuesta'])
     respondio = {e.asistente_id for e in encuestas}
+    firmaron = {i for (i,) in db.session.query(AsistenteCapacitacion.id).filter(AsistenteCapacitacion.firma.isnot(None))}
     for a in asistentes:
         c = por_id.get(a.capacitacion_id)
         if not c:
             continue
-        h2.append([c.codigo, c.tema, c.fecha.strftime('%d/%m/%Y'), a.nombre, a.cargo or '', a.entidad,
-                   a.entidad_codigo or '', a.correo, hora_colombia(a.registrado), 'Sí' if a.id in respondio else 'No'])
+        h2.append([c.codigo, c.tema, c.fecha.strftime('%d/%m/%Y'), a.tipo_documento or '', a.numero_documento or '',
+                   a.nombre, a.cargo or '', a.entidad, a.entidad_codigo or '', a.telefono or '', a.correo,
+                   hora_colombia(a.registrado), 'Sí' if a.id in firmaron else 'No', 'Sí' if a.id in respondio else 'No'])
     h3 = libro.create_sheet('Encuestas')
     h3.append(['Capacitación', 'Expositor', 'Asistente', 'Entidad'] + [etq for _, etq in CAP_CRITERIOS]
               + ['Comentario', 'Fecha (hora Colombia)'])
@@ -2901,6 +2957,235 @@ def admin_capacitaciones_excel():
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
 
+def _cap_pdf_asistencia(cap):
+    """Planilla de asistencia en el formato institucional FO-GINF-0762, con firmas e historial del evento."""
+    import base64
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import letter, landscape
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph, Table, TableStyle, Image as RLImage,
+                                    Spacer, PageBreak, Flowable, NextPageTemplate)
+    from xml.sax.saxutils import escape
+
+    from sqlalchemy.orm import undefer
+    asistentes = (AsistenteCapacitacion.query.options(undefer(AsistenteCapacitacion.firma))
+                  .filter_by(capacitacion_id=cap.id).order_by(AsistenteCapacitacion.registrado).all())
+    eventos = CapacitacionEvento.query.filter_by(capacitacion_id=cap.id).order_by(CapacitacionEvento.fecha).all()
+    huella = hashlib.sha256('|'.join([cap.codigo] + [f'{a.id}:{a.numero_documento}:{a.registrado.isoformat()}'
+                                                     for a in asistentes]).encode()).hexdigest()[:8]
+
+    ancho_pag, alto_pag = landscape(letter)
+    margen = 0.4 * inch
+    ancho = ancho_pag - 2 * margen
+    negro = colors.HexColor('#222222')
+    borde = colors.HexColor('#555555')
+
+    def estilo(nombre, tam=7.5, negrita=False, centro=False, interlineado=None):
+        return ParagraphStyle(nombre, fontName='Helvetica-Bold' if negrita else 'Helvetica', fontSize=tam,
+                              leading=interlineado or tam * 1.18, textColor=negro,
+                              alignment=TA_CENTER if centro else 0)
+    e_lab = estilo('lab', 7.5, True)
+    e_val = estilo('val', 7.5)
+    e_cab = estilo('cab', 7.5, True, True)
+    e_cel = estilo('cel', 7.5, False, True)
+    e_aviso = estilo('aviso', 6.9, interlineado=8.1)
+
+    def P(texto, est=e_val):
+        return Paragraph(escape(str(texto or '')), est)
+
+    class Casilla(Flowable):
+        def __init__(self, marcada):
+            super().__init__()
+            self.marcada, self.width, self.height = marcada, 9, 9
+
+        def draw(self):
+            c = self.canv
+            c.setStrokeColor(borde)
+            c.setLineWidth(0.7)
+            if self.marcada:
+                c.setFillColor(colors.HexColor('#2b2b2b'))
+                c.roundRect(0, 0, 9, 9, 1.5, stroke=1, fill=1)
+                c.setStrokeColor(colors.white)
+                c.setLineWidth(1.3)
+                c.lines([(2, 4.6, 3.9, 2.5), (3.9, 2.5, 7.2, 6.8)])
+            else:
+                c.roundRect(0, 0, 9, 9, 1.5, stroke=1, fill=0)
+
+    def encabezado(canv, doc):
+        canv.saveState()
+        logo = BASE_DIR / 'static' / 'logo_alcaldia.png'
+        celda_logo = RLImage(str(logo), width=46, height=32.5) if logo.exists() else ''
+        titulo = Paragraph('Formato<br/>' + escape(CAP_FORMATO_TITULO), estilo('tit', 10.5, True, True, 13))
+        t = Table([[Paragraph(f'Cód. {CAP_FORMATO_CODIGO}', estilo('c1', 10, True, True)), titulo, celda_logo],
+                   [Paragraph(f'Versión {CAP_FORMATO_VERSION}', estilo('c2', 10, True, True)), '', '']],
+                  colWidths=[135, ancho - 135 - 62, 62], rowHeights=[22, 22])
+        t.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 0.6, borde), ('SPAN', (1, 0), (1, 1)), ('SPAN', (2, 0), (2, 1)),
+                               ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('ALIGN', (2, 0), (2, 1), 'CENTER')]))
+        _, h = t.wrapOn(canv, ancho, 60)
+        t.drawOn(canv, margen, alto_pag - margen - h)
+        canv.restoreState()
+        pie(canv, doc)
+
+    def pie(canv, doc):
+        canv.saveState()
+        canv.setFont('Helvetica', 6.5)
+        canv.setFillColor(colors.HexColor('#777777'))
+        canv.drawRightString(ancho_pag - margen, margen - 12, f'{huella} · Página {doc.page}')
+        canv.restoreState()
+
+    doc = BaseDocTemplate(BytesIO(), pagesize=landscape(letter), leftMargin=margen, rightMargin=margen,
+                          topMargin=margen + 44, bottomMargin=margen, title=f'Asistencia {cap.codigo} - {cap.tema}',
+                          author=cap.organizador or CAP_ORGANIZADOR, subject=CAP_FORMATO_TITULO, creator=CAP_ORGANIZADOR)
+    sin_relleno = dict(leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    doc.addPageTemplates([
+        PageTemplate(id='planilla', frames=[Frame(margen, margen, ancho, alto_pag - 2 * margen - 44, id='f', **sin_relleno)],
+                     onPage=encabezado),
+        PageTemplate(id='historial', frames=[Frame(margen, margen, ancho, alto_pag - 2 * margen, id='h', **sin_relleno)],
+                     onPage=pie)])
+    historia = []
+
+    # ---------------- datos del evento
+    alto_fila = 27
+    responsable = cap.responsable or cap.expositor
+    ancho_izq = ancho * 0.53
+    ancho_tipo = ancho * 0.30
+    ancho_mod = ancho - ancho_izq - ancho_tipo
+    estilo_grid = [('GRID', (0, 0), (-1, -1), 0.6, borde), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                   ('LEFTPADDING', (0, 0), (-1, -1), 3), ('RIGHTPADDING', (0, 0), (-1, -1), 3),
+                   ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]
+
+    def fila(celdas, pesos):
+        total = sum(pesos)
+        t = Table([celdas], colWidths=[ancho_izq * p / total for p in pesos], rowHeights=[alto_fila])
+        t.setStyle(TableStyle(estilo_grid))
+        return t
+    lugar = cap.lugar or ''
+    filas_izq = [
+        fila([P('Tema', e_lab), P(cap.tema)], [1, 4.5]),
+        fila([P('Dependencia', e_lab), P(cap.dependencia or CAP_DEPENDENCIA), P('Organizador', e_lab),
+              P(cap.organizador or CAP_ORGANIZADOR)], [1, 1.75, 0.85, 1.9]),
+        fila([P('Responsable', e_lab), P(responsable), P('Departamento', e_lab), P('Antioquia'), P('Ciudad', e_lab),
+              P('Medellín')], [1, 1.25, 0.95, 0.95, 0.55, 0.85]),
+        fila([P('Fecha', e_lab), P(cap.fecha.strftime('%d/%m/%Y')), P('Lugar', e_lab), P(lugar), P('Hora inicia', e_lab),
+              P(cap.hora_inicio), P('Hora termina', e_lab), P(cap.hora_fin)], [1, 0.75, 0.5, 1.35, 0.7, 0.45, 0.55, 0.45]),
+    ]
+    izq = Table([[f] for f in filas_izq], colWidths=[ancho_izq], rowHeights=[alto_fila] * 4)
+    izq.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                             ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
+    tipo = cap.tipo_reunion or 'Capacitación'
+    c = lambda nombre: Casilla(tipo == nombre)
+    tabla_tipo = Table([
+        [P('Tipo de Reunión', e_lab), P('Capacitación', e_lab), c('Capacitación'), P('Seguimiento', e_lab), c('Seguimiento')],
+        ['', P('Entrenamiento', e_lab), c('Entrenamiento'), P('Toma de decisiones', e_lab), c('Toma de decisiones')],
+        ['', P('Formación', e_lab), c('Formación'), '', ''],
+        ['', P('Informativa', e_lab), c('Informativa'), P('Otra', e_lab), c('Otra')],
+    ], colWidths=[ancho_tipo * x for x in (0.22, 0.31, 0.08, 0.31, 0.08)], rowHeights=[alto_fila] * 4)
+    tabla_tipo.setStyle(TableStyle(estilo_grid + [('SPAN', (0, 0), (0, 3)), ('SPAN', (3, 1), (3, 2)), ('SPAN', (4, 1), (4, 2)),
+                                                  ('ALIGN', (2, 0), (2, 3), 'CENTER'), ('ALIGN', (4, 0), (4, 3), 'CENTER')]))
+    m = lambda nombre: Casilla(cap.modalidad == nombre)
+    tabla_mod = Table([
+        [P('Modalidad Reunión', e_lab), P('Presencial', e_lab), m('Presencial')],
+        ['', P('Virtual', e_lab), m('Virtual')],
+        ['', P('Mixta', e_lab), m('Mixta')],
+        ['', '', ''],
+    ], colWidths=[ancho_mod * x for x in (0.42, 0.40, 0.18)], rowHeights=[alto_fila] * 4)
+    tabla_mod.setStyle(TableStyle(estilo_grid + [('SPAN', (0, 0), (0, 3)), ('SPAN', (1, 2), (1, 3)), ('SPAN', (2, 2), (2, 3)),
+                                                 ('ALIGN', (2, 0), (2, 3), 'CENTER')]))
+    bloque = Table([[izq, tabla_tipo, tabla_mod]], colWidths=[ancho_izq, ancho_tipo, ancho_mod])
+    bloque.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                                ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+                                ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+    historia.append(bloque)
+    aviso = Table([[Paragraph('<b>AVISO DE PRIVACIDAD Y AUTORIZACIÓN:</b> ' + escape(CAP_AVISO_PRIVACIDAD), e_aviso)]],
+                  colWidths=[ancho])
+    aviso.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 0.6, borde), ('LEFTPADDING', (0, 0), (-1, -1), 3),
+                               ('RIGHTPADDING', (0, 0), (-1, -1), 3), ('TOPPADDING', (0, 0), (-1, -1), 2),
+                               ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
+    historia.append(aviso)
+
+    # ---------------- asistentes
+    pesos = [55, 98, 76, 150, 70, 126, 105, 190, 150]
+    anchos = [ancho * p / sum(pesos) for p in pesos]
+    datos = [[P(t, e_cab) for t in ('N°', 'Tipo de Documento', 'Número de Documento', 'Nombres y Apellidos',
+                                    'Cargo / Empleo/ Calidad en la que actúa', 'Empresa / Entidad / Dependencia / Organización',
+                                    'Teléfono Fijo / Número Celular', 'Correo Electrónico', 'Firma')]]
+    for i, a in enumerate(asistentes, start=1):
+        firma = ''
+        if a.firma:
+            try:
+                crudo = base64.b64decode(a.firma)
+                from PIL import Image as PILImage
+                w, h = PILImage.open(BytesIO(crudo)).size
+                escala = min((anchos[8] - 8) / w, 46 / h)
+                firma = RLImage(BytesIO(crudo), width=w * escala, height=h * escala)
+            except Exception:
+                firma = ''
+        datos.append([P(i, e_cel), P(a.tipo_documento or '', e_cel), P(a.numero_documento or '', e_cel),
+                      P(a.nombre, e_cel), P(a.cargo or '', e_cel), P(a.entidad, e_cel), P(a.telefono or '', e_cel),
+                      P(a.correo, e_cel), firma])
+    if not asistentes:
+        datos.append([P('Todavía no hay asistentes registrados.', e_cel)] + [''] * 8)
+    tabla = Table(datos, colWidths=anchos, repeatRows=1,
+                  rowHeights=[42] + [56] * (len(datos) - 1))
+    estilo_t = [('GRID', (0, 0), (-1, -1), 0.6, borde), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('ALIGN', (8, 1), (8, -1), 'CENTER'), ('LEFTPADDING', (0, 0), (-1, -1), 2),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 2)]
+    if not asistentes:
+        estilo_t.append(('SPAN', (0, 1), (-1, 1)))
+    tabla.setStyle(TableStyle(estilo_t))
+    historia.append(tabla)
+
+    # ---------------- historial del evento
+    actor = cap.responsable or cap.organizador or CAP_ORGANIZADOR
+    mensajes = {
+        'Programada': f'{actor} creó el evento',
+        'Reprogramada': f'{actor} actualizó los detalles del evento',
+        'Datos actualizados': f'{actor} actualizó los detalles del evento',
+        'Registro de asistencia abierto': f'{actor} abrió el registro de asistencia',
+        'Registro de asistencia cerrado': f'{actor} cerró el registro de asistencia',
+        'Encuesta de satisfacción abierta': f'{actor} abrió la encuesta de satisfacción',
+        'Encuesta de satisfacción cerrada': f'{actor} cerró la encuesta de satisfacción',
+        'Evidencias registradas': f'{actor} registró las evidencias del evento',
+        'Realizada': f'{actor} registró el evento como realizado',
+        'Cerrada': f'{actor} cerró el evento',
+        'Cancelada': f'{actor} canceló el evento',
+    }
+    filas_h = [(e.fecha, mensajes.get(e.accion, f'{actor}: {e.accion.lower()}')
+                + (f' ({e.detalle})' if e.accion == 'Registro de asistencia retirado' and e.detalle else ''), '')
+               for e in eventos]
+    filas_h += [(a.registrado, f'{a.nombre} firmó la asistencia al evento', a.ip or '') for a in asistentes]
+    filas_h.sort(key=lambda x: x[0])
+    historia += [NextPageTemplate('historial'), PageBreak(), Paragraph('Historial del evento', estilo('h', 18, True, interlineado=22)), Spacer(1, 10)]
+    e_h = estilo('hc', 8)
+    datos_h = [[P(t, estilo('hh', 9, True)) for t in ('#', 'Mensaje', 'Fecha', 'Ciudad', 'Dirección IP')]]
+    datos_h += [[P(i, e_h), P(msg, e_h), P(hora_colombia(f, '%d-%m-%Y %H:%M'), e_h), P('', e_h), P(ip, e_h)]
+                for i, (f, msg, ip) in enumerate(filas_h, start=1)]
+    th = Table(datos_h, colWidths=[ancho * x for x in (0.03, 0.56, 0.155, 0.095, 0.16)], repeatRows=1)
+    th.setStyle(TableStyle([('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#d9d9d9')),
+                            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f1e7cd')),
+                            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 7),
+                            ('BOTTOMPADDING', (0, 0), (-1, -1), 7)]))
+    historia.append(th)
+    doc.build(historia)
+    return doc.filename.getvalue()
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/asistencia.pdf')
+@admin_required
+def admin_capacitacion_asistencia_pdf(cap_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    try:
+        contenido = _cap_pdf_asistencia(cap)
+    except Exception:
+        app.logger.exception('No fue posible generar la planilla de asistencia de %s', cap.codigo)
+        flash('No fue posible generar la planilla de asistencia.', 'danger')
+        return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#asistentes')
+    return send_file(BytesIO(contenido), as_attachment=True, mimetype='application/pdf',
+                     download_name=f'Asistencia_{cap.codigo}_{cap.fecha:%d%m%Y}.pdf')
+
+
 def _cap_por_token(token):
     cap = Capacitacion.query.filter_by(token=token).first()
     if not cap or cap.estado == 'Cancelada':
@@ -2916,6 +3201,42 @@ def _cap_codigo_directorio(nombre):
     return None
 
 
+def _cap_procesar_firma(dato):
+    """Valida la firma dibujada (PNG en base64) y la guarda recortada, en escala de grises y de tamaño moderado."""
+    import base64
+    from PIL import Image
+    prefijo = 'data:image/png;base64,'
+    if not dato or not dato.startswith(prefijo) or len(dato) > 600_000:
+        return None
+    try:
+        crudo = base64.b64decode(dato[len(prefijo):], validate=True)
+        imagen = Image.open(BytesIO(crudo))
+        if imagen.format != 'PNG' or imagen.width > 4000 or imagen.height > 3000:
+            return None
+        imagen = imagen.convert('RGBA')
+    except Exception:
+        return None
+    fondo = Image.new('RGBA', imagen.size, (255, 255, 255, 255))
+    fondo.alpha_composite(imagen)
+    gris = fondo.convert('L')
+    caja = gris.point(lambda p: 255 if p < 200 else 0).getbbox()
+    if not caja or max(caja[2] - caja[0], caja[3] - caja[1]) < 20:
+        return None                                   # vacía o apenas un punto
+    margen = 8
+    caja = (max(caja[0] - margen, 0), max(caja[1] - margen, 0),
+            min(caja[2] + margen, gris.width), min(caja[3] + margen, gris.height))
+    gris = gris.crop(caja)
+    gris.thumbnail((600, 220))
+    salida = BytesIO()
+    gris.save(salida, 'PNG')
+    return base64.b64encode(salida.getvalue()).decode('ascii')
+
+
+def _cap_ip_cliente():
+    reenviada = (request.headers.get('X-Forwarded-For', '') or '').split(',')[0].strip()
+    return (reenviada or request.remote_addr or '')[:64]
+
+
 @app.route('/capacitaciones/<token>/asistencia', methods=['GET', 'POST'])
 def capacitacion_asistencia(token):
     cap = _cap_por_token(token)
@@ -2924,21 +3245,35 @@ def capacitacion_asistencia(token):
         f = request.form
         if f.get('sitio_web_alterno'):
             return redirect(url_for('capacitacion_asistencia', token=token))
-        v = {k: (f.get(k, '') or '').strip() for k in ('nombre', 'cargo', 'entidad', 'correo')}
+        v = {k: (f.get(k, '') or '').strip() for k in ('tipo_documento', 'numero_documento', 'nombre', 'cargo',
+                                                       'entidad', 'telefono', 'correo')}
         v['correo'] = v['correo'].lower()
+        v['numero_documento'] = re.sub(r'[\s.]', '', v['numero_documento']).upper()
+        if v['tipo_documento'] not in CAP_TIPOS_DOCUMENTO:
+            errores['tipo_documento'] = 'Seleccione el tipo de documento.'
+        if not re.fullmatch(r'[0-9A-Z-]{4,20}', v['numero_documento']):
+            errores['numero_documento'] = 'Escriba el número de documento, sin puntos.'
         if not v['nombre']:
-            errores['nombre'] = 'Escriba su nombre completo.'
+            errores['nombre'] = 'Escriba sus nombres y apellidos.'
+        if not v['cargo']:
+            errores['cargo'] = 'Escriba su cargo, empleo o la calidad en la que actúa.'
         if not v['entidad']:
             errores['entidad'] = 'Escriba la entidad a la que pertenece.'
+        if not re.fullmatch(r'[0-9 +()-]{7,20}', v['telefono']):
+            errores['telefono'] = 'Escriba un teléfono fijo o celular.'
         if not _CORREO_RE.match(v['correo']):
             errores['correo'] = 'Escriba un correo válido.'
+        firma = _cap_procesar_firma(f.get('firma', ''))
+        if not firma:
+            errores['firma'] = 'Firme en el recuadro con el dedo o el mouse.'
         if not f.get('autoriza_datos'):
             errores['autoriza_datos'] = 'Debe autorizar el tratamiento de datos para registrar su asistencia.'
         for campo, maximo in (('nombre', 200), ('cargo', 200), ('entidad', 300), ('correo', 200)):
             if len(v[campo]) > maximo:
                 errores[campo] = f'Máximo {maximo} caracteres.'
         if not errores:
-            registro = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, correo=v['correo']).first()
+            registro = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, correo=v['correo']).first() or \
+                AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, numero_documento=v['numero_documento']).first()
             ya_estaba = registro is not None
             if not registro:
                 total = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).count()
@@ -2946,9 +3281,11 @@ def capacitacion_asistencia(token):
                     errores['general'] = 'Se completaron los cupos de esta capacitación. Informe al equipo del Consejo.'
                 else:
                     try:
-                        registro = AsistenteCapacitacion(capacitacion_id=cap.id, nombre=v['nombre'], cargo=v['cargo'] or None,
-                                                         entidad=v['entidad'], correo=v['correo'],
-                                                         entidad_codigo=_cap_codigo_directorio(v['entidad']))
+                        registro = AsistenteCapacitacion(
+                            capacitacion_id=cap.id, nombre=v['nombre'], cargo=v['cargo'], entidad=v['entidad'],
+                            correo=v['correo'], tipo_documento=v['tipo_documento'],
+                            numero_documento=v['numero_documento'], telefono=v['telefono'], firma=firma,
+                            ip=_cap_ip_cliente(), entidad_codigo=_cap_codigo_directorio(v['entidad']))
                         db.session.add(registro)
                         db.session.commit()
                     except Exception:
@@ -2959,7 +3296,8 @@ def capacitacion_asistencia(token):
     entidades = sorted({f.get('Entidad', '') for f in obtener_directorio() if f.get('Entidad')}, key=normalizar_texto)
     return render_template('capacitacion_publica.html', modo='asistencia', cap=cap, v=v, errores=errores,
                            registro=registro if not errores else None, ya_estaba=ya_estaba, entidades=entidades,
-                           criterios=CAP_CRITERIOS, escala=CAP_ESCALA), (400 if errores else 200)
+                           criterios=CAP_CRITERIOS, escala=CAP_ESCALA, tipos_documento=CAP_TIPOS_DOCUMENTO,
+                           aviso=CAP_AVISO_PRIVACIDAD), (400 if errores else 200)
 
 
 @app.route('/capacitaciones/<token>/encuesta', methods=['GET', 'POST'])

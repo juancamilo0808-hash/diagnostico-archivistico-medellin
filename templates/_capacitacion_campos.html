@@ -25,6 +25,15 @@
     <input class="form-control" id="cp-lugar" name="lugar" maxlength="600" placeholder="Dirección, o enlace https:// si es virtual" value="{{ valores.get('lugar', '') }}"></div>
   <div class="col-sm-4 col-lg-1"><label class="form-label" for="cp-cupos">Cupos</label>
     <input class="form-control" id="cp-cupos" name="cupos" type="number" min="1" max="500" value="{{ valores.get('cupos', '') }}"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-tipo">Tipo de reunión <span class="text-danger">*</span></label>
+    <select class="form-select" id="cp-tipo" name="tipo_reunion" required>{% for x in tipos_reunion %}<option {% if valores.get('tipo_reunion', 'Capacitación') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-resp">Responsable</label>
+    <input class="form-control" id="cp-resp" name="responsable" maxlength="200" placeholder="Quien organiza; si lo deja vacío, el expositor" value="{{ valores.get('responsable', '') }}"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-dep">Dependencia</label>
+    <input class="form-control" id="cp-dep" name="dependencia" maxlength="200" value="{{ valores.get('dependencia', '') }}"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-org">Organizador</label>
+    <input class="form-control" id="cp-org" name="organizador" maxlength="200" value="{{ valores.get('organizador', '') }}"></div>
+  <div class="col-12 small text-secondary">El tipo de reunión, el responsable, la dependencia y el organizador se usan en la planilla de asistencia FO-GINF-0762 que se descarga en PDF.</div>
   <div class="col-12"><label class="form-label" for="cp-obs">Observaciones internas</label>
     <textarea class="form-control" id="cp-obs" name="observaciones" rows="2" maxlength="4000" placeholder="Solo visibles en la administración">{{ valores.get('observaciones', '') }}</textarea></div>
 </div>

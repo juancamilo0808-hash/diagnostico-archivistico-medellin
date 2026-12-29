@@ -47,7 +47,7 @@
     <span class="cp-pill {{ cap.estado }}">{{ cap.estado }}</span>
   </section>
   {% from '_admin_nav.html' import admin_nav %}
-  {% call admin_nav('capacitaciones') %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Todas las capacitaciones</a>{% endcall %}
+  {% call admin_nav('capacitaciones') %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitacion_asistencia_pdf', cap_id=cap.id) }}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Planilla de asistencia</a><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Todas las capacitaciones</a>{% endcall %}
 
   {% set hay_asis = resumen.asistentes > 0 %}
   <section class="cp-card mb-4">
@@ -186,16 +186,16 @@ Consejo Distrital de Archivos de Medellín</textarea>
   </div>
 
   <section class="cp-card mb-4" id="asistentes">
-    <h2>Asistentes</h2>
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2"><h2>Asistentes</h2><a class="btn btn-primary btn-sm" href="{{ url_for('admin_capacitacion_asistencia_pdf', cap_id=cap.id) }}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar planilla de asistencia (PDF)</a></div>
     {% if asistentes %}
-    <p class="small text-secondary">{{ resumen.asistentes }} asistente{{ 's' if resumen.asistentes != 1 }} de {{ resumen.entidades }} entidad{{ 'es' if resumen.entidades != 1 }}. La columna Encuesta indica quién ya calificó al expositor.</p>
+    <p class="small text-secondary">{{ resumen.asistentes }} asistente{{ 's' if resumen.asistentes != 1 }} de {{ resumen.entidades }} entidad{{ 'es' if resumen.entidades != 1 }}. La planilla sale en el formato FO-GINF-0762 con la firma de cada asistente y el historial del evento. La columna Encuesta indica quién ya calificó al expositor.</p>
     <div class="table-responsive"><table class="table cp-table mb-0">
       <caption class="visually-hidden">Asistentes registrados</caption>
-      <thead><tr><th scope="col">Nombre</th><th scope="col">Cargo</th><th scope="col">Entidad</th><th scope="col">Correo</th><th scope="col">Registro</th><th scope="col">Encuesta</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">Documento</th><th scope="col">Cargo</th><th scope="col">Entidad</th><th scope="col">Teléfono</th><th scope="col">Correo</th><th scope="col">Registro</th><th scope="col">Encuesta</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
       <tbody>{% for a in asistentes %}<tr>
-        <td class="fw-semibold">{{ a.nombre }}</td><td>{{ a.cargo or '' }}</td>
+        <td class="fw-semibold">{{ a.nombre }}</td><td class="text-nowrap">{% if a.numero_documento %}{{ {'Cédula de Ciudadanía': 'CC', 'Cédula de Extranjería': 'CE', 'Tarjeta de Identidad': 'TI', 'Pasaporte': 'PA', 'Permiso por Protección Temporal': 'PPT'}.get(a.tipo_documento, '') }} {{ a.numero_documento }}{% endif %}</td><td>{{ a.cargo or '' }}</td>
         <td>{{ a.entidad }}{% if a.entidad_codigo %} <span class="small text-secondary">{{ a.entidad_codigo }}</span>{% endif %}</td>
-        <td>{{ a.correo }}</td><td class="text-nowrap">{{ a.registrado|hora_col('%d/%m %H:%M') }}</td>
+        <td class="text-nowrap">{{ a.telefono or '' }}</td><td>{{ a.correo }}</td><td class="text-nowrap">{{ a.registrado|hora_col('%d/%m %H:%M') }}</td>
         <td>{{ 'Sí' if a.id in encuesta_por_asistente else 'No' }}</td>
         <td class="text-end">{% if cap.estado != 'Cerrada' %}<form method="post" action="{{ url_for('admin_capacitacion_retirar_asistente', cap_id=cap.id, asistente_id=a.id) }}" onsubmit="return confirm('¿Retirar el registro de {{ a.nombre|e }}? También se borra su encuesta.')"><button class="btn btn-link btn-sm text-danger p-0" type="submit">Retirar</button></form>{% endif %}</td>
       </tr>{% endfor %}</tbody>

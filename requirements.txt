@@ -6,3 +6,4 @@ Pillow>=10.0
 psycopg[binary]>=3.2,<4.0
 pypdf>=4.0
 segno>=1.6,<2.0
+reportlab>=4.0

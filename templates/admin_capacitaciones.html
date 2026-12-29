@@ -74,7 +74,7 @@
     {% if caps %}
     <div class="table-responsive"><table class="table cp-table mb-0">
       <caption class="visually-hidden">Capacitaciones registradas</caption>
-      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Expositor</th><th scope="col">Estado</th><th scope="col" class="text-end">Asistentes</th><th scope="col" class="text-end">Encuestas</th><th scope="col" class="text-end">Calificación</th></tr></thead>
+      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Expositor</th><th scope="col">Estado</th><th scope="col" class="text-end">Asistentes</th><th scope="col" class="text-end">Encuestas</th><th scope="col" class="text-end">Calificación</th><th scope="col" class="text-end">Planilla</th></tr></thead>
       <tbody>{% for c in caps %}{% set r = resumenes[c.id] %}<tr>
         <td><a class="cp-cod" href="{{ url_for('admin_capacitacion', cap_id=c.id) }}">{{ c.codigo }}</a></td>
         <td><a class="fw-semibold text-decoration-none" href="{{ url_for('admin_capacitacion', cap_id=c.id) }}">{{ c.tema }}</a><br><span class="small text-secondary">{{ c.origen }}{% if c.publico %} · {{ c.publico }}{% endif %}</span></td>
@@ -84,6 +84,7 @@
         <td class="text-end cp-nota">{{ r.asistentes }}</td>
         <td class="text-end cp-nota">{{ r.encuestas }}</td>
         <td class="text-end cp-nota">{{ r.general|nota if r.general is not none else '—' }}</td>
+        <td class="text-end">{% if r.asistentes %}<a class="accion" href="{{ url_for('admin_capacitacion_asistencia_pdf', cap_id=c.id) }}" aria-label="Planilla de asistencia de {{ c.codigo }} en PDF"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF</a>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
     {% else %}
