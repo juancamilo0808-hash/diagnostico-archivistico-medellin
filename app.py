@@ -2131,6 +2131,53 @@ def _sda_radicados_sesion():
     return list(session.get('sda_radicados', []))
 
 
+def _notificar_solicitud(s):
+    """Envía al solicitante el número de su solicitud. Corre en segundo plano para no demorar la respuesta;
+    si no hay servicio de correo configurado en Render, no hace nada."""
+    if not correo_configurado():
+        return False
+    from xml.sax.saxutils import escape
+    tipo = SDA_TIPOS.get(s.tipo, {}).get('nombre', 'Solicitud').lower()
+    consulta = _cap_enlace('sistema_distrital_tramite', radicado=s.radicado)
+    datos = [('Número de solicitud', s.radicado), ('Servicio', tipo.capitalize()), ('Entidad', s.entidad),
+             ('Tema', s.tema)]
+    if s.personas:
+        datos.append(('Personas a capacitar', str(s.personas)))
+    if s.modalidad:
+        datos.append(('Modalidad preferida', s.modalidad))
+    datos.append(('Fecha de recepción', hora_colombia(s.creado_en) + ' (hora de Colombia)'))
+    asunto = f'Solicitud {s.radicado} recibida - Consejo Distrital de Archivos de Medellín'
+    texto = (f'Cordial saludo, {s.contacto_nombre}.\n\n'
+             f'El Consejo Distrital de Archivos de Medellín recibió su solicitud de {tipo}.\n\n'
+             + '\n'.join(f'{k}: {v}' for k, v in datos)
+             + f'\n\nPuede consultar el estado de su solicitud en {consulta} con este número y el correo con el que la '
+             'registró.\n\n'
+             'Si tiene preguntas, escriba a consejodarchivo@medellin.gov.co.\n\nCordialmente,\n\n'
+             'Consejo Distrital de Archivos de Medellín')
+    filas = ''.join(f'<tr><td style="padding:6px 12px 6px 0;color:#5b6875;white-space:nowrap">{escape(k)}</td>'
+                    f'<td style="padding:6px 0;color:#1f2d3d;font-weight:{"700" if i == 0 else "400"}">{escape(v)}</td></tr>'
+                    for i, (k, v) in enumerate(datos))
+    html = (f'<div style="font-family:Arial,sans-serif;font-size:15px;color:#1f2d3d;max-width:560px">'
+            f'<p>Cordial saludo, {escape(s.contacto_nombre)}.</p>'
+            f'<p>El Consejo Distrital de Archivos de Medellín recibió su solicitud de {escape(tipo)}.</p>'
+            f'<table style="border-collapse:collapse;margin:12px 0 18px">{filas}</table>'
+            f'<p><a href="{escape(consulta)}" style="background:#0b2d50;color:#fff;padding:10px 16px;border-radius:8px;'
+            f'text-decoration:none;display:inline-block">Consultar mi solicitud</a></p>'
+            f'<p style="color:#5b6875;font-size:13px">Para consultarla necesitará este número y el correo con el que la registró. '
+            f'Si tiene preguntas, escriba a consejodarchivo@medellin.gov.co.</p>'
+            f'<p>Cordialmente,<br>Consejo Distrital de Archivos de Medellín</p></div>')
+    destino, radicado = s.correo, s.radicado
+
+    def enviar():
+        try:
+            enviar_correo(destino, asunto, texto, html)
+            app.logger.info('Notificación de la solicitud %s enviada', radicado)
+        except Exception:
+            app.logger.exception('No fue posible enviar la notificación de la solicitud %s', radicado)
+    threading.Thread(target=enviar, daemon=True).start()
+    return True
+
+
 @app.route('/sistema-distrital')
 def sistema_distrital():
     # La información del Sistema y del Consejo ahora es la página de inicio.
@@ -2219,6 +2266,7 @@ def sistema_distrital_solicitud():
         return render_template('servicios_en_linea.html', tipos=SDA_TIPOS,
                                valores=v, errores=errores, tipo_activo=tipo), 500
     session['sda_radicados'] = (_sda_radicados_sesion() + [s.radicado])[-20:]
+    _notificar_solicitud(s)
     return redirect(url_for('sistema_distrital_tramite', radicado=s.radicado, nuevo=1))
 
 
@@ -2238,7 +2286,7 @@ def sistema_distrital_tramite():
     if solicitud:
         eventos = SolicitudEvento.query.filter_by(solicitud_id=solicitud.id).order_by(SolicitudEvento.fecha.asc()).all()
     return render_template('sistema_distrital_tramite.html', solicitud=solicitud, eventos=eventos,
-                           tipos=SDA_TIPOS, radicado=radicado, error=error,
+                           tipos=SDA_TIPOS, radicado=radicado, error=error, correo_activo=bool(correo_configurado()),
                            nuevo=bool(request.args.get('nuevo')) and solicitud is not None)
 
 
@@ -2598,7 +2646,7 @@ def _cap_vista_lista(valores=None, errores=None, solicitud=None):
                            expositores=expositores, pendientes=_cap_pendientes(), valores=valores,
                            errores=errores or [], solicitud=solicitud, modalidades=CAP_MODALIDADES,
                            vinculos=CAP_VINCULOS, temas=SDA_TIPOS['capacitacion']['temas'],
-                           tipos_reunion=CAP_TIPOS_REUNION)
+                           tipos_reunion=CAP_TIPOS_REUNION, correo_activo=bool(correo_configurado()))
 
 
 @app.route('/admin/capacitaciones')

@@ -21,7 +21,7 @@
         <h2 class="h6 fw-bold">Estado</h2>
         <ul class="small mb-0">
           <li>Ingreso al diagnóstico: <strong>{% if modo == 'nit' %}usuario NIT y clave (inicial: últimos 4 dígitos del NIT){% elif modo == 'prueba' %}código por correo, en modo de prueba (código en pantalla){% elif modo == 'correo' %}código de un solo uso por correo{% else %}no se exige (el diagnóstico está abierto){% endif %}</strong></li>
-          {% if modo != 'nit' %}<li>Servicio de correo: <strong>{{ servicio or 'no configurado' }}</strong></li>{% endif %}
+          <li>Servicio de correo: <strong>{{ servicio or 'no configurado' }}</strong>{% if modo == 'nit' %} (se usa para notificar las solicitudes de Servicios en línea){% endif %}</li>
         </ul>
         <p class="small text-secondary mt-2 mb-0">Se controla con la variable <code>ACCESO_ENTIDADES</code> en Render: vacía o <code>nit</code>, <code>correo</code>, <code>prueba</code> o <code>no</code>.</p>
       </div>
@@ -42,6 +42,13 @@
         <button class="btn btn-outline-primary" type="submit" {{ 'disabled' if not servicio }}><i class="bi bi-envelope-check"></i> Enviar prueba</button>
       </form>
       {% else %}
+      <form class="ad-card p-4 mb-4" method="post">
+        <h2 class="h6 fw-bold mb-3">Probar el envío de correo</h2>
+        <input type="hidden" name="accion" value="prueba">
+        <label class="form-label" for="pc">Enviar a</label><input class="form-control mb-3" id="pc" name="correo" type="email" required>
+        <button class="btn btn-outline-primary" type="submit" {{ 'disabled' if not servicio }}><i class="bi bi-envelope-check"></i> Enviar prueba</button>
+        {% if not servicio %}<p class="small text-secondary mt-2 mb-0">Se habilita cuando se configura el servicio de correo en Render.</p>{% endif %}
+      </form>
       <div class="ad-card p-4"><h2 class="h6 fw-bold">Cómo ingresan las entidades</h2>
         <p class="small mb-2">Usuario: el NIT sin dígito de verificación. Clave inicial: los últimos 4 dígitos del NIT.</p>
         <p class="small mb-2">En el primer ingreso, la entidad {{ 'puede cambiar la clave inicial por una clave personal y elegir' if mantener_clave_inicial else 'cambia la clave inicial por una clave personal y elige' }} tres preguntas de seguridad{{ '; por ahora también puede mantener la clave inicial (variable MANTENER_CLAVE_INICIAL en Render; con «no», el cambio es obligatorio)' if mantener_clave_inicial }}. Si olvida la clave, en «¿Olvidó su clave?» responde dos de ellas, elegidas al azar, y crea una nueva. La clave y las respuestas se guardan cifradas (hash con sal); nadie puede consultarlas.</p>

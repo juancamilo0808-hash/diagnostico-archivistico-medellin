@@ -40,6 +40,7 @@
     <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.general|nota if kpi.general is not none else '—' }}</div><div class="l">Calificación general de los expositores</div><div class="f">Promedio de 1 a 5</div></div></div>
   </div>
 
+  {% if not correo_activo %}<div class="alert alert-warning small"><strong>Las notificaciones por correo están apagadas.</strong> Para que el solicitante reciba su número de solicitud por correo, falta configurar el servicio de correo en Render (variables <code>BREVO_API_KEY</code>, o <code>SMTP_HOST</code>, <code>SMTP_USER</code> y <code>SMTP_PASSWORD</code>). Puede verificarlo en <a href="{{ url_for('admin_accesos') }}">Accesos</a>.</div>{% endif %}
   {% if errores %}<div class="alert alert-danger"><strong>Revise los datos de la capacitación:</strong><ul class="mb-0">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
 
   {% if pendientes %}
