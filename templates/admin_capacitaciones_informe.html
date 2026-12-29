@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Informe de capacitaciones · Administración{% endblock %}
+{% block content %}
+<style>
+  .ci-root { --c-personas:#9a6f12; --c-entidades:#00897b; --c-nota:#3d4b5a; --tinta:#1f2d3d; --tinta2:#5b6875; --rejilla:#e9ecef; }
+  .ci-hero { background: linear-gradient(125deg,#062d4e,#0b527c 68%,#167d91); color:#fff; border-radius:22px; padding:26px 30px; }
+  .ci-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
+  .ci-filtros { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:14px 18px; }
+  .ci-filtros .form-label { font-weight:600; font-size:.82rem; margin-bottom:.2rem; }
+  .ci-kpis { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:12px; }
+  .ci-kpi { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:16px 18px; }
+  .ci-kpi .v { font-family:'Montserrat', Arial, sans-serif; font-size:2rem; font-weight:800; color:var(--tinta); line-height:1.05; font-variant-numeric: tabular-nums; }
+  .ci-kpi .v small { font-size:1rem; font-weight:700; color:var(--tinta2); }
+  .ci-kpi .l { font-size:.86rem; font-weight:700; color:var(--tinta); margin-top:.3rem; }
+  .ci-kpi .f { font-size:.78rem; color:var(--tinta2); margin-top:.2rem; }
+  .ci-kpi .marca { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:.35rem; vertical-align:baseline; }
+  .ci-meter { height:8px; border-radius:6px; background:#eceff2; overflow:hidden; margin-top:.55rem; }
+  .ci-meter span { display:block; height:100%; background:var(--c-entidades); border-radius:6px; }
+  .ci-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; }
+  .ci-fig { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:18px 20px 14px; margin:0; break-inside:avoid; }
+  .ci-fig.ancho { grid-column: 1 / -1; }
+  .ci-fig h2 { font-size:1rem; font-weight:700; color:var(--tinta); margin:0; }
+  .ci-fig .sub { font-size:.8rem; color:var(--tinta2); margin:.15rem 0 .8rem; }
+  .ci-lienzo { position:relative; }
+  .ci-fig details { margin-top:.6rem; font-size:.82rem; }
+  .ci-fig details summary { color:var(--tinta2); cursor:pointer; }
+  .ci-fig details table { margin:.5rem 0 0; }
+  .ci-tabla td, .ci-tabla th { font-size:.86rem; vertical-align:middle; }
+  .ci-tabla th { color:#3d4b5a; font-weight:700; background:#f5f6f7; }
+  .ci-num { text-align:right; font-variant-numeric: tabular-nums; }
+  .ci-vacio { background:#fff; border:1px dashed #cfd6dc; border-radius:16px; padding:2.5rem; text-align:center; color:var(--tinta2); }
+  .ci-impreso { display:none; }
+  .ci-nota { font-size:.8rem; color:var(--tinta2); }
+  @media (max-width: 1199.98px) { .ci-kpis { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  @media (max-width: 767.98px) { .ci-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .ci-grid { grid-template-columns:1fr; } }
+  @media print {
+    @page { size: letter landscape; margin: 12mm; }
+    .govco-bar, .cda-nav, .cda-footer, .a11y-panel, .adm-nav, .ci-hero, .ci-filtros, .no-print, .cda-skip { display:none !important; }
+    body { background:#fff !important; }
+    .container-fluid { padding:0 !important; }
+    .ci-impreso { display:block; margin-bottom:10px; }
+    .ci-fig, .ci-kpi { border-color:#d5dbe0; }
+    .ci-fig details { display:none; }
+    .ci-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .ci-kpis { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  }
+</style>
+<div class="container-fluid px-lg-5 py-4 ci-root">
+  <section class="ci-hero mb-4">
+    <div class="k">ADMINISTRACIÓN · CAPACITACIONES</div>
+    <h1 class="h3 fw-bold mb-1">Informe de capacitaciones</h1>
+    <p class="mb-0 opacity-75">Entidades y personas capacitadas por el Consejo Distrital de Archivos{% if desde or hasta %}, {% if desde %}desde el {{ desde.strftime('%d/%m/%Y') }}{% endif %}{% if hasta %} hasta el {{ hasta.strftime('%d/%m/%Y') }}{% endif %}{% endif %}. Solo incluye capacitaciones realizadas o cerradas.</p>
+  </section>
+  {% from '_admin_nav.html' import admin_nav %}
+  {% call admin_nav('capacitaciones') %}<button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir o guardar en PDF</button><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Capacitaciones</a>{% endcall %}
+
+  <div class="ci-impreso">
+    <div style="font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:18px;color:#1f2d3d">Informe de capacitaciones · Consejo Distrital de Archivos de Medellín</div>
+    <div class="ci-nota">{% if desde or hasta %}Período: {{ desde.strftime('%d/%m/%Y') if desde else 'inicio' }} a {{ hasta.strftime('%d/%m/%Y') if hasta else 'hoy' }}. {% endif %}Generado el {{ generado }} (hora de Colombia). Incluye capacitaciones realizadas o cerradas.</div>
+  </div>
+
+  <form class="ci-filtros mb-4 d-flex flex-wrap gap-3 align-items-end" method="get">
+    <div><label class="form-label" for="ci-desde">Desde</label><input class="form-control" type="date" id="ci-desde" name="desde" value="{{ desde.isoformat() if desde else '' }}"></div>
+    <div><label class="form-label" for="ci-hasta">Hasta</label><input class="form-control" type="date" id="ci-hasta" name="hasta" value="{{ hasta.isoformat() if hasta else '' }}"></div>
+    <button class="btn btn-primary" type="submit">Aplicar</button>
+    {% if desde or hasta %}<a class="btn btn-link" href="{{ url_for('admin_capacitaciones_informe') }}">Ver todo el período</a>{% endif %}
+  </form>
+
+  {% if not kpi.capacitaciones %}
+  <div class="ci-vacio">No hay capacitaciones realizadas o cerradas{% if desde or hasta %} en este período{% endif %}. Las capacitaciones aparecen en el informe cuando se marcan como realizadas.</div>
+  {% else %}
+  <section class="ci-kpis mb-4" aria-label="Resumen">
+    <div class="ci-kpi"><div class="v">{{ kpi.personas }}</div><div class="l"><span class="marca" style="background:var(--c-personas)" aria-hidden="true"></span>Personas capacitadas</div><div class="f">{{ kpi.asistencias }} asistencia{{ 's' if kpi.asistencias != 1 }} registrada{{ 's' if kpi.asistencias != 1 }}</div></div>
+    <div class="ci-kpi"><div class="v">{{ kpi.entidades }}</div><div class="l"><span class="marca" style="background:var(--c-entidades)" aria-hidden="true"></span>Entidades capacitadas</div><div class="f">Con al menos una persona capacitada</div></div>
+    <div class="ci-kpi"><div class="v">{{ kpi.obligados }}<small> / {{ kpi.total_obligados }}</small></div><div class="l">Sujetos obligados capacitados</div>
+      <div class="ci-meter" role="img" aria-label="{{ '%.0f'|format(kpi.cobertura or 0) }} % de cobertura"><span style="width: {{ kpi.cobertura or 0 }}%"></span></div>
+      <div class="f">{{ '%.0f'|format(kpi.cobertura or 0) }} % del directorio</div></div>
+    <div class="ci-kpi"><div class="v">{{ kpi.capacitaciones }}</div><div class="l">Capacitaciones realizadas</div><div class="f">{{ ('%.1f'|format(kpi.horas)).replace('.0', '').replace('.', ',') }} hora{{ 's' if kpi.horas != 1 }} de formación</div></div>
+    <div class="ci-kpi"><div class="v">{{ kpi.general|nota if kpi.general is not none else '—' }}{% if kpi.general is not none %}<small> / 5</small>{% endif %}</div><div class="l">Calificación de los expositores</div><div class="f">{{ kpi.encuestas }} encuesta{{ 's' if kpi.encuestas != 1 }} respondida{{ 's' if kpi.encuestas != 1 }}</div></div>
+  </section>
+
+  {% macro tabla_datos(filas, col1, col2) %}
+  <details><summary>Ver datos</summary>
+    <table class="table table-sm ci-tabla mb-0"><thead><tr><th scope="col">{{ col1 }}</th><th scope="col" class="ci-num">{{ col2 }}</th></tr></thead>
+      <tbody>{% for etiqueta, valor in filas %}<tr><td>{{ etiqueta }}</td><td class="ci-num">{{ valor|nota if valor is float else valor }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+  {% endmacro %}
+
+  <div class="ci-grid mb-4">
+    <figure class="ci-fig">
+      <h2>Personas capacitadas por mes</h2><p class="sub">Personas distintas que asistieron a capacitaciones de cada mes.</p>
+      <div class="ci-lienzo" style="height:260px"><canvas id="g-mes-personas" role="img" aria-label="Personas capacitadas por mes"></canvas></div>
+      <details><summary>Ver datos</summary><table class="table table-sm ci-tabla mb-0"><thead><tr><th scope="col">Mes</th><th scope="col" class="ci-num">Personas</th><th scope="col" class="ci-num">Capacitaciones</th></tr></thead><tbody>{% for m in graficos.mes %}<tr><td>{{ m.etiqueta }}</td><td class="ci-num">{{ m.personas }}</td><td class="ci-num">{{ m.capacitaciones }}</td></tr>{% endfor %}</tbody></table></details>
+    </figure>
+    <figure class="ci-fig">
+      <h2>Entidades capacitadas por mes</h2><p class="sub">Entidades distintas con al menos una persona capacitada en el mes.</p>
+      <div class="ci-lienzo" style="height:260px"><canvas id="g-mes-entidades" role="img" aria-label="Entidades capacitadas por mes"></canvas></div>
+      <details><summary>Ver datos</summary><table class="table table-sm ci-tabla mb-0"><thead><tr><th scope="col">Mes</th><th scope="col" class="ci-num">Entidades</th></tr></thead><tbody>{% for m in graficos.mes %}<tr><td>{{ m.etiqueta }}</td><td class="ci-num">{{ m.entidades }}</td></tr>{% endfor %}</tbody></table></details>
+    </figure>
+    <figure class="ci-fig">
+      <h2>Entidades con más personas capacitadas</h2><p class="sub">Personas distintas por entidad. Las demás se agrupan en «Otras».</p>
+      <div class="ci-lienzo" style="height:{{ 40 + 32 * graficos.entidades_top|length }}px"><canvas id="g-entidades" role="img" aria-label="Entidades con más personas capacitadas"></canvas></div>
+      {{ tabla_datos(graficos.entidades_top, 'Entidad', 'Personas') }}
+    </figure>
+    <figure class="ci-fig">
+      <h2>Entidades capacitadas por sector</h2><p class="sub">Según el sector del directorio de sujetos obligados.</p>
+      <div class="ci-lienzo" style="height:{{ 40 + 32 * graficos.sectores|length }}px"><canvas id="g-sectores" role="img" aria-label="Entidades capacitadas por sector"></canvas></div>
+      {{ tabla_datos(graficos.sectores, 'Sector', 'Entidades') }}
+    </figure>
+    <figure class="ci-fig">
+      <h2>Personas capacitadas por tema</h2><p class="sub">Personas distintas en las capacitaciones de cada tema.</p>
+      <div class="ci-lienzo" style="height:{{ 40 + 32 * graficos.temas|length }}px"><canvas id="g-temas" role="img" aria-label="Personas capacitadas por tema"></canvas></div>
+      {{ tabla_datos(graficos.temas, 'Tema', 'Personas') }}
+    </figure>
+    <figure class="ci-fig">
+      <h2>Personas capacitadas por modalidad</h2><p class="sub">Presencial, virtual o mixta.</p>
+      <div class="ci-lienzo" style="height:{{ 40 + 32 * graficos.modalidades|length }}px"><canvas id="g-modalidades" role="img" aria-label="Personas capacitadas por modalidad"></canvas></div>
+      {{ tabla_datos(graficos.modalidades, 'Modalidad', 'Personas') }}
+    </figure>
+    {% if graficos.criterios %}
+    <figure class="ci-fig ancho">
+      <h2>Calificación de los expositores por criterio</h2><p class="sub">Promedio de las encuestas de satisfacción, de 1 (deficiente) a 5 (excelente).</p>
+      <div class="ci-lienzo" style="height:{{ 40 + 32 * graficos.criterios|length }}px"><canvas id="g-criterios" role="img" aria-label="Calificación por criterio"></canvas></div>
+      {{ tabla_datos(graficos.criterios, 'Criterio', 'Promedio') }}
+    </figure>
+    {% endif %}
+  </div>
+
+  <section class="ci-fig mb-3">
+    <h2>Detalle por capacitación</h2><p class="sub">Capacitaciones realizadas o cerradas del período.</p>
+    <div class="table-responsive"><table class="table ci-tabla mb-0">
+      <caption class="visually-hidden">Detalle por capacitación</caption>
+      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Modalidad</th><th scope="col">Expositor</th><th scope="col" class="ci-num">Horas</th><th scope="col" class="ci-num">Personas</th><th scope="col" class="ci-num">Entidades</th><th scope="col" class="ci-num">Encuestas</th><th scope="col" class="ci-num">Calificación</th></tr></thead>
+      <tbody>{% for d in detalle %}<tr>
+        <td class="text-nowrap"><a href="{{ url_for('admin_capacitacion', cap_id=d.cap.id) }}">{{ d.cap.codigo }}</a></td><td>{{ d.cap.tema }}</td><td class="text-nowrap">{{ d.cap.fecha.strftime('%d/%m/%Y') }}</td>
+        <td>{{ d.cap.modalidad }}</td><td>{{ d.cap.expositor }}</td><td class="ci-num">{{ ('%.1f'|format(d.horas)).replace('.0', '').replace('.', ',') }}</td>
+        <td class="ci-num">{{ d.r.asistentes }}</td><td class="ci-num">{{ d.r.entidades }}</td><td class="ci-num">{{ d.r.encuestas }}</td><td class="ci-num">{{ d.r.general|nota if d.r.general is not none else '—' }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <p class="ci-nota mb-0">Las personas se cuentan una sola vez por número de documento (o por correo, en registros anteriores sin documento). Las entidades se identifican por el código del directorio de sujetos obligados o, si no coinciden con él, por el nombre escrito en el registro de asistencia.</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+  (() => {
+    if (!window.Chart) return;
+    const datos = {{ graficos|tojson }};
+    const css = getComputedStyle(document.querySelector('.ci-root'));
+    const color = n => css.getPropertyValue(n).trim();
+    const tinta = color('--tinta'), tinta2 = color('--tinta2'), rejilla = color('--rejilla');
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = tinta2;
+    const fmt = (v, dec) => dec ? v.toFixed(dec).replace('.', ',') : String(v);
+    // Valor al final de cada barra horizontal (rótulo directo, en tinta de texto).
+    const rotulos = { id: 'rotulos', afterDatasetsDraw(chart, args, opt) {
+      if (!opt.mostrar) return;
+      const { ctx } = chart; ctx.save(); ctx.fillStyle = tinta; ctx.font = '600 12px ' + Chart.defaults.font.family; ctx.textBaseline = 'middle';
+      chart.getDatasetMeta(0).data.forEach((bar, i) => { ctx.fillText(fmt(chart.data.datasets[0].data[i], opt.decimales), bar.x + 6, bar.y); });
+      ctx.restore();
+    } };
+    const recorta = t => t.length > 42 ? t.slice(0, 40) + '…' : t;
+    function barras(id, etiquetas, valores, tono, { horizontal = false, unidad = '', decimales = 0, max } = {}) {
+      const el = document.getElementById(id); if (!el) return;
+      // «Otras» agrupa el resto: va en gris para que no compita con las entidades nombradas.
+      const colores = etiquetas.map(t => /^Otras \(\d+\)$/.test(t) ? '#b8bec4' : tono);
+      return new Chart(el, {
+        type: 'bar', plugins: [rotulos],
+        data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: colores, hoverBackgroundColor: colores,
+          borderRadius: 4, borderSkipped: 'start', maxBarThickness: horizontal ? 20 : 34, categoryPercentage: .78, barPercentage: .92 }] },
+        options: {
+          indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false, animation: false,
+          layout: { padding: { right: horizontal ? 36 : 4, top: 4 } },
+          plugins: { legend: { display: false }, rotulos: { mostrar: horizontal, decimales },
+            tooltip: { backgroundColor: '#1f2d3d', padding: 10, cornerRadius: 8, displayColors: false,
+              callbacks: { title: it => etiquetas[it[0].dataIndex], label: it => fmt(it.parsed[horizontal ? 'x' : 'y'], decimales) + (unidad ? ' ' + unidad : '') } } },
+          scales: {
+            [horizontal ? 'x' : 'y']: { beginAtZero: true, max, grid: { color: rejilla, drawTicks: false }, border: { display: false },
+              ticks: { precision: 0, stepSize: max ? 1 : undefined, padding: 6 } },
+            [horizontal ? 'y' : 'x']: { grid: { display: false }, border: { color: '#cfd6dc' },
+              ticks: { color: tinta, autoSkip: false, callback(v) { return recorta(this.getLabelForValue(v)); } } }
+          }
+        }
+      });
+    }
+    const p = color('--c-personas'), e = color('--c-entidades'), n = color('--c-nota');
+    const graf = [
+      barras('g-mes-personas', datos.mes.map(m => m.etiqueta), datos.mes.map(m => m.personas), p, { unidad: 'personas' }),
+      barras('g-mes-entidades', datos.mes.map(m => m.etiqueta), datos.mes.map(m => m.entidades), e, { unidad: 'entidades' }),
+      barras('g-entidades', datos.entidades_top.map(x => x[0]), datos.entidades_top.map(x => x[1]), p, { horizontal: true, unidad: 'personas' }),
+      barras('g-sectores', datos.sectores.map(x => x[0]), datos.sectores.map(x => x[1]), e, { horizontal: true, unidad: 'entidades' }),
+      barras('g-temas', datos.temas.map(x => x[0]), datos.temas.map(x => x[1]), p, { horizontal: true, unidad: 'personas' }),
+      barras('g-modalidades', datos.modalidades.map(x => x[0]), datos.modalidades.map(x => x[1]), p, { horizontal: true, unidad: 'personas' }),
+      barras('g-criterios', datos.criterios.map(x => x[0]), datos.criterios.map(x => x[1]), n, { horizontal: true, unidad: 'de 5', decimales: 1, max: 5 }),
+    ].filter(Boolean);
+    window.addEventListener('beforeprint', () => graf.forEach(g => g.resize()));
+    window.addEventListener('afterprint', () => graf.forEach(g => g.resize()));
+  })();
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

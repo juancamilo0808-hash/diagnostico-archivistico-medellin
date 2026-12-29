@@ -2361,7 +2361,8 @@ class Capacitacion(db.Model):
     dependencia = db.Column(db.String(200))
     organizador = db.Column(db.String(200))
     responsable = db.Column(db.String(200))
-    cupos = db.Column(db.Integer)
+    cupos = db.Column(db.Integer)                                 # límite de personas
+    cupos_entidad = db.Column(db.Integer)                         # límite de personas por entidad
     estado = db.Column(db.String(20), nullable=False, default='Programada')
     token = db.Column(db.String(40), unique=True, index=True, nullable=False)
     asistencia_abierta = db.Column(db.Boolean, nullable=False, default=False)
@@ -2494,8 +2495,8 @@ def _cap_resumen(cap, asistentes=None, encuestas=None):
 
 def _cap_leer_form(f):
     campos = ['tema', 'objetivo', 'publico', 'expositor', 'expositor_vinculo', 'expositor_cargo', 'fecha',
-              'hora_inicio', 'hora_fin', 'modalidad', 'lugar', 'cupos', 'observaciones', 'tipo_reunion',
-              'dependencia', 'organizador', 'responsable']
+              'hora_inicio', 'hora_fin', 'modalidad', 'lugar', 'cupos', 'cupos_entidad', 'observaciones',
+              'tipo_reunion', 'dependencia', 'organizador', 'responsable']
     v = {k: (f.get(k, '') or '').strip() for k in campos}
     errores = []
     if not v['tema']:
@@ -2525,7 +2526,15 @@ def _cap_leer_form(f):
         if v['cupos'].isdigit() and 1 <= int(v['cupos']) <= CAP_MAX_ASISTENTES:
             cupos = int(v['cupos'])
         else:
-            errores.append(f'Los cupos deben ser un número entre 1 y {CAP_MAX_ASISTENTES}.')
+            errores.append(f'El límite de personas debe ser un número entre 1 y {CAP_MAX_ASISTENTES}.')
+    v['cupos_entidad_n'] = None
+    if v['cupos_entidad']:
+        if v['cupos_entidad'].isdigit() and 1 <= int(v['cupos_entidad']) <= CAP_MAX_ASISTENTES:
+            v['cupos_entidad_n'] = int(v['cupos_entidad'])
+            if cupos and v['cupos_entidad_n'] > cupos:
+                errores.append('El límite por entidad no puede ser mayor que el límite de personas.')
+        else:
+            errores.append(f'El límite por entidad debe ser un número entre 1 y {CAP_MAX_ASISTENTES}.')
     limites = {'tema': 200, 'publico': 300, 'expositor': 200, 'expositor_cargo': 200, 'lugar': 600,
                'objetivo': 4000, 'observaciones': 4000, 'dependencia': 200, 'organizador': 200, 'responsable': 200}
     for campo, maximo in limites.items():
@@ -2620,6 +2629,7 @@ def admin_capacitacion_nueva():
                            expositor=v['expositor'], expositor_vinculo=v['expositor_vinculo'],
                            expositor_cargo=v['expositor_cargo'] or None, fecha=fecha, hora_inicio=v['hora_inicio'],
                            hora_fin=v['hora_fin'], modalidad=v['modalidad'], lugar=v['lugar'] or None, cupos=cupos,
+                           cupos_entidad=v['cupos_entidad_n'],
                            observaciones=v['observaciones'] or None, estado='Programada',
                            tipo_reunion=v['tipo_reunion'], dependencia=v['dependencia'] or None,
                            organizador=v['organizador'] or None, responsable=v['responsable'] or None,
@@ -2663,7 +2673,8 @@ def admin_capacitacion(cap_id):
                                                   'observaciones', 'tipo_reunion', 'dependencia', 'organizador',
                                                   'responsable')}
     valores['tipo_reunion'] = valores['tipo_reunion'] or 'Capacitación'
-    valores.update({'fecha': cap.fecha.isoformat(), 'cupos': str(cap.cupos or '')})
+    valores.update({'fecha': cap.fecha.isoformat(), 'cupos': str(cap.cupos or ''),
+                    'cupos_entidad': str(cap.cupos_entidad or '')})
     return render_template('admin_capacitacion.html', cap=cap, asistentes=asistentes, encuestas=encuestas,
                            valores=valores, temas=SDA_TIPOS['capacitacion']['temas'], tipos_reunion=CAP_TIPOS_REUNION,
                            encuesta_por_asistente=encuesta_por_asistente, solicitud=solicitud, linea=linea,
@@ -2701,6 +2712,7 @@ def admin_capacitacion_editar(cap_id):
     cap.expositor, cap.expositor_vinculo, cap.expositor_cargo = v['expositor'], v['expositor_vinculo'], v['expositor_cargo'] or None
     cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad = fecha, v['hora_inicio'], v['hora_fin'], v['modalidad']
     cap.lugar, cap.cupos, cap.observaciones = v['lugar'] or None, cupos, v['observaciones'] or None
+    cap.cupos_entidad = v['cupos_entidad_n']
     cap.tipo_reunion, cap.dependencia = v['tipo_reunion'], v['dependencia'] or None
     cap.organizador, cap.responsable = v['organizador'] or None, v['responsable'] or None
     try:
@@ -2867,6 +2879,123 @@ def admin_eliminar_solicitud(solicitud_id):
         app.logger.exception('No fue posible eliminar la solicitud %s', radicado)
         flash('No fue posible eliminar la solicitud.', 'danger')
     return redirect(url_for('admin_solicitudes', tipo=request.args.get('tipo', ''), estado=request.args.get('estado', '')))
+
+
+_MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+
+def _cap_horas(cap):
+    try:
+        h1, m1 = map(int, cap.hora_inicio.split(':'))
+        h2, m2 = map(int, cap.hora_fin.split(':'))
+        return max((h2 * 60 + m2) - (h1 * 60 + m1), 0) / 60
+    except (ValueError, AttributeError):
+        return 0
+
+
+def _cap_fecha_param(nombre):
+    try:
+        return datetime.strptime(request.args.get(nombre, ''), '%Y-%m-%d').date()
+    except ValueError:
+        return None
+
+
+def _cap_ranking(conteo, nombres, limite=10):
+    """[(etiqueta, valor)] de mayor a menor; lo que pasa del límite se agrupa en «Otras»."""
+    orden = sorted(conteo.items(), key=lambda kv: (-kv[1], normalizar_texto(nombres.get(kv[0], kv[0]))))
+    filas = [(nombres.get(k, k), v) for k, v in orden[:limite]]
+    resto = orden[limite:]
+    if resto:
+        filas.append((f'Otras ({len(resto)})', sum(v for _, v in resto)))
+    return filas
+
+
+@app.route('/admin/capacitaciones/informe')
+@admin_required
+def admin_capacitaciones_informe():
+    desde, hasta = _cap_fecha_param('desde'), _cap_fecha_param('hasta')
+    q = Capacitacion.query.filter(Capacitacion.estado.in_(['Realizada', 'Cerrada']))
+    if desde:
+        q = q.filter(Capacitacion.fecha >= desde)
+    if hasta:
+        q = q.filter(Capacitacion.fecha <= hasta)
+    caps = q.order_by(Capacitacion.fecha, Capacitacion.id).all()
+    ids = [c.id for c in caps]
+    asistentes = AsistenteCapacitacion.query.filter(AsistenteCapacitacion.capacitacion_id.in_(ids)).all() if ids else []
+    encuestas = EncuestaCapacitacion.query.filter(EncuestaCapacitacion.capacitacion_id.in_(ids)).all() if ids else []
+    por_cap = {c.id: c for c in caps}
+    directorio = obtener_directorio()
+    fila_dir = {f.get('Código'): f for f in directorio if f.get('Código')}
+
+    def persona(a):
+        return (a.numero_documento or a.correo or '').strip().lower()
+
+    nombres_ent = {}
+    for a in asistentes:
+        clave = _cap_clave_entidad(a)
+        if clave not in nombres_ent:
+            nombres_ent[clave] = fila_dir.get(a.entidad_codigo, {}).get('Entidad') or a.entidad.strip()
+    personas_por_entidad = {}
+    for a in asistentes:
+        personas_por_entidad.setdefault(_cap_clave_entidad(a), set()).add(persona(a))
+    obligados = {a.entidad_codigo for a in asistentes if a.entidad_codigo}
+
+    # Por mes, desde el primer hasta el último mes con capacitaciones.
+    meses = []
+    if caps:
+        a_m = (caps[0].fecha.year, caps[0].fecha.month)
+        fin = (caps[-1].fecha.year, caps[-1].fecha.month)
+        while a_m <= fin:
+            meses.append(a_m)
+            a_m = (a_m[0] + (a_m[1] == 12), a_m[1] % 12 + 1)
+    mes_de = lambda a: (por_cap[a.capacitacion_id].fecha.year, por_cap[a.capacitacion_id].fecha.month)
+    serie_mes = []
+    for ym in meses:
+        del_mes = [a for a in asistentes if mes_de(a) == ym]
+        serie_mes.append({'etiqueta': f'{_MESES_CORTOS[ym[1] - 1]} {ym[0]}',
+                          'personas': len({persona(a) for a in del_mes}),
+                          'entidades': len({_cap_clave_entidad(a) for a in del_mes}),
+                          'capacitaciones': len([c for c in caps if (c.fecha.year, c.fecha.month) == ym])})
+
+    sector_ent = {}
+    for a in asistentes:
+        sector = fila_dir.get(a.entidad_codigo, {}).get('Sector', '') if a.entidad_codigo else ''
+        sector = re.sub(r'^\d+\.\s*', '', sector).strip() or 'Fuera del directorio de sujetos obligados'
+        sector_ent.setdefault(sector, set()).add(_cap_clave_entidad(a))
+    por_tema, por_modalidad = {}, {}
+    for a in asistentes:
+        c = por_cap[a.capacitacion_id]
+        por_tema.setdefault(c.tema.strip(), set()).add(persona(a))
+        por_modalidad.setdefault(c.modalidad, set()).add(persona(a))
+
+    detalle = []
+    for c in caps:
+        r = _cap_resumen(c, [a for a in asistentes if a.capacitacion_id == c.id],
+                         [e for e in encuestas if e.capacitacion_id == c.id])
+        detalle.append({'cap': c, 'r': r, 'horas': _cap_horas(c)})
+    promedios = {k: (sum(getattr(e, k) for e in encuestas) / len(encuestas)) if encuestas else None for k, _ in CAP_CRITERIOS}
+    kpi = {
+        'personas': len({persona(a) for a in asistentes}),
+        'asistencias': len(asistentes),
+        'entidades': len(personas_por_entidad),
+        'obligados': len(obligados),
+        'total_obligados': len(directorio),
+        'cobertura': (len(obligados) * 100 / len(directorio)) if directorio else None,
+        'capacitaciones': len(caps),
+        'horas': sum(_cap_horas(c) for c in caps),
+        'encuestas': len(encuestas),
+        'general': promedios['general'],
+    }
+    graficos = {
+        'mes': serie_mes,
+        'entidades_top': _cap_ranking({k: len(v) for k, v in personas_por_entidad.items()}, nombres_ent),
+        'sectores': _cap_ranking({k: len(v) for k, v in sector_ent.items()}, {}, limite=12),
+        'temas': _cap_ranking({k: len(v) for k, v in por_tema.items()}, {}),
+        'modalidades': [(m, len(por_modalidad.get(m, set()))) for m in CAP_MODALIDADES if por_modalidad.get(m)],
+        'criterios': [(etq, round(promedios[k], 2)) for k, etq in CAP_CRITERIOS if promedios[k] is not None],
+    }
+    return render_template('admin_capacitaciones_informe.html', kpi=kpi, graficos=graficos, detalle=detalle,
+                           desde=desde, hasta=hasta, generado=hora_colombia(datetime.utcnow()))
 
 
 @app.route('/admin/capacitaciones.xlsx')
@@ -3193,6 +3322,11 @@ def _cap_por_token(token):
     return cap
 
 
+def _cap_clave_entidad(asistente):
+    """Identifica la entidad de un asistente: código del directorio o, si no coincide, el nombre normalizado."""
+    return asistente.entidad_codigo or ' '.join(normalizar_texto(asistente.entidad).split())
+
+
 def _cap_codigo_directorio(nombre):
     clave = normalizar_texto(nombre)
     for fila in obtener_directorio():
@@ -3276,16 +3410,24 @@ def capacitacion_asistencia(token):
                 AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, numero_documento=v['numero_documento']).first()
             ya_estaba = registro is not None
             if not registro:
-                total = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).count()
-                if total >= (cap.cupos or CAP_MAX_ASISTENTES):
-                    errores['general'] = 'Se completaron los cupos de esta capacitación. Informe al equipo del Consejo.'
+                inscritos = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).all()
+                codigo_ent = _cap_codigo_directorio(v['entidad'])
+                clave_ent = codigo_ent or ' '.join(normalizar_texto(v['entidad']).split())
+                de_su_entidad = sum(1 for a in inscritos if _cap_clave_entidad(a) == clave_ent)
+                if len(inscritos) >= (cap.cupos or CAP_MAX_ASISTENTES):
+                    errores['general'] = (f'Se completó el límite de {cap.cupos or CAP_MAX_ASISTENTES} personas de esta '
+                                          'capacitación. Informe al equipo del Consejo.')
+                elif cap.cupos_entidad and de_su_entidad >= cap.cupos_entidad:
+                    errores['general'] = (f'Su entidad ya completó el límite de {cap.cupos_entidad} '
+                                          f'persona{"s" if cap.cupos_entidad != 1 else ""} para esta capacitación. '
+                                          'Informe al equipo del Consejo.')
                 else:
                     try:
                         registro = AsistenteCapacitacion(
                             capacitacion_id=cap.id, nombre=v['nombre'], cargo=v['cargo'], entidad=v['entidad'],
                             correo=v['correo'], tipo_documento=v['tipo_documento'],
                             numero_documento=v['numero_documento'], telefono=v['telefono'], firma=firma,
-                            ip=_cap_ip_cliente(), entidad_codigo=_cap_codigo_directorio(v['entidad']))
+                            ip=_cap_ip_cliente(), entidad_codigo=codigo_ent)
                         db.session.add(registro)
                         db.session.commit()
                     except Exception:
@@ -3294,7 +3436,9 @@ def capacitacion_asistencia(token):
                         registro = None
                         errores['general'] = 'No fue posible registrar su asistencia. Intente de nuevo.'
     entidades = sorted({f.get('Entidad', '') for f in obtener_directorio() if f.get('Entidad')}, key=normalizar_texto)
+    total_inscritos = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).count()
     return render_template('capacitacion_publica.html', modo='asistencia', cap=cap, v=v, errores=errores,
+                           disponibles=max((cap.cupos or CAP_MAX_ASISTENTES) - total_inscritos, 0),
                            registro=registro if not errores else None, ya_estaba=ya_estaba, entidades=entidades,
                            criterios=CAP_CRITERIOS, escala=CAP_ESCALA, tipos_documento=CAP_TIPOS_DOCUMENTO,
                            aviso=CAP_AVISO_PRIVACIDAD), (400 if errores else 200)

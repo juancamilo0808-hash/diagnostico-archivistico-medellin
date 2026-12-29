@@ -21,13 +21,17 @@
     <input class="form-control" id="cp-hf" name="hora_fin" type="time" required value="{{ valores.get('hora_fin', '') }}"></div>
   <div class="col-sm-4 col-lg-2"><label class="form-label" for="cp-mod">Modalidad <span class="text-danger">*</span></label>
     <select class="form-select" id="cp-mod" name="modalidad" required><option value="">Seleccione</option>{% for m in modalidades %}<option {% if valores.get('modalidad') == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
-  <div class="col-sm-8 col-lg-3"><label class="form-label" for="cp-lugar">Lugar o enlace de la sesión</label>
+  <div class="col-lg-4"><label class="form-label" for="cp-lugar">Lugar o enlace de la sesión</label>
     <input class="form-control" id="cp-lugar" name="lugar" maxlength="600" placeholder="Dirección, o enlace https:// si es virtual" value="{{ valores.get('lugar', '') }}"></div>
-  <div class="col-sm-4 col-lg-1"><label class="form-label" for="cp-cupos">Cupos</label>
-    <input class="form-control" id="cp-cupos" name="cupos" type="number" min="1" max="500" value="{{ valores.get('cupos', '') }}"></div>
-  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-tipo">Tipo de reunión <span class="text-danger">*</span></label>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-cupos">Límite de personas</label>
+    <input class="form-control" id="cp-cupos" name="cupos" type="number" min="1" max="500" placeholder="Sin límite" value="{{ valores.get('cupos', '') }}" aria-describedby="cp-cupos-ayuda">
+    <div class="form-text" id="cp-cupos-ayuda">Al completarse, el registro deja de recibir personas.</div></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-cupos-ent">Límite por entidad</label>
+    <input class="form-control" id="cp-cupos-ent" name="cupos_entidad" type="number" min="1" max="500" placeholder="Sin límite" value="{{ valores.get('cupos_entidad', '') }}" aria-describedby="cp-cupos-ent-ayuda">
+    <div class="form-text" id="cp-cupos-ent-ayuda">Máximo de personas de una misma entidad.</div></div>
+  <div class="col-sm-6 col-lg-2"><label class="form-label" for="cp-tipo">Tipo de reunión <span class="text-danger">*</span></label>
     <select class="form-select" id="cp-tipo" name="tipo_reunion" required>{% for x in tipos_reunion %}<option {% if valores.get('tipo_reunion', 'Capacitación') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
-  <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-resp">Responsable</label>
+  <div class="col-sm-6 col-lg-4"><label class="form-label" for="cp-resp">Responsable</label>
     <input class="form-control" id="cp-resp" name="responsable" maxlength="200" placeholder="Quien organiza; si lo deja vacío, el expositor" value="{{ valores.get('responsable', '') }}"></div>
   <div class="col-sm-6 col-lg-3"><label class="form-label" for="cp-dep">Dependencia</label>
     <input class="form-control" id="cp-dep" name="dependencia" maxlength="200" value="{{ valores.get('dependencia', '') }}"></div>

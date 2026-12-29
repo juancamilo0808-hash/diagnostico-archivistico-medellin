@@ -50,7 +50,10 @@
       <div class="cpp-ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div><strong>{{ 'Ya estaba registrado.' if ya_estaba else 'Asistencia registrada.' }}</strong><br><span class="small">{{ registro.nombre }} · {{ registro.entidad }}. Al finalizar la sesión, responda la encuesta de satisfacción con este mismo correo: {{ registro.correo }}.</span></div></div>
     {% elif not cap.asistencia_abierta %}
       <div class="cpp-info"><i class="bi bi-clock" aria-hidden="true"></i><div>{% if cap.estado == 'Cerrada' %}La capacitación ya terminó y el registro de asistencia está cerrado.{% else %}El registro de asistencia se habilita durante la sesión. Vuelva a abrir este enlace cuando el equipo del Consejo lo indique.{% endif %}</div></div>
+    {% elif disponibles <= 0 and not errores %}
+      <div class="cpp-info"><i class="bi bi-people" aria-hidden="true"></i><div>Se completó el límite de {{ cap.cupos }} personas de esta capacitación. Si usted asistió y no aparece registrado, informe al equipo del Consejo.</div></div>
     {% else %}
+      {% if cap.cupos or cap.cupos_entidad %}<p class="small text-secondary mb-3">{% if cap.cupos %}Cupos disponibles: <strong>{{ disponibles }}</strong> de {{ cap.cupos }}.{% endif %}{% if cap.cupos_entidad %} Máximo {{ cap.cupos_entidad }} persona{{ 's' if cap.cupos_entidad != 1 }} por entidad.{% endif %}</p>{% endif %}
       {% if errores.get('general') %}<div class="alert alert-danger">{{ errores.general }}</div>{% elif errores %}<div class="alert alert-danger">Revise los campos marcados.</div>{% endif %}
       <form method="post" class="d-grid gap-3 cpp-form-asis" novalidate>
         <div class="hp" aria-hidden="true"><label>No diligencie este campo <input name="sitio_web_alterno" tabindex="-1" autocomplete="off"></label></div>

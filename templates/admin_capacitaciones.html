@@ -31,7 +31,7 @@
     <p class="mb-0 opacity-75">Trazabilidad de cada capacitación: solicitud, programación, registro de asistencia, evidencias, encuesta de satisfacción al expositor y cierre.</p>
   </section>
   {% from '_admin_nav.html' import admin_nav %}
-  {% call admin_nav('capacitaciones') %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones_excel') }}"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Descargar Excel</a>{% endcall %}
+  {% call admin_nav('capacitaciones') %}<a class="btn btn-primary btn-sm" href="{{ url_for('admin_capacitaciones_informe') }}"><i class="bi bi-bar-chart" aria-hidden="true"></i> Informe con gráficos</a><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones_excel') }}"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Descargar Excel</a>{% endcall %}
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.total }}</div><div class="l">Capacitaciones</div><div class="f">{{ kpi.realizadas }} realizada{{ 's' if kpi.realizadas != 1 }}</div></div></div>
@@ -81,7 +81,7 @@
         <td class="text-nowrap">{{ c.fecha.strftime('%d/%m/%Y') }}<br><span class="small text-secondary">{{ c.hora_inicio }} a {{ c.hora_fin }} · {{ c.modalidad }}</span></td>
         <td>{{ c.expositor }}<br><span class="small text-secondary">{{ 'Invitado externo' if c.expositor_vinculo == 'Invitado externo' else 'Equipo del Consejo' }}</span></td>
         <td><span class="cp-pill {{ c.estado }}">{{ c.estado }}</span></td>
-        <td class="text-end cp-nota">{{ r.asistentes }}</td>
+        <td class="text-end cp-nota">{{ r.asistentes }}{% if c.cupos %}<span class="text-secondary fw-normal"> / {{ c.cupos }}</span>{% endif %}</td>
         <td class="text-end cp-nota">{{ r.encuestas }}</td>
         <td class="text-end cp-nota">{{ r.general|nota if r.general is not none else '—' }}</td>
         <td class="text-end">{% if r.asistentes %}<a class="accion" href="{{ url_for('admin_capacitacion_asistencia_pdf', cap_id=c.id) }}" aria-label="Planilla de asistencia de {{ c.codigo }} en PDF"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF</a>{% endif %}</td>
