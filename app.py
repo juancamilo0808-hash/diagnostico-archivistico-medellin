@@ -2924,12 +2924,18 @@ def _cap_ranking(conteo, nombres, limite=10):
 @admin_required
 def admin_capacitaciones_informe():
     desde, hasta = _cap_fecha_param('desde'), _cap_fecha_param('hasta')
-    q = Capacitacion.query.filter(Capacitacion.estado.in_(['Realizada', 'Cerrada']))
+    # Cuenta las capacitaciones realizadas o cerradas y también las programadas que ya tienen asistencia
+    # firmada: el registro de asistencia solo se abre durante la sesión. El período es la fecha de la sesión.
+    q = Capacitacion.query.filter(Capacitacion.estado != 'Cancelada')
     if desde:
         q = q.filter(Capacitacion.fecha >= desde)
     if hasta:
         q = q.filter(Capacitacion.fecha <= hasta)
-    caps = q.order_by(Capacitacion.fecha, Capacitacion.id).all()
+    del_periodo = q.order_by(Capacitacion.fecha, Capacitacion.id).all()
+    con_asistencia = {i for (i,) in db.session.query(AsistenteCapacitacion.capacitacion_id).filter(
+        AsistenteCapacitacion.capacitacion_id.in_([c.id for c in del_periodo])).distinct()} if del_periodo else set()
+    caps = [c for c in del_periodo if c.estado in ('Realizada', 'Cerrada') or c.id in con_asistencia]
+    sin_asistencia = [c for c in del_periodo if c not in caps]
     ids = [c.id for c in caps]
     asistentes = AsistenteCapacitacion.query.filter(AsistenteCapacitacion.capacitacion_id.in_(ids)).all() if ids else []
     encuestas = EncuestaCapacitacion.query.filter(EncuestaCapacitacion.capacitacion_id.in_(ids)).all() if ids else []
@@ -3013,7 +3019,8 @@ def admin_capacitaciones_informe():
         'criterios': [(etq, round(promedios[k], 2)) for k, etq in CAP_CRITERIOS if promedios[k] is not None],
     }
     return render_template('admin_capacitaciones_informe.html', kpi=kpi, graficos=graficos, detalle=detalle,
-                           desde=desde, hasta=hasta, generado=hora_colombia(datetime.utcnow()))
+                           desde=desde, hasta=hasta, generado=hora_colombia(datetime.utcnow()),
+                           sin_asistencia=sin_asistencia)
 
 
 @app.route('/admin/capacitaciones.xlsx')

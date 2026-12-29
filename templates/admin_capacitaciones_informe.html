@@ -36,6 +36,7 @@
   @media (max-width: 767.98px) { .ci-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .ci-grid { grid-template-columns:1fr; } }
   @media print {
     @page { size: letter landscape; margin: 12mm; }
+    .ci-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .govco-bar, .cda-nav, .cda-footer, .a11y-panel, .adm-nav, .ci-hero, .ci-filtros, .no-print, .cda-skip { display:none !important; }
     body { background:#fff !important; }
     .container-fluid { padding:0 !important; }
@@ -50,17 +51,18 @@
   <section class="ci-hero mb-4">
     <div class="k">ADMINISTRACIÓN · CAPACITACIONES</div>
     <h1 class="h3 fw-bold mb-1">Informe de capacitaciones</h1>
-    <p class="mb-0 opacity-75">Entidades y personas capacitadas por el Consejo Distrital de Archivos{% if desde or hasta %}, {% if desde %}desde el {{ desde.strftime('%d/%m/%Y') }}{% endif %}{% if hasta %} hasta el {{ hasta.strftime('%d/%m/%Y') }}{% endif %}{% endif %}. Solo incluye capacitaciones realizadas o cerradas.</p>
+    <p class="mb-0 opacity-75">Entidades y personas capacitadas por el Consejo Distrital de Archivos{% if desde or hasta %}, {% if desde %}desde el {{ desde.strftime('%d/%m/%Y') }}{% endif %}{% if hasta %} hasta el {{ hasta.strftime('%d/%m/%Y') }}{% endif %}{% endif %}. Incluye las capacitaciones con asistencia firmada o marcadas como realizadas; el período es la fecha de la sesión.</p>
   </section>
   {% from '_admin_nav.html' import admin_nav %}
   {% call admin_nav('capacitaciones') %}<button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir o guardar en PDF</button><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Capacitaciones</a>{% endcall %}
 
   <div class="ci-impreso">
     <div style="font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:18px;color:#1f2d3d">Informe de capacitaciones · Consejo Distrital de Archivos de Medellín</div>
-    <div class="ci-nota">{% if desde or hasta %}Período: {{ desde.strftime('%d/%m/%Y') if desde else 'inicio' }} a {{ hasta.strftime('%d/%m/%Y') if hasta else 'hoy' }}. {% endif %}Generado el {{ generado }} (hora de Colombia). Incluye capacitaciones realizadas o cerradas.</div>
+    <div class="ci-nota">{% if desde or hasta %}Período: {{ desde.strftime('%d/%m/%Y') if desde else 'inicio' }} a {{ hasta.strftime('%d/%m/%Y') if hasta else 'hoy' }}. {% endif %}Generado el {{ generado }} (hora de Colombia). Incluye las capacitaciones con asistencia firmada o marcadas como realizadas.</div>
   </div>
 
   <form class="ci-filtros mb-4 d-flex flex-wrap gap-3 align-items-end" method="get">
+    <div class="align-self-center small fw-bold text-secondary me-1">Fecha de la capacitación</div>
     <div><label class="form-label" for="ci-desde">Desde</label><input class="form-control" type="date" id="ci-desde" name="desde" value="{{ desde.isoformat() if desde else '' }}"></div>
     <div><label class="form-label" for="ci-hasta">Hasta</label><input class="form-control" type="date" id="ci-hasta" name="hasta" value="{{ hasta.isoformat() if hasta else '' }}"></div>
     <button class="btn btn-primary" type="submit">Aplicar</button>
@@ -68,7 +70,12 @@
   </form>
 
   {% if not kpi.capacitaciones %}
-  <div class="ci-vacio">No hay capacitaciones realizadas o cerradas{% if desde or hasta %} en este período{% endif %}. Las capacitaciones aparecen en el informe cuando se marcan como realizadas.</div>
+  <div class="ci-vacio">
+    <p class="mb-2">No hay capacitaciones con asistencia firmada{% if desde or hasta %} con fecha de sesión en este período{% endif %}.</p>
+    {% if sin_asistencia %}<p class="mb-2">En el período hay {{ sin_asistencia|length }} capacitación{{ 'es' if sin_asistencia|length != 1 }} programada{{ 's' if sin_asistencia|length != 1 }} que todavía no tiene{{ 'n' if sin_asistencia|length != 1 }} asistentes registrados:</p>
+    <p class="mb-2">{% for c in sin_asistencia %}<a href="{{ url_for('admin_capacitacion', cap_id=c.id) }}">{{ c.codigo }} · {{ c.tema }} ({{ c.fecha.strftime('%d/%m/%Y') }})</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    <p class="mb-0 small">Recuerde que el filtro usa la fecha en que se realiza la capacitación, no la fecha en que se programó.</p>
+  </div>
   {% else %}
   <section class="ci-kpis mb-4" aria-label="Resumen">
     <div class="ci-kpi"><div class="v">{{ kpi.personas }}</div><div class="l"><span class="marca" style="background:var(--c-personas)" aria-hidden="true"></span>Personas capacitadas</div><div class="f">{{ kpi.asistencias }} asistencia{{ 's' if kpi.asistencias != 1 }} registrada{{ 's' if kpi.asistencias != 1 }}</div></div>
@@ -139,7 +146,7 @@
   {% endif %}
 
   <section class="ci-fig mb-3">
-    <h2>Detalle por capacitación</h2><p class="sub">Capacitaciones realizadas o cerradas del período.</p>
+    <h2>Detalle por capacitación</h2><p class="sub">Capacitaciones del período con asistencia firmada o marcadas como realizadas.</p>
     <div class="table-responsive"><table class="table ci-tabla mb-0">
       <caption class="visually-hidden">Detalle por capacitación</caption>
       <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Modalidad</th><th scope="col">Expositor</th><th scope="col" class="ci-num">Horas</th><th scope="col" class="ci-num">Solicitadas</th><th scope="col" class="ci-num">Personas</th><th scope="col" class="ci-num">Entidades</th><th scope="col" class="ci-num">Encuestas</th><th scope="col" class="ci-num">Calificación</th></tr></thead>
