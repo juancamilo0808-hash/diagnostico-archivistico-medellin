@@ -1639,7 +1639,7 @@ def _solicitudes_abiertas_por_nit():
     """Solicitudes de Servicios en línea que no están cerradas, por NIT: «Asistencia técnica: tema · estado»."""
     mapa = {}
     for s in SolicitudSistema.query.filter(SolicitudSistema.estado != 'Cerrada').order_by(SolicitudSistema.creado_en).all():
-        tipo = 'Asistencia técnica' if s.tipo == 'asistencia' else 'Evaluación de instrumentos'
+        tipo = SDA_TIPOS.get(s.tipo, {}).get('nombre', s.tipo)
         mapa.setdefault(nit_base(s.nit), []).append(f'{tipo}: {s.tema} · {s.estado}')
     return {k: '; '.join(v) for k, v in mapa.items() if k}
 
@@ -2073,6 +2073,15 @@ SDA_TIPOS = {
         'modalidades': ['Virtual', 'Presencial', 'Mesa técnica'],
         'estados': ['Recibida', 'Asignada', 'En atención', 'Atendida', 'Cerrada'],
     },
+    'capacitacion': {
+        'prefijo': 'CAP', 'nombre': 'Capacitación',
+        'temas': ['Gestión documental y función archivística', 'Política y Programa de Gestión Documental',
+                  'Tablas de Retención y Valoración Documental', 'Organización de archivos y transferencias',
+                  'Conservación y preservación documental', 'Documento electrónico y SGDEA',
+                  'Archivos de derechos humanos y DIH', 'Archivos declarados BIC-CDA', 'Otro'],
+        'modalidades': ['Virtual', 'Presencial'],
+        'estados': ['Recibida', 'En revisión', 'Programada', 'Realizada', 'Cerrada'],
+    },
     'evaluacion': {
         'prefijo': 'EV', 'nombre': 'Evaluación de instrumentos',
         'temas': ['TRD – presentación por primera vez', 'TRD – actualización', 'TVD'],
@@ -2128,7 +2137,7 @@ def sistema_distrital():
 
 # Servicios que las entidades pueden solicitar en línea. La evaluación de TRD y TVD
 # no se tramita por la herramienta: se presenta por el canal de correspondencia.
-SERVICIOS_PUBLICOS = ('asistencia',)
+SERVICIOS_PUBLICOS = ('asistencia', 'capacitacion')
 
 
 @app.route('/servicios-en-linea')
@@ -2240,8 +2249,10 @@ def admin_solicitudes():
                 .order_by(SolicitudEvento.fecha.asc()).all():
             eventos.setdefault(e.solicitud_id, []).append(e)
     abiertas = SolicitudSistema.query.filter(SolicitudSistema.estado.notin_(['Cerrada'])).count()
+    capacitaciones = {c.solicitud_id: c for c in Capacitacion.query.filter(Capacitacion.solicitud_id.isnot(None),
+                                                                          Capacitacion.estado != 'Cancelada').all()}
     return render_template('admin_solicitudes.html', solicitudes=solicitudes, eventos=eventos, tipos=SDA_TIPOS,
-                           filtro_tipo=tipo, filtro_estado=estado, abiertas=abiertas)
+                           filtro_tipo=tipo, filtro_estado=estado, abiertas=abiertas, capacitaciones=capacitaciones)
 
 
 @app.route('/admin/solicitudes/<int:solicitud_id>', methods=['POST'])
@@ -2266,6 +2277,673 @@ def admin_actualizar_solicitud(solicitud_id):
         flash('No fue posible actualizar la solicitud.', 'danger')
     return redirect(url_for('admin_solicitudes', tipo=request.args.get('tipo', ''),
                             estado=request.args.get('estado', '')) + f'#sol-{s.id}')
+
+# ---------------------------------------------------------------------------
+# Capacitaciones: trazabilidad desde la solicitud hasta la encuesta de satisfacción.
+# Una capacitación nace de una solicitud de entidad (Servicios en línea) o la programa
+# el Consejo. El día de la sesión cada asistente registra su asistencia con un enlace
+# o código QR y, al final, califica al expositor. Si la capacitación viene de una
+# solicitud, cada etapa queda también en el historial que la entidad consulta.
+# ---------------------------------------------------------------------------
+import segno
+
+CAP_ESTADOS = ['Programada', 'Realizada', 'Cerrada', 'Cancelada']
+CAP_MODALIDADES = ['Virtual', 'Presencial']
+CAP_VINCULOS = ['Equipo del Consejo Distrital de Archivos', 'Invitado externo']
+CAP_CRITERIOS = [
+    ('dominio', 'Dominio del tema por parte del expositor'),
+    ('claridad', 'Claridad de la explicación'),
+    ('tiempo', 'Manejo del tiempo'),
+    ('preguntas', 'Respuesta a las preguntas e inquietudes'),
+    ('material', 'Calidad del material de apoyo'),
+    ('utilidad', 'Utilidad para el trabajo de su entidad'),
+    ('general', 'Calificación general del expositor'),
+]
+CAP_ESCALA = [(1, 'Deficiente'), (2, 'Insuficiente'), (3, 'Aceptable'), (4, 'Bueno'), (5, 'Excelente')]
+CAP_MAX_ASISTENTES = 500
+CAP_EVIDENCIAS = [('enlace_presentacion', 'Presentación'), ('enlace_acta', 'Acta o relatoría'),
+                  ('enlace_grabacion', 'Grabación'), ('enlace_otros', 'Otros soportes')]
+_DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
+          'octubre', 'noviembre', 'diciembre']
+
+
+class Capacitacion(db.Model):
+    __tablename__ = 'capacitacion_cda'
+    id = db.Column(db.Integer, primary_key=True)
+    codigo = db.Column(db.String(30), unique=True, index=True, nullable=False)
+    solicitud_id = db.Column(db.Integer, index=True)              # solicitud de la entidad, si existe
+    origen = db.Column(db.String(40), nullable=False)             # Solicitud de entidad | Programada por el Consejo
+    tema = db.Column(db.String(200), nullable=False)
+    objetivo = db.Column(db.Text)
+    publico = db.Column(db.String(300))
+    expositor = db.Column(db.String(200), nullable=False)
+    expositor_vinculo = db.Column(db.String(60), nullable=False)
+    expositor_cargo = db.Column(db.String(200))
+    fecha = db.Column(db.Date, nullable=False)
+    hora_inicio = db.Column(db.String(5), nullable=False)
+    hora_fin = db.Column(db.String(5), nullable=False)
+    modalidad = db.Column(db.String(20), nullable=False)
+    lugar = db.Column(db.String(600))                             # dirección o enlace de la sesión
+    cupos = db.Column(db.Integer)
+    estado = db.Column(db.String(20), nullable=False, default='Programada')
+    token = db.Column(db.String(40), unique=True, index=True, nullable=False)
+    asistencia_abierta = db.Column(db.Boolean, nullable=False, default=False)
+    encuesta_abierta = db.Column(db.Boolean, nullable=False, default=False)
+    enlace_presentacion = db.Column(db.String(600))
+    enlace_acta = db.Column(db.String(600))
+    enlace_grabacion = db.Column(db.String(600))
+    enlace_otros = db.Column(db.String(600))
+    observaciones = db.Column(db.Text)
+    observacion_cierre = db.Column(db.Text)
+    creado = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    actualizado = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class AsistenteCapacitacion(db.Model):
+    __tablename__ = 'capacitacion_asistente'
+    id = db.Column(db.Integer, primary_key=True)
+    capacitacion_id = db.Column(db.Integer, index=True, nullable=False)
+    nombre = db.Column(db.String(200), nullable=False)
+    cargo = db.Column(db.String(200))
+    entidad = db.Column(db.String(300), nullable=False)
+    entidad_codigo = db.Column(db.String(20))                     # código del directorio, si coincide
+    correo = db.Column(db.String(200), nullable=False)
+    registrado = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class EncuestaCapacitacion(db.Model):
+    __tablename__ = 'capacitacion_encuesta'
+    id = db.Column(db.Integer, primary_key=True)
+    capacitacion_id = db.Column(db.Integer, index=True, nullable=False)
+    asistente_id = db.Column(db.Integer, index=True, nullable=False, unique=True)
+    entidad = db.Column(db.String(300))
+    dominio = db.Column(db.Integer, nullable=False)
+    claridad = db.Column(db.Integer, nullable=False)
+    tiempo = db.Column(db.Integer, nullable=False)
+    preguntas = db.Column(db.Integer, nullable=False)
+    material = db.Column(db.Integer, nullable=False)
+    utilidad = db.Column(db.Integer, nullable=False)
+    general = db.Column(db.Integer, nullable=False)
+    comentario = db.Column(db.Text)
+    creado = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class CapacitacionEvento(db.Model):
+    __tablename__ = 'capacitacion_evento'
+    id = db.Column(db.Integer, primary_key=True)
+    capacitacion_id = db.Column(db.Integer, index=True, nullable=False)
+    fecha = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    accion = db.Column(db.String(80), nullable=False)
+    detalle = db.Column(db.Text)
+
+
+@app.template_filter('fecha_larga')
+def fecha_larga(valor):
+    """martes 30 de diciembre de 2026"""
+    if not valor:
+        return ''
+    return f'{_DIAS[valor.weekday()]} {valor.day} de {_MESES[valor.month - 1]} de {valor.year}'
+
+
+@app.template_filter('nota')
+def formato_nota(valor):
+    """Promedio de 1 a 5 con coma decimal."""
+    return '' if valor is None else ('%.1f' % valor).replace('.', ',')
+
+
+def _cap_enlace(endpoint, **kwargs):
+    """Enlace público completo (en Render el sitio se sirve por https detrás de un proxy)."""
+    url = url_for(endpoint, _external=True, **kwargs)
+    if os.environ.get('RENDER', '').lower() == 'true' and url.startswith('http://'):
+        url = 'https://' + url[len('http://'):]
+    return url
+
+
+def _cap_codigo():
+    anio = datetime.utcnow().year
+    n = Capacitacion.query.filter(Capacitacion.codigo.like(f'CAP-{anio}-%')).count() + 1
+    while Capacitacion.query.filter_by(codigo=f'CAP-{anio}-{n:03d}').first():
+        n += 1
+    return f'CAP-{anio}-{n:03d}'
+
+
+def _cap_evento(cap, accion, detalle=None):
+    db.session.add(CapacitacionEvento(capacitacion_id=cap.id, accion=accion, detalle=detalle or None))
+
+
+def _cap_solicitud_evento(cap, estado, observacion):
+    """Lleva la etapa al historial de la solicitud que la entidad consulta con su número."""
+    if not cap.solicitud_id:
+        return
+    s = db.session.get(SolicitudSistema, cap.solicitud_id)
+    if not s:
+        return
+    if estado in SDA_TIPOS.get(s.tipo, {}).get('estados', []):
+        s.estado = estado
+    db.session.add(SolicitudEvento(solicitud_id=s.id, estado=s.estado, observacion=observacion))
+
+
+def _cap_datos_sesion(cap):
+    lugar = ''
+    if cap.lugar:
+        lugar = (' Enlace de la sesión: ' if cap.modalidad == 'Virtual' else ' Lugar: ') + cap.lugar + '.'
+    return (f'{fecha_larga(cap.fecha).capitalize()}, de {cap.hora_inicio} a {cap.hora_fin}, modalidad '
+            f'{cap.modalidad.lower()}.{lugar} Expositor: {cap.expositor}.')
+
+
+def _cap_resumen(cap, asistentes=None, encuestas=None):
+    if asistentes is None:
+        asistentes = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).all()
+    if encuestas is None:
+        encuestas = EncuestaCapacitacion.query.filter_by(capacitacion_id=cap.id).all()
+    promedios = {c: (sum(getattr(e, c) for e in encuestas) / len(encuestas)) if encuestas else None
+                 for c, _ in CAP_CRITERIOS}
+    entidades = sorted({a.entidad.strip() for a in asistentes if a.entidad}, key=normalizar_texto)
+    return {
+        'asistentes': len(asistentes),
+        'entidades': len(entidades),
+        'lista_entidades': entidades,
+        'encuestas': len(encuestas),
+        'respuesta': (len(encuestas) * 100 / len(asistentes)) if asistentes else None,
+        'promedios': promedios,
+        'general': promedios['general'],
+    }
+
+
+def _cap_leer_form(f):
+    campos = ['tema', 'objetivo', 'publico', 'expositor', 'expositor_vinculo', 'expositor_cargo', 'fecha',
+              'hora_inicio', 'hora_fin', 'modalidad', 'lugar', 'cupos', 'observaciones']
+    v = {k: (f.get(k, '') or '').strip() for k in campos}
+    errores = []
+    if not v['tema']:
+        errores.append('Escriba el tema de la capacitación.')
+    if not v['expositor']:
+        errores.append('Escriba el nombre del expositor.')
+    if v['expositor_vinculo'] not in CAP_VINCULOS:
+        errores.append('Seleccione si el expositor es del equipo del Consejo o invitado externo.')
+    fecha = None
+    try:
+        fecha = datetime.strptime(v['fecha'], '%Y-%m-%d').date()
+    except ValueError:
+        errores.append('Indique la fecha de la capacitación.')
+    horas_ok = all(re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', v[h]) for h in ('hora_inicio', 'hora_fin'))
+    if not horas_ok:
+        errores.append('Indique la hora de inicio y la hora de fin.')
+    elif v['hora_fin'] <= v['hora_inicio']:
+        errores.append('La hora de fin debe ser posterior a la de inicio.')
+    if v['modalidad'] not in CAP_MODALIDADES:
+        errores.append('Seleccione la modalidad.')
+    if v['modalidad'] == 'Virtual' and v['lugar'] and not re.match(r'^https://\S+$', v['lugar']):
+        errores.append('En la modalidad virtual, el enlace de la sesión debe comenzar por https://')
+    cupos = None
+    if v['cupos']:
+        if v['cupos'].isdigit() and 1 <= int(v['cupos']) <= CAP_MAX_ASISTENTES:
+            cupos = int(v['cupos'])
+        else:
+            errores.append(f'Los cupos deben ser un número entre 1 y {CAP_MAX_ASISTENTES}.')
+    limites = {'tema': 200, 'publico': 300, 'expositor': 200, 'expositor_cargo': 200, 'lugar': 600,
+               'objetivo': 4000, 'observaciones': 4000}
+    for campo, maximo in limites.items():
+        if len(v[campo]) > maximo:
+            errores.append(f'El campo {campo.replace("_", " ")} admite máximo {maximo} caracteres.')
+    return v, fecha, cupos, errores
+
+
+def _cap_pendientes():
+    """Solicitudes de capacitación sin una capacitación vigente programada."""
+    vigentes = {c.solicitud_id for c in Capacitacion.query.filter(Capacitacion.solicitud_id.isnot(None),
+                                                                     Capacitacion.estado != 'Cancelada').all()}
+    return [s for s in SolicitudSistema.query.filter_by(tipo='capacitacion')
+            .filter(SolicitudSistema.estado.in_(['Recibida', 'En revisión']))
+            .order_by(SolicitudSistema.creado_en.asc()).all() if s.id not in vigentes]
+
+
+def _cap_vista_lista(valores=None, errores=None, solicitud=None):
+    caps = Capacitacion.query.order_by(Capacitacion.fecha.desc(), Capacitacion.id.desc()).all()
+    asistentes, encuestas = {}, {}
+    for a in AsistenteCapacitacion.query.all():
+        asistentes.setdefault(a.capacitacion_id, []).append(a)
+    for e in EncuestaCapacitacion.query.all():
+        encuestas.setdefault(e.capacitacion_id, []).append(e)
+    resumenes = {c.id: _cap_resumen(c, asistentes.get(c.id, []), encuestas.get(c.id, [])) for c in caps}
+    todas_enc = [e for lista in encuestas.values() for e in lista]
+    todos_asis = [a for lista in asistentes.values() for a in lista]
+    por_expositor = {}
+    for c in caps:
+        if c.estado == 'Cancelada':
+            continue
+        fila = por_expositor.setdefault(c.expositor.strip(), {'vinculo': c.expositor_vinculo, 'caps': 0,
+                                                               'asistentes': 0, 'notas': []})
+        fila['caps'] += 1
+        fila['asistentes'] += resumenes[c.id]['asistentes']
+        fila['notas'] += [e.general for e in encuestas.get(c.id, [])]
+    expositores = sorted(({'nombre': k, **f, 'encuestas': len(f['notas']),
+                           'promedio': (sum(f['notas']) / len(f['notas'])) if f['notas'] else None}
+                          for k, f in por_expositor.items()), key=lambda x: normalizar_texto(x['nombre']))
+    kpi = {
+        'total': len([c for c in caps if c.estado != 'Cancelada']),
+        'realizadas': len([c for c in caps if c.estado in ('Realizada', 'Cerrada')]),
+        'asistentes': len(todos_asis),
+        'entidades': len({normalizar_texto(a.entidad) for a in todos_asis if a.entidad}),
+        'encuestas': len(todas_enc),
+        'general': (sum(e.general for e in todas_enc) / len(todas_enc)) if todas_enc else None,
+    }
+    return render_template('admin_capacitaciones.html', caps=caps, resumenes=resumenes, kpi=kpi,
+                           expositores=expositores, pendientes=_cap_pendientes(), valores=valores or {},
+                           errores=errores or [], solicitud=solicitud, modalidades=CAP_MODALIDADES,
+                           vinculos=CAP_VINCULOS, temas=SDA_TIPOS['capacitacion']['temas'])
+
+
+@app.route('/admin/capacitaciones')
+@admin_required
+def admin_capacitaciones():
+    solicitud = None
+    sid = request.args.get('solicitud', '')
+    valores = {}
+    if sid.isdigit():
+        solicitud = db.session.get(SolicitudSistema, int(sid))
+        if solicitud and solicitud.tipo == 'capacitacion':
+            valores = {'tema': solicitud.tema if solicitud.tema != 'Otro' else '',
+                       'modalidad': solicitud.modalidad or '', 'publico': solicitud.entidad,
+                       'objetivo': solicitud.descripcion}
+        else:
+            solicitud = None
+    return _cap_vista_lista(valores=valores, solicitud=solicitud)
+
+
+@app.route('/admin/capacitaciones/nueva', methods=['POST'])
+@admin_required
+def admin_capacitacion_nueva():
+    v, fecha, cupos, errores = _cap_leer_form(request.form)
+    solicitud = None
+    sid = request.form.get('solicitud_id', '')
+    if sid.isdigit():
+        solicitud = db.session.get(SolicitudSistema, int(sid))
+        if not solicitud or solicitud.tipo != 'capacitacion':
+            solicitud = None
+        elif solicitud.id not in {s.id for s in _cap_pendientes()}:
+            errores.append('Esa solicitud ya tiene una capacitación programada.')
+    if errores:
+        return _cap_vista_lista(valores=v, errores=errores, solicitud=solicitud), 400
+    try:
+        cap = Capacitacion(codigo=_cap_codigo(), solicitud_id=solicitud.id if solicitud else None,
+                           origen='Solicitud de entidad' if solicitud else 'Programada por el Consejo',
+                           tema=v['tema'], objetivo=v['objetivo'] or None, publico=v['publico'] or None,
+                           expositor=v['expositor'], expositor_vinculo=v['expositor_vinculo'],
+                           expositor_cargo=v['expositor_cargo'] or None, fecha=fecha, hora_inicio=v['hora_inicio'],
+                           hora_fin=v['hora_fin'], modalidad=v['modalidad'], lugar=v['lugar'] or None, cupos=cupos,
+                           observaciones=v['observaciones'] or None, estado='Programada',
+                           token=secrets.token_urlsafe(12))
+        db.session.add(cap)
+        db.session.flush()
+        _cap_evento(cap, 'Programada', _cap_datos_sesion(cap) + (f' Solicitud {solicitud.radicado}.' if solicitud else ''))
+        _cap_solicitud_evento(cap, 'Programada', 'Capacitación programada. ' + _cap_datos_sesion(cap) +
+                              ' El día de la sesión cada asistente registrará su asistencia en: ' +
+                              _cap_enlace('capacitacion_asistencia', token=cap.token))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible programar la capacitación')
+        return _cap_vista_lista(valores=v, errores=['No fue posible guardar la capacitación. Intente de nuevo.'],
+                                solicitud=solicitud), 500
+    flash(f'Capacitación {cap.codigo} programada.', 'success')
+    return redirect(url_for('admin_capacitacion', cap_id=cap.id))
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>')
+@admin_required
+def admin_capacitacion(cap_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    asistentes = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).order_by(AsistenteCapacitacion.registrado).all()
+    encuestas = EncuestaCapacitacion.query.filter_by(capacitacion_id=cap.id).order_by(EncuestaCapacitacion.creado).all()
+    solicitud = db.session.get(SolicitudSistema, cap.solicitud_id) if cap.solicitud_id else None
+    linea = [{'fecha': e.fecha, 'accion': e.accion, 'detalle': e.detalle, 'origen': 'Capacitación'}
+             for e in CapacitacionEvento.query.filter_by(capacitacion_id=cap.id).all()]
+    if solicitud:
+        linea += [{'fecha': e.fecha, 'accion': e.estado, 'detalle': e.observacion, 'origen': 'Solicitud'}
+                  for e in SolicitudEvento.query.filter_by(solicitud_id=solicitud.id).all()
+                  if e.estado in ('Recibida', 'En revisión')]
+    linea.sort(key=lambda x: x['fecha'])
+    enlaces = {'asistencia': _cap_enlace('capacitacion_asistencia', token=cap.token),
+               'encuesta': _cap_enlace('capacitacion_encuesta', token=cap.token)}
+    qr = {k: segno.make(u, error='m').svg_inline(scale=5, dark='#0b2d50', border=2) for k, u in enlaces.items()}
+    encuesta_por_asistente = {e.asistente_id: e for e in encuestas}
+    valores = {k: getattr(cap, k) or '' for k in ('tema', 'objetivo', 'publico', 'expositor', 'expositor_vinculo',
+                                                  'expositor_cargo', 'hora_inicio', 'hora_fin', 'modalidad', 'lugar',
+                                                  'observaciones')}
+    valores.update({'fecha': cap.fecha.isoformat(), 'cupos': str(cap.cupos or '')})
+    return render_template('admin_capacitacion.html', cap=cap, asistentes=asistentes, encuestas=encuestas,
+                           valores=valores, temas=SDA_TIPOS['capacitacion']['temas'],
+                           encuesta_por_asistente=encuesta_por_asistente, solicitud=solicitud, linea=linea,
+                           enlaces=enlaces, qr=qr, resumen=_cap_resumen(cap, asistentes, encuestas),
+                           criterios=CAP_CRITERIOS, modalidades=CAP_MODALIDADES, vinculos=CAP_VINCULOS,
+                           evidencias=CAP_EVIDENCIAS, datos_sesion=_cap_datos_sesion(cap))
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/pantalla/<tipo>')
+@admin_required
+def admin_capacitacion_pantalla(cap_id, tipo):
+    """Código QR a pantalla completa para proyectarlo en la sesión."""
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    if tipo not in ('asistencia', 'encuesta'):
+        abort(404)
+    enlace = _cap_enlace('capacitacion_' + tipo, token=cap.token)
+    return render_template('capacitacion_pantalla.html', cap=cap, tipo=tipo, enlace=enlace,
+                           qr=segno.make(enlace, error='m').svg_inline(scale=12, dark='#0b2d50', border=2))
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/editar', methods=['POST'])
+@admin_required
+def admin_capacitacion_editar(cap_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    if cap.estado in ('Cerrada', 'Cancelada'):
+        flash('La capacitación ya está cerrada o cancelada; no se puede modificar.', 'warning')
+        return redirect(url_for('admin_capacitacion', cap_id=cap.id))
+    v, fecha, cupos, errores = _cap_leer_form(request.form)
+    if errores:
+        for e in errores:
+            flash(e, 'danger')
+        return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#datos')
+    antes = (cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad, cap.lugar or '')
+    cap.tema, cap.objetivo, cap.publico = v['tema'], v['objetivo'] or None, v['publico'] or None
+    cap.expositor, cap.expositor_vinculo, cap.expositor_cargo = v['expositor'], v['expositor_vinculo'], v['expositor_cargo'] or None
+    cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad = fecha, v['hora_inicio'], v['hora_fin'], v['modalidad']
+    cap.lugar, cap.cupos, cap.observaciones = v['lugar'] or None, cupos, v['observaciones'] or None
+    try:
+        if antes != (cap.fecha, cap.hora_inicio, cap.hora_fin, cap.modalidad, cap.lugar or ''):
+            _cap_evento(cap, 'Reprogramada', _cap_datos_sesion(cap))
+            _cap_solicitud_evento(cap, 'Programada', 'La capacitación cambió de fecha, hora o lugar. ' + _cap_datos_sesion(cap))
+        else:
+            _cap_evento(cap, 'Datos actualizados')
+        db.session.commit()
+        flash('Datos de la capacitación actualizados.', 'success')
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible actualizar la capacitación')
+        flash('No fue posible guardar los cambios.', 'danger')
+    return redirect(url_for('admin_capacitacion', cap_id=cap.id))
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/accion', methods=['POST'])
+@admin_required
+def admin_capacitacion_accion(cap_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    accion = request.form.get('accion', '')
+    texto = (request.form.get('observacion', '') or '').strip()[:4000]
+    activa = cap.estado in ('Programada', 'Realizada')
+    mensaje = None
+    try:
+        if accion in ('abrir_asistencia', 'cerrar_asistencia') and activa:
+            cap.asistencia_abierta = accion == 'abrir_asistencia'
+            _cap_evento(cap, 'Registro de asistencia ' + ('abierto' if cap.asistencia_abierta else 'cerrado'))
+            mensaje = 'Registro de asistencia ' + ('abierto.' if cap.asistencia_abierta else 'cerrado.')
+        elif accion in ('abrir_encuesta', 'cerrar_encuesta') and activa:
+            cap.encuesta_abierta = accion == 'abrir_encuesta'
+            _cap_evento(cap, 'Encuesta de satisfacción ' + ('abierta' if cap.encuesta_abierta else 'cerrada'))
+            mensaje = 'Encuesta ' + ('abierta.' if cap.encuesta_abierta else 'cerrada.')
+        elif accion == 'evidencias' and cap.estado != 'Cancelada':
+            cambios = []
+            for campo, etiqueta in CAP_EVIDENCIAS:
+                valor = (request.form.get(campo, '') or '').strip()
+                if valor and not re.match(r'^https://\S+$', valor):
+                    flash(f'{etiqueta}: el enlace debe comenzar por https://', 'danger')
+                    return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#evidencias')
+                if (getattr(cap, campo) or '') != valor:
+                    setattr(cap, campo, valor[:600] or None)
+                    cambios.append(etiqueta.lower())
+            if cambios:
+                _cap_evento(cap, 'Evidencias registradas', 'Se actualizó: ' + ', '.join(cambios) + '.')
+            mensaje = 'Evidencias guardadas.' if cambios else 'No hubo cambios en las evidencias.'
+        elif accion == 'realizada' and cap.estado == 'Programada':
+            cap.estado = 'Realizada'
+            r = _cap_resumen(cap)
+            _cap_evento(cap, 'Realizada', f'{r["asistentes"]} asistentes de {r["entidades"]} entidades.' + (f' {texto}' if texto else ''))
+            _cap_solicitud_evento(cap, 'Realizada', f'La capacitación se realizó el {fecha_larga(cap.fecha)} con '
+                                  f'{r["asistentes"]} asistentes. Los asistentes pueden responder la encuesta de satisfacción en: '
+                                  + _cap_enlace('capacitacion_encuesta', token=cap.token))
+            mensaje = 'Capacitación marcada como realizada.'
+        elif accion == 'cerrar' and cap.estado == 'Realizada':
+            cap.estado = 'Cerrada'
+            cap.asistencia_abierta = cap.encuesta_abierta = False
+            cap.observacion_cierre = texto or None
+            r = _cap_resumen(cap)
+            resumen = (f'{r["asistentes"]} asistentes de {r["entidades"]} entidades; {r["encuestas"]} encuestas respondidas'
+                       + (f'; calificación general del expositor: {formato_nota(r["general"])} de 5' if r['general'] is not None else '')
+                       + '.')
+            _cap_evento(cap, 'Cerrada', resumen + (f' {texto}' if texto else ''))
+            _cap_solicitud_evento(cap, 'Cerrada', 'Capacitación cerrada. ' + resumen + (f' {texto}' if texto else ''))
+            mensaje = 'Capacitación cerrada.'
+        elif accion == 'cancelar' and cap.estado == 'Programada':
+            if not texto:
+                flash('Escriba el motivo de la cancelación.', 'danger')
+                return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#acciones')
+            cap.estado = 'Cancelada'
+            cap.asistencia_abierta = cap.encuesta_abierta = False
+            _cap_evento(cap, 'Cancelada', texto)
+            _cap_solicitud_evento(cap, 'En revisión', 'La capacitación programada se canceló: ' + texto)
+            mensaje = 'Capacitación cancelada.'
+        else:
+            flash('Esa acción no está disponible en el estado actual de la capacitación.', 'warning')
+            return redirect(url_for('admin_capacitacion', cap_id=cap.id))
+        db.session.commit()
+        flash(mensaje, 'success')
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible ejecutar la acción %s en la capacitación', accion)
+        flash('No fue posible guardar el cambio.', 'danger')
+    return redirect(url_for('admin_capacitacion', cap_id=cap.id))
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/asistentes/<int:asistente_id>/retirar', methods=['POST'])
+@admin_required
+def admin_capacitacion_retirar_asistente(cap_id, asistente_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    a = db.session.get(AsistenteCapacitacion, asistente_id)
+    if not a or a.capacitacion_id != cap.id:
+        abort(404)
+    try:
+        EncuestaCapacitacion.query.filter_by(asistente_id=a.id).delete()
+        _cap_evento(cap, 'Registro de asistencia retirado', f'{a.nombre} ({a.entidad}).')
+        db.session.delete(a)
+        db.session.commit()
+        flash('Registro retirado.', 'success')
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible retirar el registro de asistencia')
+        flash('No fue posible retirar el registro.', 'danger')
+    return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#asistentes')
+
+
+@app.route('/admin/capacitaciones.xlsx')
+@admin_required
+def admin_capacitaciones_excel():
+    caps = Capacitacion.query.order_by(Capacitacion.fecha.asc(), Capacitacion.id.asc()).all()
+    por_id = {c.id: c for c in caps}
+    solicitudes = {s.id: s for s in SolicitudSistema.query.filter_by(tipo='capacitacion').all()}
+    asistentes = AsistenteCapacitacion.query.order_by(AsistenteCapacitacion.capacitacion_id, AsistenteCapacitacion.registrado).all()
+    encuestas = EncuestaCapacitacion.query.order_by(EncuestaCapacitacion.capacitacion_id, EncuestaCapacitacion.creado).all()
+    asis_por_cap, enc_por_cap = {}, {}
+    for a in asistentes:
+        asis_por_cap.setdefault(a.capacitacion_id, []).append(a)
+    for e in encuestas:
+        enc_por_cap.setdefault(e.capacitacion_id, []).append(e)
+    nombre_asistente = {a.id: a for a in asistentes}
+
+    libro = Workbook()
+    h1 = libro.active
+    h1.title = 'Capacitaciones'
+    h1.append(['Código', 'Solicitud', 'Origen', 'Tema', 'Público', 'Expositor', 'Vínculo del expositor', 'Fecha',
+               'Hora', 'Modalidad', 'Lugar o enlace', 'Estado', 'Asistentes', 'Entidades', 'Encuestas',
+               '% de respuesta'] + [etq for _, etq in CAP_CRITERIOS] + ['Evidencias', 'Observación de cierre'])
+    for c in caps:
+        r = _cap_resumen(c, asis_por_cap.get(c.id, []), enc_por_cap.get(c.id, []))
+        s = solicitudes.get(c.solicitud_id)
+        h1.append([c.codigo, s.radicado if s else '', c.origen, c.tema, c.publico or '', c.expositor, c.expositor_vinculo,
+                   c.fecha.strftime('%d/%m/%Y'), f'{c.hora_inicio} a {c.hora_fin}', c.modalidad, c.lugar or '', c.estado,
+                   r['asistentes'], r['entidades'], r['encuestas'],
+                   round(r['respuesta'], 1) if r['respuesta'] is not None else '']
+                  + [round(r['promedios'][k], 2) if r['promedios'][k] is not None else '' for k, _ in CAP_CRITERIOS]
+                  + ['; '.join(getattr(c, k) for k, _ in CAP_EVIDENCIAS if getattr(c, k)), c.observacion_cierre or ''])
+    h2 = libro.create_sheet('Asistentes')
+    h2.append(['Capacitación', 'Tema', 'Fecha', 'Nombre', 'Cargo', 'Entidad', 'Código del directorio', 'Correo',
+               'Registro (hora Colombia)', 'Respondió la encuesta'])
+    respondio = {e.asistente_id for e in encuestas}
+    for a in asistentes:
+        c = por_id.get(a.capacitacion_id)
+        if not c:
+            continue
+        h2.append([c.codigo, c.tema, c.fecha.strftime('%d/%m/%Y'), a.nombre, a.cargo or '', a.entidad,
+                   a.entidad_codigo or '', a.correo, hora_colombia(a.registrado), 'Sí' if a.id in respondio else 'No'])
+    h3 = libro.create_sheet('Encuestas')
+    h3.append(['Capacitación', 'Expositor', 'Asistente', 'Entidad'] + [etq for _, etq in CAP_CRITERIOS]
+              + ['Comentario', 'Fecha (hora Colombia)'])
+    for e in encuestas:
+        c = por_id.get(e.capacitacion_id)
+        a = nombre_asistente.get(e.asistente_id)
+        if not c:
+            continue
+        h3.append([c.codigo, c.expositor, a.nombre if a else '', e.entidad or ''] + [getattr(e, k) for k, _ in CAP_CRITERIOS]
+                  + [e.comentario or '', hora_colombia(e.creado)])
+    h4 = libro.create_sheet('Trazabilidad')
+    h4.append(['Capacitación', 'Fecha y hora (Colombia)', 'Origen', 'Etapa o acción', 'Detalle'])
+    filas = [(e.capacitacion_id, e.fecha, 'Capacitación', e.accion, e.detalle or '')
+             for e in CapacitacionEvento.query.all()]
+    for c in caps:
+        if c.solicitud_id:
+            filas += [(c.id, e.fecha, 'Solicitud', e.estado, e.observacion or '')
+                      for e in SolicitudEvento.query.filter_by(solicitud_id=c.solicitud_id).all()
+                      if e.estado in ('Recibida', 'En revisión')]
+    for cap_id, fecha, origen, accion, detalle in sorted(filas, key=lambda x: (por_id[x[0]].codigo if x[0] in por_id else '', x[1])):
+        if cap_id in por_id:
+            h4.append([por_id[cap_id].codigo, hora_colombia(fecha), origen, accion, detalle])
+    nota = libro.create_sheet('Notas')
+    for linea in ['Capacitaciones del Consejo Distrital de Archivos de Medellín.',
+                  f'Generado el {hora_colombia(datetime.utcnow())} (hora de Colombia).',
+                  'Las calificaciones van de 1 (deficiente) a 5 (excelente); cada asistente responde una encuesta.',
+                  'La hoja Trazabilidad reúne la solicitud de la entidad, si existe, y cada etapa de la capacitación.']:
+        nota.append([linea])
+    for ws in (h1, h2, h3, h4):
+        for celda in ws[1]:
+            celda.font = Font(bold=True, color='FFFFFF')
+            celda.fill = PatternFill('solid', fgColor='3A3A3A')
+            celda.alignment = Alignment(wrap_text=True, vertical='center')
+        ws.freeze_panes = 'A2'
+        for i, col in enumerate(ws.columns, start=1):
+            ancho = max((len(str(x.value or '')) for x in col), default=10)
+            ws.column_dimensions[get_column_letter(i)].width = min(max(12, ancho + 2), 60)
+    salida = BytesIO()
+    libro.save(salida)
+    salida.seek(0)
+    return send_file(salida, as_attachment=True,
+                     download_name=f'capacitaciones_cda_{datetime.utcnow():%Y%m%d}.xlsx',
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+
+
+def _cap_por_token(token):
+    cap = Capacitacion.query.filter_by(token=token).first()
+    if not cap or cap.estado == 'Cancelada':
+        abort(404)
+    return cap
+
+
+def _cap_codigo_directorio(nombre):
+    clave = normalizar_texto(nombre)
+    for fila in obtener_directorio():
+        if normalizar_texto(fila.get('Entidad', '')) == clave:
+            return fila.get('Código') or None
+    return None
+
+
+@app.route('/capacitaciones/<token>/asistencia', methods=['GET', 'POST'])
+def capacitacion_asistencia(token):
+    cap = _cap_por_token(token)
+    v, errores, registro, ya_estaba = {}, {}, None, False
+    if request.method == 'POST' and cap.asistencia_abierta:
+        f = request.form
+        if f.get('sitio_web_alterno'):
+            return redirect(url_for('capacitacion_asistencia', token=token))
+        v = {k: (f.get(k, '') or '').strip() for k in ('nombre', 'cargo', 'entidad', 'correo')}
+        v['correo'] = v['correo'].lower()
+        if not v['nombre']:
+            errores['nombre'] = 'Escriba su nombre completo.'
+        if not v['entidad']:
+            errores['entidad'] = 'Escriba la entidad a la que pertenece.'
+        if not _CORREO_RE.match(v['correo']):
+            errores['correo'] = 'Escriba un correo válido.'
+        if not f.get('autoriza_datos'):
+            errores['autoriza_datos'] = 'Debe autorizar el tratamiento de datos para registrar su asistencia.'
+        for campo, maximo in (('nombre', 200), ('cargo', 200), ('entidad', 300), ('correo', 200)):
+            if len(v[campo]) > maximo:
+                errores[campo] = f'Máximo {maximo} caracteres.'
+        if not errores:
+            registro = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, correo=v['correo']).first()
+            ya_estaba = registro is not None
+            if not registro:
+                total = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id).count()
+                if total >= (cap.cupos or CAP_MAX_ASISTENTES):
+                    errores['general'] = 'Se completaron los cupos de esta capacitación. Informe al equipo del Consejo.'
+                else:
+                    try:
+                        registro = AsistenteCapacitacion(capacitacion_id=cap.id, nombre=v['nombre'], cargo=v['cargo'] or None,
+                                                         entidad=v['entidad'], correo=v['correo'],
+                                                         entidad_codigo=_cap_codigo_directorio(v['entidad']))
+                        db.session.add(registro)
+                        db.session.commit()
+                    except Exception:
+                        db.session.rollback()
+                        app.logger.exception('No fue posible registrar la asistencia')
+                        registro = None
+                        errores['general'] = 'No fue posible registrar su asistencia. Intente de nuevo.'
+    entidades = sorted({f.get('Entidad', '') for f in obtener_directorio() if f.get('Entidad')}, key=normalizar_texto)
+    return render_template('capacitacion_publica.html', modo='asistencia', cap=cap, v=v, errores=errores,
+                           registro=registro if not errores else None, ya_estaba=ya_estaba, entidades=entidades,
+                           criterios=CAP_CRITERIOS, escala=CAP_ESCALA), (400 if errores else 200)
+
+
+@app.route('/capacitaciones/<token>/encuesta', methods=['GET', 'POST'])
+def capacitacion_encuesta(token):
+    cap = _cap_por_token(token)
+    v, errores, respondida = {}, {}, False
+    if request.method == 'POST' and cap.encuesta_abierta:
+        f = request.form
+        if f.get('sitio_web_alterno'):
+            return redirect(url_for('capacitacion_encuesta', token=token))
+        v = {'correo': (f.get('correo', '') or '').strip().lower(), 'comentario': (f.get('comentario', '') or '').strip()}
+        asistente = None
+        if not _CORREO_RE.match(v['correo']):
+            errores['correo'] = 'Escriba el correo con el que registró su asistencia.'
+        else:
+            asistente = AsistenteCapacitacion.query.filter_by(capacitacion_id=cap.id, correo=v['correo']).first()
+            if not asistente:
+                errores['correo'] = ('Ese correo no aparece en el registro de asistencia de esta capacitación. '
+                                     'Use el mismo correo con el que registró su asistencia.')
+            elif EncuestaCapacitacion.query.filter_by(asistente_id=asistente.id).first():
+                errores['general'] = 'Ya se registró una encuesta con este correo. Gracias por su respuesta.'
+        notas = {}
+        for clave, _ in CAP_CRITERIOS:
+            valor = f.get(clave, '')
+            v[clave] = valor
+            if valor not in ('1', '2', '3', '4', '5'):
+                errores[clave] = 'Seleccione una calificación.'
+            else:
+                notas[clave] = int(valor)
+        if len(v['comentario']) > 2000:
+            errores['comentario'] = 'Máximo 2000 caracteres.'
+        if not errores:
+            try:
+                db.session.add(EncuestaCapacitacion(capacitacion_id=cap.id, asistente_id=asistente.id,
+                                                    entidad=asistente.entidad, comentario=v['comentario'] or None, **notas))
+                db.session.commit()
+                respondida = True
+            except Exception:
+                db.session.rollback()
+                app.logger.exception('No fue posible guardar la encuesta de la capacitación')
+                errores['general'] = 'No fue posible guardar su respuesta. Intente de nuevo.'
+    return render_template('capacitacion_publica.html', modo='encuesta', cap=cap, v=v, errores=errores,
+                           respondida=respondida, criterios=CAP_CRITERIOS, escala=CAP_ESCALA,
+                           entidades=[]), (400 if errores else 200)
+
 
 # ---------------------------------------------------------------------------
 # Ficha de diagnóstico por entidad (administración y la propia entidad).

@@ -31,7 +31,7 @@
   .ev:last-child { border-bottom:0; }
   .ev .f { font-size:.82rem; color:var(--cda-muted,#56687a); font-variant-numeric: tabular-nums; }
   .ev .e { font-weight:800; color:var(--cda-blue-dark,#092947); }
-  .ev .o { font-size:.9rem; color:var(--cda-text,#243447); white-space:pre-line; }
+  .ev .o { font-size:.9rem; color:var(--cda-text,#243447); white-space:pre-line; overflow-wrap:anywhere; }
   .tr-form { max-width:520px; }
   @media (max-width: 767.98px) {
     .tr-meta { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -63,7 +63,7 @@
     </div>
     <div class="tr-meta">
       <div><small>Entidad</small><strong>{{ solicitud.entidad }}</strong></div>
-      <div><small>{{ 'Tema' if solicitud.tipo == 'asistencia' else 'Instrumento' }}</small><strong>{{ solicitud.tema }}</strong></div>
+      <div><small>{{ 'Instrumento' if solicitud.tipo == 'evaluacion' else 'Tema' }}</small><strong>{{ solicitud.tema }}</strong></div>
       <div><small>Recibida</small><strong>{{ solicitud.creado_en|hora_col('%d/%m/%Y') }}</strong></div>
       <div><small>Estado actual</small><strong>{{ solicitud.estado }}</strong></div>
     </div>

@@ -74,7 +74,7 @@
   <div class="container">
     <span class="sda-eyebrow">Sistema Distrital de Archivos · Servicios en línea</span>
     <h1>Servicios en línea del Consejo Distrital de Archivos</h1>
-    <p>Solicite asistencia técnica al Consejo y consulte el avance de su solicitud.</p>
+    <p>Solicite asistencia técnica o una capacitación al Consejo y consulte el avance de su solicitud.</p>
     <div class="sv-steps"><span><b>1</b> Registre la solicitud</span><span><b>2</b> Reciba su número de solicitud</span><span><b>3</b> Consulte etapas y observaciones</span></div>
   </div>
 </section>
@@ -86,15 +86,19 @@
     <div class="svc svc-top">
       <div class="svc-tabs" role="tablist" aria-label="Servicios en línea">
         <button type="button" class="svc-tab" role="tab" id="t-asistencia" aria-controls="s-asistencia" data-svc="asistencia"><i class="bi bi-headset"></i><span>Asistencia técnica<small>Solicitar acompañamiento</small></span></button>
+        <button type="button" class="svc-tab" role="tab" id="t-capacitacion" aria-controls="s-capacitacion" data-svc="capacitacion"><i class="bi bi-easel"></i><span>Capacitación<small>Solicitar una capacitación</small></span></button>
         <button type="button" class="svc-tab" role="tab" id="t-consulta" aria-controls="s-consulta" data-svc="consulta"><i class="bi bi-search"></i><span>Consultar solicitud<small>Con su número de solicitud</small></span></button>
       </div>
 
-      {% for prefijo in ['asistencia'] %}{% set cfg = tipos[prefijo] %}
+      {% set titulos = {'asistencia': 'Solicitud de asistencia técnica', 'capacitacion': 'Solicitud de capacitación'} %}
+      {% set intros = {'asistencia': 'Cuéntenos qué necesita su entidad; se asignará un profesional y podrá seguir la atención con su número de solicitud.',
+                       'capacitacion': 'Cuéntenos qué tema necesita su entidad y para quiénes. El Consejo revisará la solicitud, le informará la fecha, la hora y la modalidad, y podrá seguir cada etapa con su número de solicitud hasta la encuesta de satisfacción.'} %}
+      {% for prefijo in ['asistencia', 'capacitacion'] %}{% set cfg = tipos[prefijo] %}
       <div class="svc-pane" role="tabpanel" id="s-{{ prefijo }}" aria-labelledby="t-{{ prefijo }}">
         <div class="pane-head">
           <div>
-            <h3>{{ 'Solicitud de asistencia técnica' if prefijo == 'asistencia' else 'Solicitud de evaluación y convalidación de TRD o TVD' }}</h3>
-            <p>{{ 'Cuéntenos qué necesita su entidad; se asignará un profesional y podrá seguir la atención con su número de solicitud.' if prefijo == 'asistencia' else 'Comparta el enlace a la carpeta (Drive, OneDrive o similar) con el instrumento, la memoria descriptiva y los anexos. El equipo evaluador revisará la documentación antes de la mesa técnica. La presentación oficial de las tablas se hace mediante oficio por el canal de correspondencia de la Alcaldía de Medellín; este registro permite hacer seguimiento a la evaluación.' }}</p>
+            <h3>{{ titulos.get(prefijo, 'Solicitud de evaluación y convalidación de TRD o TVD') }}</h3>
+            <p>{{ intros[prefijo] if prefijo in intros else 'Comparta el enlace a la carpeta (Drive, OneDrive o similar) con el instrumento, la memoria descriptiva y los anexos. El equipo evaluador revisará la documentación antes de la mesa técnica. La presentación oficial de las tablas se hace mediante oficio por el canal de correspondencia de la Alcaldía de Medellín; este registro permite hacer seguimiento a la evaluación.' }}</p>
           </div>
           <span class="svc-badge"><i class="bi bi-hash"></i> Solicitud CDA-{{ cfg.prefijo }}</span>
         </div>
@@ -109,7 +113,7 @@
             {{ campo(prefijo, 'correo', 'Correo institucional', tipo='email', ayuda='Lo necesitará para consultar la solicitud.') }}
             {{ campo(prefijo, 'telefono', 'Teléfono', tipo='tel', requerido=false) }}
             <div class="sda-field">
-              <label class="form-label" for="{{ prefijo }}-tema">{{ 'Tema' if prefijo == 'asistencia' else 'Instrumento' }} <span class="req">*</span></label>
+              <label class="form-label" for="{{ prefijo }}-tema">{{ 'Instrumento' if prefijo == 'evaluacion' else 'Tema' }} <span class="req">*</span></label>
               <select class="form-select{% if errores.get('tema') and tipo_activo == prefijo %} is-invalid{% endif %}" id="{{ prefijo }}-tema" name="tema" required>
                 <option value="">Seleccione</option>
                 {% for t in cfg.temas %}<option {% if tipo_activo == prefijo and valores.get('tema') == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
@@ -128,7 +132,11 @@
             {% else %}
             {{ campo(prefijo, 'enlace_documentos', 'Enlace a la carpeta de documentos', tipo='url', ph='https://', ayuda='Verifique que el enlace permita el acceso de lectura.') }}
             {% endif %}
+            {% if prefijo == 'capacitacion' %}
+            <div class="full">{{ campo(prefijo, 'descripcion', 'Describa la capacitación que necesita', tipo='textarea', ph='Tema específico, dependencias o personas a quienes va dirigida, número aproximado de participantes y fechas posibles.') }}</div>
+            {% else %}
             <div class="full">{{ campo(prefijo, 'descripcion', 'Describa la necesidad' if prefijo == 'asistencia' else 'Observaciones de la solicitud', tipo='textarea', ph=('Qué necesita, qué ha avanzado la entidad y qué espera del acompañamiento.' if prefijo == 'asistencia' else 'Versión del instrumento, fecha de aprobación interna, dependencias que cubre, etc.')) }}</div>
+            {% endif %}
             {% if prefijo == 'asistencia' %}<div class="full">{{ campo(prefijo, 'enlace_documentos', 'Enlace a documentos de soporte', tipo='url', requerido=false, ph='https://', ayuda='Opcional.') }}</div>{% endif %}
           </div>
           <div class="svc-foot">
@@ -156,10 +164,10 @@
           </div>
           <div class="track-art">
             <div class="sda-note mb-2">Etapas por las que pasa su solicitud</div>
-            <div class="track-cols" style="grid-template-columns:1fr">
-              {% for clave in ['asistencia'] %}{% set cfg = tipos[clave] %}
+            <div class="track-cols">
+              {% for clave in ['asistencia', 'capacitacion'] %}{% set cfg = tipos[clave] %}
               <div>
-                <div class="track-tit">{{ 'Asistencia técnica' if clave == 'asistencia' else 'Evaluación de TRD / TVD' }} <span>CDA-{{ cfg.prefijo }}</span></div>
+                <div class="track-tit">{{ cfg.nombre }} <span>CDA-{{ cfg.prefijo }}</span></div>
                 <ol class="track-list">{% for e in cfg.estados %}<li class="row-s"><span class="dot" aria-hidden="true"></span>{{ e }}</li>{% endfor %}</ol>
               </div>
               {% endfor %}

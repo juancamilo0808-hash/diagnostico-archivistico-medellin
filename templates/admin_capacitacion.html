@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}{{ cap.codigo }} · Capacitaciones · Administración{% endblock %}
+{% block content %}
+<style>
+  .cp-hero { background: linear-gradient(125deg,#062d4e,#0b527c 68%,#167d91); color:#fff; border-radius:22px; padding:26px 30px; }
+  .cp-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
+  .cp-hero a { color:#fff; }
+  .cp-card { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:22px; }
+  .cp-card h2 { font-size:1.05rem; font-weight:700; color:#1f2d3d; margin-bottom:.2rem; }
+  .cp-kpi { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:16px 18px; height:100%; }
+  .cp-kpi .v { font-size:1.7rem; font-weight:800; color:#1f2d3d; line-height:1.1; font-variant-numeric: tabular-nums; }
+  .cp-kpi .l { font-size:.85rem; color:#526273; margin-top:.2rem; }
+  .cp-pill { display:inline-block; padding:.25rem .7rem; border-radius:999px; font-size:.78rem; font-weight:700; background:#eef0f2; color:#3d4b5a; }
+  .cp-pill.Programada { background:#fff4d6; color:#7a5a00; } .cp-pill.Realizada { background:#f1ecfb; color:#4b2f86; }
+  .cp-pill.Cerrada { background:#ecf8f1; color:#14532d; } .cp-pill.Cancelada { background:#fbecec; color:#8a1c1c; }
+  .cp-pasos { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.5rem; counter-reset:paso; }
+  .cp-paso { border-top:4px solid #dde3e8; padding-top:.5rem; font-size:.82rem; color:#5b6875; }
+  .cp-paso strong { display:block; color:#1f2d3d; font-size:.86rem; }
+  .cp-paso.hecho { border-top-color:#2f8a5b; } .cp-paso.ahora { border-top-color:#d6a62c; }
+  .cp-enlace { border:1px solid #e4ebf1; border-radius:14px; padding:16px; height:100%; display:grid; grid-template-columns: auto 1fr; gap:16px; align-items:start; }
+  .cp-enlace svg { width:150px; height:150px; display:block; }
+  .cp-url { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; word-break:break-all; background:#f5f6f7; border-radius:8px; padding:.4rem .55rem; }
+  .cp-estado-on { color:#14532d; font-weight:700; } .cp-estado-off { color:#6b7280; font-weight:700; }
+  .cp-table td, .cp-table th { vertical-align: middle; font-size:.88rem; }
+  .cp-table th { color:#3d4b5a; font-weight:700; background:#f5f6f7; }
+  .cp-barra { height:10px; border-radius:6px; background:#eceff2; overflow:hidden; }
+  .cp-barra span { display:block; height:100%; background:#b8892a; }
+  .cp-linea { border-left:3px solid #d6a62c; padding-left:1rem; }
+  .cp-linea .ev { padding:.45rem 0; border-bottom:1px solid #eef1f4; font-size:.88rem; }
+  .cp-linea .ev:last-child { border-bottom:0; }
+  .cp-linea .f { color:#5b6875; font-size:.78rem; font-variant-numeric: tabular-nums; }
+  .cp-linea .o { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#8a6a1d; margin-left:.4rem; }
+  .cp-form .form-label { font-weight:600; font-size:.86rem; margin-bottom:.25rem; }
+  .cp-texto { font-size:.85rem; font-family: inherit; background:#fafafa; }
+  .cp-coment { border-left:3px solid #dde3e8; padding:.3rem 0 .3rem .8rem; margin-bottom:.6rem; font-size:.9rem; }
+  @media (max-width: 767.98px) { .cp-pasos { grid-auto-flow:row; } .cp-enlace { grid-template-columns:1fr; } }
+</style>
+<div class="container-fluid px-lg-5 py-4">
+  <section class="cp-hero mb-4 d-flex justify-content-between flex-wrap gap-3 align-items-start">
+    <div>
+      <div class="k">CAPACITACIÓN · {{ cap.codigo }}{% if solicitud %} · SOLICITUD {{ solicitud.radicado }}{% endif %}</div>
+      <h1 class="h3 fw-bold mb-1">{{ cap.tema }}</h1>
+      <p class="mb-0 opacity-75">{{ datos_sesion }}</p>
+    </div>
+    <span class="cp-pill {{ cap.estado }}">{{ cap.estado }}</span>
+  </section>
+  {% from '_admin_nav.html' import admin_nav %}
+  {% call admin_nav('capacitaciones') %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Todas las capacitaciones</a>{% endcall %}
+
+  {% set hay_asis = resumen.asistentes > 0 %}
+  <section class="cp-card mb-4">
+    <div class="cp-pasos" role="list" aria-label="Etapas de la capacitación">
+      <div class="cp-paso {{ 'hecho' if solicitud }}" role="listitem"><strong>Solicitud</strong>{% if solicitud %}{{ solicitud.creado_en|hora_col('%d/%m/%Y') }} · {{ solicitud.entidad }}{% else %}Programada por el Consejo{% endif %}</div>
+      <div class="cp-paso hecho" role="listitem"><strong>Programación</strong>{{ cap.fecha.strftime('%d/%m/%Y') }}, {{ cap.hora_inicio }}</div>
+      <div class="cp-paso {{ 'ahora' if cap.asistencia_abierta else ('hecho' if hay_asis) }}" role="listitem"><strong>Asistencia</strong>{{ resumen.asistentes }} registrado{{ 's' if resumen.asistentes != 1 }}{% if cap.asistencia_abierta %} · abierto{% endif %}</div>
+      <div class="cp-paso {{ 'hecho' if cap.estado in ('Realizada', 'Cerrada') }}" role="listitem"><strong>Realizada</strong>{{ 'Sí' if cap.estado in ('Realizada', 'Cerrada') else 'Pendiente' }}</div>
+      <div class="cp-paso {{ 'ahora' if cap.encuesta_abierta else ('hecho' if resumen.encuestas) }}" role="listitem"><strong>Encuesta</strong>{{ resumen.encuestas }} respuesta{{ 's' if resumen.encuestas != 1 }}{% if cap.encuesta_abierta %} · abierta{% endif %}</div>
+      <div class="cp-paso {{ 'hecho' if cap.estado == 'Cerrada' }}" role="listitem"><strong>Cierre</strong>{{ 'Cerrada' if cap.estado == 'Cerrada' else ('Cancelada' if cap.estado == 'Cancelada' else 'Pendiente') }}</div>
+    </div>
+  </section>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.asistentes }}{% if cap.cupos %}<span class="fs-6 text-secondary"> / {{ cap.cupos }}</span>{% endif %}</div><div class="l">Asistentes</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.entidades }}</div><div class="l">Entidades representadas</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.encuestas }}</div><div class="l">Encuestas{% if resumen.respuesta is not none %} · {{ '%.0f'|format(resumen.respuesta) }} % de respuesta{% endif %}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.general|nota if resumen.general is not none else '—' }}</div><div class="l">Calificación general del expositor (1 a 5)</div></div></div>
+  </div>
+
+  {% if cap.estado in ('Programada', 'Realizada') %}
+  <section class="cp-card mb-4">
+    <h2>Enlaces para la sesión</h2>
+    <p class="small text-secondary">Abra el registro de asistencia al iniciar la sesión y la encuesta al terminar. Puede proyectar el código QR o compartir el enlace en el chat de la reunión.</p>
+    <div class="row g-3">
+      {% for tipo, titulo, abierto in [('asistencia', 'Registro de asistencia', cap.asistencia_abierta), ('encuesta', 'Encuesta de satisfacción', cap.encuesta_abierta)] %}
+      <div class="col-lg-6"><div class="cp-enlace">
+        <div aria-hidden="true">{{ qr[tipo]|safe }}</div>
+        <div>
+          <div class="d-flex justify-content-between gap-2 flex-wrap"><strong>{{ titulo }}</strong><span class="{{ 'cp-estado-on' if abierto else 'cp-estado-off' }}">{{ 'Abierto' if abierto and tipo == 'asistencia' else ('Abierta' if abierto else ('Cerrado' if tipo == 'asistencia' else 'Cerrada')) }}</span></div>
+          <div class="cp-url my-2" id="url-{{ tipo }}">{{ enlaces[tipo] }}</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <form method="post" action="{{ url_for('admin_capacitacion_accion', cap_id=cap.id) }}"><input type="hidden" name="accion" value="{{ ('cerrar_' if abierto else 'abrir_') ~ tipo }}"><button class="btn btn-sm {{ 'btn-outline-secondary' if abierto else 'btn-primary' }}" type="submit">{{ 'Cerrar' if abierto else 'Abrir' }} {{ 'registro' if tipo == 'asistencia' else 'encuesta' }}</button></form>
+            <button class="btn btn-sm btn-outline-secondary" type="button" data-copiar="url-{{ tipo }}"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar enlace</button>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_capacitacion_pantalla', cap_id=cap.id, tipo=tipo) }}" target="_blank" rel="noopener"><i class="bi bi-qr-code" aria-hidden="true"></i> Proyectar QR</a>
+          </div>
+        </div>
+      </div></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="cp-card mb-4">
+    <h2>Textos para enviar</h2>
+    <p class="small text-secondary">La herramienta no envía correos: copie el texto y envíelo desde el correo institucional.</p>
+    <div class="row g-3">
+      <div class="col-lg-6"><label class="form-label small fw-bold" for="txt-conv">Convocatoria</label>
+<textarea class="form-control cp-texto" id="txt-conv" rows="12" readonly>Asunto: Capacitación: {{ cap.tema }}
+
+Cordial saludo.
+
+El Consejo Distrital de Archivos de Medellín les invita a la capacitación “{{ cap.tema }}”.
+
+Fecha: {{ (cap.fecha|fecha_larga)|capitalize }}
+Hora: {{ cap.hora_inicio }} a {{ cap.hora_fin }}
+Modalidad: {{ cap.modalidad }}{% if cap.lugar %}
+{{ 'Enlace de la sesión' if cap.modalidad == 'Virtual' else 'Lugar' }}: {{ cap.lugar }}{% endif %}
+Expositor: {{ cap.expositor }}{% if cap.expositor_cargo %}, {{ cap.expositor_cargo }}{% endif %}
+
+Durante la sesión cada asistente registrará su asistencia en este enlace:
+{{ enlaces.asistencia }}
+
+Al finalizar se habilitará la encuesta de satisfacción.
+
+Cordialmente,
+
+Consejo Distrital de Archivos de Medellín</textarea>
+        <button class="btn btn-sm btn-outline-secondary mt-2" type="button" data-copiar="txt-conv"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar texto</button></div>
+      <div class="col-lg-6"><label class="form-label small fw-bold" for="txt-enc">Encuesta de satisfacción</label>
+<textarea class="form-control cp-texto" id="txt-enc" rows="12" readonly>Asunto: Encuesta de satisfacción: {{ cap.tema }}
+
+Cordial saludo.
+
+Gracias por participar en la capacitación “{{ cap.tema }}” del {{ cap.fecha|fecha_larga }}.
+
+Le invitamos a calificar al expositor en la encuesta de satisfacción. Use el mismo correo con el que registró su asistencia:
+{{ enlaces.encuesta }}
+
+Sus respuestas nos ayudan a mejorar las próximas capacitaciones.
+
+Cordialmente,
+
+Consejo Distrital de Archivos de Medellín</textarea>
+        <button class="btn btn-sm btn-outline-secondary mt-2" type="button" data-copiar="txt-enc"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar texto</button></div>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <section class="cp-card h-100" id="evidencias">
+        <h2>Evidencias</h2>
+        <p class="small text-secondary">Enlaces a SharePoint, OneDrive u otro repositorio institucional. Verifique que tengan permiso de lectura.</p>
+        <form class="cp-form d-grid gap-2" method="post" action="{{ url_for('admin_capacitacion_accion', cap_id=cap.id) }}">
+          <input type="hidden" name="accion" value="evidencias">
+          {% for campo, etiqueta in evidencias %}
+          <div><label class="form-label" for="ev-{{ campo }}">{{ etiqueta }}</label>
+            <div class="input-group"><input class="form-control" id="ev-{{ campo }}" name="{{ campo }}" type="url" placeholder="https://" maxlength="600" value="{{ cap[campo] or '' }}" {% if cap.estado == 'Cancelada' %}disabled{% endif %}>{% if cap[campo] %}<a class="btn btn-outline-secondary" href="{{ cap[campo] }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir {{ etiqueta|lower }}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}</div></div>
+          {% endfor %}
+          {% if cap.estado != 'Cancelada' %}<div><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-save" aria-hidden="true"></i> Guardar evidencias</button></div>{% endif %}
+        </form>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="cp-card h-100" id="acciones">
+        <h2>Avance de la capacitación</h2>
+        {% if cap.estado == 'Programada' %}
+        <form class="cp-form d-grid gap-2 mb-4" method="post" action="{{ url_for('admin_capacitacion_accion', cap_id=cap.id) }}">
+          <input type="hidden" name="accion" value="realizada">
+          <label class="form-label" for="obs-real">Marcar como realizada</label>
+          <textarea class="form-control" id="obs-real" name="observacion" rows="2" maxlength="4000" placeholder="Observación opcional sobre el desarrollo de la sesión"></textarea>
+          <div><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Capacitación realizada</button></div>
+        </form>
+        <form class="cp-form d-grid gap-2" method="post" action="{{ url_for('admin_capacitacion_accion', cap_id=cap.id) }}" onsubmit="return confirm('¿Cancelar esta capacitación? Los enlaces dejarán de funcionar.')">
+          <input type="hidden" name="accion" value="cancelar">
+          <label class="form-label" for="obs-can">Cancelar la capacitación</label>
+          <textarea class="form-control" id="obs-can" name="observacion" rows="2" maxlength="4000" placeholder="Motivo (obligatorio). Si viene de una solicitud, la entidad lo verá."></textarea>
+          <div><button class="btn btn-outline-danger btn-sm" type="submit">Cancelar capacitación</button></div>
+        </form>
+        {% elif cap.estado == 'Realizada' %}
+        <p class="small text-secondary">Cuando termine el plazo de la encuesta, cierre la capacitación. Al cerrarla se cierran el registro y la encuesta, y se guarda el resumen en la trazabilidad{% if solicitud %} y en el historial de la solicitud que consulta la entidad{% endif %}.</p>
+        <form class="cp-form d-grid gap-2" method="post" action="{{ url_for('admin_capacitacion_accion', cap_id=cap.id) }}">
+          <input type="hidden" name="accion" value="cerrar">
+          <label class="form-label" for="obs-cie">Observación de cierre</label>
+          <textarea class="form-control" id="obs-cie" name="observacion" rows="3" maxlength="4000" placeholder="Conclusiones, compromisos o recomendaciones"></textarea>
+          <div><button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-lock" aria-hidden="true"></i> Cerrar capacitación</button></div>
+        </form>
+        {% elif cap.estado == 'Cerrada' %}
+        <p class="mb-1"><strong>Capacitación cerrada.</strong></p>
+        {% if cap.observacion_cierre %}<p class="mb-0" style="white-space:pre-line">{{ cap.observacion_cierre }}</p>{% endif %}
+        {% else %}
+        <p class="mb-0"><strong>Capacitación cancelada.</strong> Vea el motivo en la trazabilidad.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <section class="cp-card mb-4" id="asistentes">
+    <h2>Asistentes</h2>
+    {% if asistentes %}
+    <p class="small text-secondary">{{ resumen.asistentes }} asistente{{ 's' if resumen.asistentes != 1 }} de {{ resumen.entidades }} entidad{{ 'es' if resumen.entidades != 1 }}. La columna Encuesta indica quién ya calificó al expositor.</p>
+    <div class="table-responsive"><table class="table cp-table mb-0">
+      <caption class="visually-hidden">Asistentes registrados</caption>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">Cargo</th><th scope="col">Entidad</th><th scope="col">Correo</th><th scope="col">Registro</th><th scope="col">Encuesta</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>{% for a in asistentes %}<tr>
+        <td class="fw-semibold">{{ a.nombre }}</td><td>{{ a.cargo or '' }}</td>
+        <td>{{ a.entidad }}{% if a.entidad_codigo %} <span class="small text-secondary">{{ a.entidad_codigo }}</span>{% endif %}</td>
+        <td>{{ a.correo }}</td><td class="text-nowrap">{{ a.registrado|hora_col('%d/%m %H:%M') }}</td>
+        <td>{{ 'Sí' if a.id in encuesta_por_asistente else 'No' }}</td>
+        <td class="text-end">{% if cap.estado != 'Cerrada' %}<form method="post" action="{{ url_for('admin_capacitacion_retirar_asistente', cap_id=cap.id, asistente_id=a.id) }}" onsubmit="return confirm('¿Retirar el registro de {{ a.nombre|e }}? También se borra su encuesta.')"><button class="btn btn-link btn-sm text-danger p-0" type="submit">Retirar</button></form>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <p class="text-secondary mb-0">Todavía no hay asistentes registrados.</p>
+    {% endif %}
+  </section>
+
+  <section class="cp-card mb-4">
+    <h2>Resultados de la encuesta</h2>
+    {% if encuestas %}
+    <p class="small text-secondary">{{ resumen.encuestas }} respuesta{{ 's' if resumen.encuestas != 1 }}. Escala de 1 (deficiente) a 5 (excelente).</p>
+    <div class="table-responsive"><table class="table cp-table">
+      <caption class="visually-hidden">Promedio por criterio</caption>
+      <thead><tr><th scope="col">Criterio</th><th scope="col" style="width:40%"><span class="visually-hidden">Gráfico</span></th><th scope="col" class="text-end">Promedio</th></tr></thead>
+      <tbody>{% for clave, etiqueta in criterios %}{% set p = resumen.promedios[clave] %}<tr>
+        <td class="{{ 'fw-bold' if clave == 'general' }}">{{ etiqueta }}</td>
+        <td><div class="cp-barra" role="presentation"><span style="width: {{ (p / 5 * 100)|round(1) }}%"></span></div></td>
+        <td class="text-end fw-bold">{{ p|nota }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% set comentarios = encuestas|selectattr('comentario')|list %}
+    {% if comentarios %}
+    <h3 class="h6 fw-bold mt-3">Comentarios</h3>
+    {% for e in comentarios %}<div class="cp-coment">{{ e.comentario }}<div class="small text-secondary">{{ e.entidad or '' }}</div></div>{% endfor %}
+    {% endif %}
+    {% else %}
+    <p class="text-secondary mb-0">Todavía no hay respuestas.</p>
+    {% endif %}
+  </section>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <details class="cp-card" id="datos">
+        <summary class="fw-bold">Datos de la capacitación{% if cap.estado in ('Programada', 'Realizada') %} (editar){% endif %}</summary>
+        {% if cap.estado in ('Programada', 'Realizada') %}
+        <form class="cp-form mt-3" method="post" action="{{ url_for('admin_capacitacion_editar', cap_id=cap.id) }}">
+          {% include '_capacitacion_campos.html' %}
+          <p class="small text-secondary mt-2 mb-2">Si cambia la fecha, la hora, la modalidad o el lugar, el cambio queda en la trazabilidad{% if solicitud %} y la entidad lo ve en su solicitud{% endif %}.</p>
+          <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-save" aria-hidden="true"></i> Guardar cambios</button>
+        </form>
+        {% else %}
+        <dl class="row small mt-3 mb-0">
+          <dt class="col-sm-4">Público</dt><dd class="col-sm-8">{{ cap.publico or '' }}</dd>
+          <dt class="col-sm-4">Objetivo</dt><dd class="col-sm-8" style="white-space:pre-line">{{ cap.objetivo or '' }}</dd>
+          <dt class="col-sm-4">Expositor</dt><dd class="col-sm-8">{{ cap.expositor }} · {{ cap.expositor_vinculo }}{% if cap.expositor_cargo %} · {{ cap.expositor_cargo }}{% endif %}</dd>
+          <dt class="col-sm-4">Observaciones</dt><dd class="col-sm-8" style="white-space:pre-line">{{ cap.observaciones or '' }}</dd>
+        </dl>
+        {% endif %}
+      </details>
+    </div>
+    <div class="col-lg-5">
+      <section class="cp-card">
+        <h2>Trazabilidad</h2>
+        <p class="small text-secondary">Cada etapa con su fecha y hora (Colombia).{% if solicitud %} Las etapas de la solicitud también las ve la entidad.{% endif %}</p>
+        <div class="cp-linea">{% for e in linea|reverse %}<div class="ev"><div><strong>{{ e.accion }}</strong>{% if e.origen == 'Solicitud' %}<span class="o">Solicitud</span>{% endif %}</div><div class="f">{{ e.fecha|hora_col }}</div>{% if e.detalle %}<div>{{ e.detalle }}</div>{% endif %}</div>{% endfor %}</div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById(b.dataset.copiar);
+    const texto = el.value !== undefined ? el.value : el.textContent.trim();
+    if (!navigator.clipboard) { if (el.select) el.select(); return; }
+    navigator.clipboard.writeText(texto).then(() => { const t = b.innerHTML; b.textContent = 'Copiado'; setTimeout(() => { b.innerHTML = t; }, 1600); });
+  }));
+  if (location.hash === '#datos') { const d = document.getElementById('datos'); if (d) d.open = true; }
+</script>
+{% endblock %}

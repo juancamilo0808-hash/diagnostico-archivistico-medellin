@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Capacitaciones · Administración{% endblock %}
+{% block content %}
+<style>
+  .cp-hero { background: linear-gradient(125deg,#062d4e,#0b527c 68%,#167d91); color:#fff; border-radius:22px; padding:26px 30px; }
+  .cp-hero .k { letter-spacing:.14em; font-size:.75rem; font-weight:800; opacity:.8; }
+  .cp-card { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:22px; }
+  .cp-card h2 { font-size:1.05rem; font-weight:700; color:#1f2d3d; margin-bottom:.2rem; }
+  .cp-kpi { background:#fff; border:1px solid #e4ebf1; border-radius:16px; padding:18px 20px; height:100%; }
+  .cp-kpi .v { font-size:1.9rem; font-weight:800; color:#1f2d3d; line-height:1.1; font-variant-numeric: tabular-nums; }
+  .cp-kpi .l { font-size:.85rem; color:#526273; margin-top:.25rem; }
+  .cp-kpi .f { font-size:.78rem; color:#55657a; margin-top:.35rem; }
+  .cp-table td, .cp-table th { vertical-align: middle; font-size:.9rem; }
+  .cp-table th { color:#3d4b5a; font-weight:700; background:#f5f6f7; }
+  .cp-cod { font-family: ui-monospace, Menlo, monospace; font-weight:700; color:#1f2d3d; font-size:.85rem; white-space:nowrap; }
+  .cp-pill { display:inline-block; padding:.22rem .6rem; border-radius:999px; font-size:.75rem; font-weight:700; background:#eef0f2; color:#3d4b5a; }
+  .cp-pill.Programada { background:#fff4d6; color:#7a5a00; }
+  .cp-pill.Realizada { background:#f1ecfb; color:#4b2f86; }
+  .cp-pill.Cerrada { background:#ecf8f1; color:#14532d; }
+  .cp-pill.Cancelada { background:#fbecec; color:#8a1c1c; }
+  .cp-form .form-label { font-weight:600; font-size:.86rem; margin-bottom:.25rem; }
+  .cp-nueva summary { list-style:none; cursor:pointer; }
+  .cp-nueva summary::-webkit-details-marker { display:none; }
+  .cp-origen { background:#f7f4ea; border:1px solid #eadfba; border-radius:12px; padding:.7rem .9rem; font-size:.88rem; }
+  .cp-nota { font-variant-numeric: tabular-nums; font-weight:700; }
+</style>
+<div class="container-fluid px-lg-5 py-4">
+  <section class="cp-hero mb-4">
+    <div class="k">ADMINISTRACIÓN · SISTEMA DISTRITAL DE ARCHIVOS</div>
+    <h1 class="h3 fw-bold mb-1">Capacitaciones</h1>
+    <p class="mb-0 opacity-75">Trazabilidad de cada capacitación: solicitud, programación, registro de asistencia, evidencias, encuesta de satisfacción al expositor y cierre.</p>
+  </section>
+  {% from '_admin_nav.html' import admin_nav %}
+  {% call admin_nav('capacitaciones') %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin_capacitaciones_excel') }}"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Descargar Excel</a>{% endcall %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.total }}</div><div class="l">Capacitaciones</div><div class="f">{{ kpi.realizadas }} realizada{{ 's' if kpi.realizadas != 1 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.asistentes }}</div><div class="l">Asistentes registrados</div><div class="f">De {{ kpi.entidades }} entidad{{ 'es' if kpi.entidades != 1 }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.encuestas }}</div><div class="l">Encuestas respondidas</div><div class="f">{% if kpi.asistentes %}{{ ('%.0f'|format(kpi.encuestas * 100 / kpi.asistentes)) }} % de los asistentes{% else %}Sin asistentes todavía{% endif %}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ kpi.general|nota if kpi.general is not none else '—' }}</div><div class="l">Calificación general de los expositores</div><div class="f">Promedio de 1 a 5</div></div></div>
+  </div>
+
+  {% if errores %}<div class="alert alert-danger"><strong>Revise los datos de la capacitación:</strong><ul class="mb-0">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+
+  {% if pendientes %}
+  <section class="cp-card mb-4">
+    <h2>Solicitudes de capacitación por programar</h2>
+    <p class="small text-secondary">Llegan desde Servicios en línea. Al programarlas, la entidad ve la fecha, la hora y el enlace al consultar su solicitud.</p>
+    <div class="table-responsive"><table class="table cp-table mb-0">
+      <caption class="visually-hidden">Solicitudes de capacitación por programar</caption>
+      <thead><tr><th scope="col">Solicitud</th><th scope="col">Entidad</th><th scope="col">Tema</th><th scope="col">Modalidad</th><th scope="col">Recibida</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <tbody>{% for s in pendientes %}<tr>
+        <td class="cp-cod">{{ s.radicado }}</td><td class="fw-semibold">{{ s.entidad }}</td><td>{{ s.tema }}</td><td>{{ s.modalidad or '' }}</td><td>{{ s.creado_en|hora_col('%d/%m/%Y') }}</td>
+        <td class="text-end"><a class="accion" href="{{ url_for('admin_capacitaciones', solicitud=s.id) }}#nueva">Programar</a></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+
+  <details class="cp-card cp-nueva mb-4" id="nueva" {% if solicitud or errores %}open{% endif %}>
+    <summary class="d-flex justify-content-between align-items-center"><h2 class="mb-0">Programar una capacitación</h2><span class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva</span></summary>
+    <form class="cp-form mt-3" method="post" action="{{ url_for('admin_capacitacion_nueva') }}">
+      {% if solicitud %}
+      <input type="hidden" name="solicitud_id" value="{{ solicitud.id }}">
+      <div class="cp-origen mb-3"><strong>Desde la solicitud {{ solicitud.radicado }}</strong> de {{ solicitud.entidad }}. Contacto: {{ solicitud.contacto_nombre }} ({{ solicitud.correo }}). Al guardar, la solicitud pasa a la etapa Programada.</div>
+      {% endif %}
+      {% include '_capacitacion_campos.html' %}
+      <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-save" aria-hidden="true"></i> Programar</button>{% if solicitud %}<a class="btn btn-link" href="{{ url_for('admin_capacitaciones') }}">Programar sin solicitud</a>{% endif %}</div>
+    </form>
+  </details>
+
+  <section class="cp-card mb-4">
+    <h2>Capacitaciones registradas</h2>
+    {% if caps %}
+    <div class="table-responsive"><table class="table cp-table mb-0">
+      <caption class="visually-hidden">Capacitaciones registradas</caption>
+      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Expositor</th><th scope="col">Estado</th><th scope="col" class="text-end">Asistentes</th><th scope="col" class="text-end">Encuestas</th><th scope="col" class="text-end">Calificación</th></tr></thead>
+      <tbody>{% for c in caps %}{% set r = resumenes[c.id] %}<tr>
+        <td><a class="cp-cod" href="{{ url_for('admin_capacitacion', cap_id=c.id) }}">{{ c.codigo }}</a></td>
+        <td><a class="fw-semibold text-decoration-none" href="{{ url_for('admin_capacitacion', cap_id=c.id) }}">{{ c.tema }}</a><br><span class="small text-secondary">{{ c.origen }}{% if c.publico %} · {{ c.publico }}{% endif %}</span></td>
+        <td class="text-nowrap">{{ c.fecha.strftime('%d/%m/%Y') }}<br><span class="small text-secondary">{{ c.hora_inicio }} a {{ c.hora_fin }} · {{ c.modalidad }}</span></td>
+        <td>{{ c.expositor }}<br><span class="small text-secondary">{{ 'Invitado externo' if c.expositor_vinculo == 'Invitado externo' else 'Equipo del Consejo' }}</span></td>
+        <td><span class="cp-pill {{ c.estado }}">{{ c.estado }}</span></td>
+        <td class="text-end cp-nota">{{ r.asistentes }}</td>
+        <td class="text-end cp-nota">{{ r.encuestas }}</td>
+        <td class="text-end cp-nota">{{ r.general|nota if r.general is not none else '—' }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <p class="text-secondary mb-0">Todavía no hay capacitaciones. Programe la primera con el botón Nueva o desde una solicitud de entidad.</p>
+    {% endif %}
+  </section>
+
+  {% if expositores %}
+  <section class="cp-card">
+    <h2>Calificación por expositor</h2>
+    <p class="small text-secondary">Promedio de la calificación general que dieron los asistentes, de 1 (deficiente) a 5 (excelente). No incluye capacitaciones canceladas.</p>
+    <div class="table-responsive"><table class="table cp-table mb-0">
+      <caption class="visually-hidden">Calificación por expositor</caption>
+      <thead><tr><th scope="col">Expositor</th><th scope="col">Vínculo</th><th scope="col" class="text-end">Capacitaciones</th><th scope="col" class="text-end">Asistentes</th><th scope="col" class="text-end">Encuestas</th><th scope="col" class="text-end">Calificación general</th></tr></thead>
+      <tbody>{% for e in expositores %}<tr><td class="fw-semibold">{{ e.nombre }}</td><td>{{ e.vinculo }}</td><td class="text-end cp-nota">{{ e.caps }}</td><td class="text-end cp-nota">{{ e.asistentes }}</td><td class="text-end cp-nota">{{ e.encuestas }}</td><td class="text-end cp-nota">{{ e.promedio|nota if e.promedio is not none else '—' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -16,6 +16,7 @@
   .as-pill { display:inline-block; padding:.25rem .6rem; border-radius:999px; font-size:.75rem; font-weight:700; background:#eaf3fb; color:#123b65; }
   .as-pill.Cerrada, .as-pill.Atendida, .as-pill.Concepto { background:#ecf8f1; color:#14532d; }
   .as-pill.Recibida { background:#fff4d6; color:#7a5a00; }
+  .as-pill.Programada, .as-pill.Realizada { background:#f1ecfb; color:#4b2f86; }
   .as-body { padding:0 1.2rem 1.4rem; display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; }
   .as-body dl { display:grid; grid-template-columns: 9rem 1fr; gap:.3rem .8rem; font-size:.88rem; margin:0; }
   .as-body dt { color:#56687a; font-weight:600; }
@@ -72,6 +73,7 @@
           <label class="form-label small fw-bold mb-0" for="n{{ s.id }}">Nota interna</label>
           <textarea class="form-control" id="n{{ s.id }}" name="nota_interna" rows="2" maxlength="4000" placeholder="Solo visible en administración">{{ s.nota_interna or '' }}</textarea>
           <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar</button>
+          {% if s.tipo == 'capacitacion' %}{% set cap = capacitaciones.get(s.id) %}{% if cap %}<a class="btn btn-outline-success" href="{{ url_for('admin_capacitacion', cap_id=cap.id) }}"><i class="bi bi-easel"></i> Ver capacitación {{ cap.codigo }}</a>{% else %}<a class="btn btn-outline-success" href="{{ url_for('admin_capacitaciones', solicitud=s.id) }}#nueva"><i class="bi bi-calendar-plus"></i> Programar capacitación</a>{% endif %}{% endif %}
           {% if s.tipo == 'evaluacion' and s.estado in ('Concepto emitido', 'Cerrada') %}<a class="btn btn-outline-success" href="{{ url_for('admin_convalidaciones', radicado=s.radicado) }}"><i class="bi bi-patch-check"></i> Registrar convalidación</a>{% endif %}
         </form>
       </div>

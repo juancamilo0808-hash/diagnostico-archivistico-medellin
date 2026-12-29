@@ -1,0 +1,30 @@
+{# Campos de la capacitación. Usa: valores (dict), temas, modalidades, vinculos. #}
+<div class="row g-3">
+  <div class="col-lg-6"><label class="form-label" for="cp-tema">Tema <span class="text-danger">*</span></label>
+    <input class="form-control" id="cp-tema" name="tema" list="cp-temas" maxlength="200" required value="{{ valores.get('tema', '') }}">
+    <datalist id="cp-temas">{% for t in temas if t != 'Otro' %}<option value="{{ t }}">{% endfor %}</datalist></div>
+  <div class="col-lg-6"><label class="form-label" for="cp-publico">Público al que va dirigida</label>
+    <input class="form-control" id="cp-publico" name="publico" maxlength="300" placeholder="Entidad, dependencias o perfiles" value="{{ valores.get('publico', '') }}"></div>
+  <div class="col-12"><label class="form-label" for="cp-objetivo">Objetivo y contenidos</label>
+    <textarea class="form-control" id="cp-objetivo" name="objetivo" rows="3" maxlength="4000">{{ valores.get('objetivo', '') }}</textarea></div>
+  <div class="col-lg-4"><label class="form-label" for="cp-expositor">Expositor <span class="text-danger">*</span></label>
+    <input class="form-control" id="cp-expositor" name="expositor" maxlength="200" required value="{{ valores.get('expositor', '') }}"></div>
+  <div class="col-lg-4"><label class="form-label" for="cp-vinculo">Vínculo del expositor <span class="text-danger">*</span></label>
+    <select class="form-select" id="cp-vinculo" name="expositor_vinculo" required><option value="">Seleccione</option>{% for x in vinculos %}<option {% if valores.get('expositor_vinculo') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+  <div class="col-lg-4"><label class="form-label" for="cp-cargo">Cargo o entidad del expositor</label>
+    <input class="form-control" id="cp-cargo" name="expositor_cargo" maxlength="200" value="{{ valores.get('expositor_cargo', '') }}"></div>
+  <div class="col-sm-4 col-lg-2"><label class="form-label" for="cp-fecha">Fecha <span class="text-danger">*</span></label>
+    <input class="form-control" id="cp-fecha" name="fecha" type="date" required value="{{ valores.get('fecha', '') }}"></div>
+  <div class="col-sm-4 col-lg-2"><label class="form-label" for="cp-hi">Hora de inicio <span class="text-danger">*</span></label>
+    <input class="form-control" id="cp-hi" name="hora_inicio" type="time" required value="{{ valores.get('hora_inicio', '') }}"></div>
+  <div class="col-sm-4 col-lg-2"><label class="form-label" for="cp-hf">Hora de fin <span class="text-danger">*</span></label>
+    <input class="form-control" id="cp-hf" name="hora_fin" type="time" required value="{{ valores.get('hora_fin', '') }}"></div>
+  <div class="col-sm-4 col-lg-2"><label class="form-label" for="cp-mod">Modalidad <span class="text-danger">*</span></label>
+    <select class="form-select" id="cp-mod" name="modalidad" required><option value="">Seleccione</option>{% for m in modalidades %}<option {% if valores.get('modalidad') == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
+  <div class="col-sm-8 col-lg-3"><label class="form-label" for="cp-lugar">Lugar o enlace de la sesión</label>
+    <input class="form-control" id="cp-lugar" name="lugar" maxlength="600" placeholder="Dirección, o enlace https:// si es virtual" value="{{ valores.get('lugar', '') }}"></div>
+  <div class="col-sm-4 col-lg-1"><label class="form-label" for="cp-cupos">Cupos</label>
+    <input class="form-control" id="cp-cupos" name="cupos" type="number" min="1" max="500" value="{{ valores.get('cupos', '') }}"></div>
+  <div class="col-12"><label class="form-label" for="cp-obs">Observaciones internas</label>
+    <textarea class="form-control" id="cp-obs" name="observaciones" rows="2" maxlength="4000" placeholder="Solo visibles en la administración">{{ valores.get('observaciones', '') }}</textarea></div>
+</div>

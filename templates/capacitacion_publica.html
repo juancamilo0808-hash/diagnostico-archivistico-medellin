@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Registro de asistencia' if modo == 'asistencia' else 'Encuesta de satisfacción' }} | Consejo Distrital de Archivos de Medellín{% endblock %}
+{% block description %}Capacitación del Consejo Distrital de Archivos de Medellín.{% endblock %}
+{% block content %}
+<style>
+  .cpp-hero { color:#fff; padding:2.2rem 0 5rem; }
+  .cpp-hero .k { font-size:.75rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--cda-gold,#d6a62c); }
+  .cpp-hero h1 { color:#fff; font-weight:800; margin:.4rem 0 .4rem; font-size: clamp(1.5rem, 3.2vw, 2.2rem); }
+  .cpp-hero p { color:rgba(255,255,255,.8); margin:0; }
+  .cpp-wrap { margin-top:-3.5rem; padding-bottom:3rem; }
+  .cpp-card { background:#fff; border:1px solid var(--cda-border,#dce4ec); border-radius:22px; box-shadow:0 20px 50px rgba(9,41,71,.08); padding:2rem; max-width:760px; margin:0 auto; }
+  .cpp-card .form-label { font-weight:600; font-size:.9rem; }
+  .cpp-ok { display:flex; gap:1rem; align-items:center; background:#ecf8f1; border:1px solid #bfe5cf; color:#14532d; border-radius:16px; padding:1rem 1.2rem; }
+  .cpp-ok i { font-size:1.8rem; color:#1d7a4d; }
+  .cpp-info { display:flex; gap:1rem; align-items:center; background:#f6f6f4; border:1px solid #e4e2da; border-radius:16px; padding:1rem 1.2rem; }
+  .cpp-info i { font-size:1.6rem; color:#8a6a1d; }
+  .cpp-crit { border:1px solid #e6e9ec; border-radius:14px; padding:.9rem 1rem; margin-bottom:.8rem; }
+  .cpp-crit legend { font-size:.95rem; font-weight:700; color:#1f2d3d; float:none; margin-bottom:.5rem; }
+  .cpp-escala { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:.4rem; }
+  .cpp-escala input { position:absolute; opacity:0; pointer-events:none; }
+  .cpp-escala label { display:block; text-align:center; border:1px solid #d5dbe0; border-radius:10px; padding:.5rem .25rem; cursor:pointer; font-size:.8rem; color:#3d4b5a; line-height:1.2; }
+  .cpp-escala label b { display:block; font-size:1.15rem; color:#1f2d3d; }
+  .cpp-escala input:checked + label { background:#1f2d3d; border-color:#1f2d3d; color:#fff; }
+  .cpp-escala input:checked + label b { color:#fff; }
+  .cpp-escala input:focus-visible + label { outline:3px solid #d6a62c; outline-offset:2px; }
+  .cpp-crit.invalido { border-color:#b42318; }
+  .cpp-leyenda { display:none; }
+  .hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
+  @media (max-width: 575.98px) { .cpp-card { padding:1.3rem; } .cpp-escala label .nm { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } .cpp-escala label { padding:.6rem .25rem; } .cpp-leyenda { display:block; } }
+</style>
+<section class="cpp-hero tr-hero"><div class="container">
+  <div class="k">Capacitación · Consejo Distrital de Archivos de Medellín</div>
+  <h1>{{ cap.tema }}</h1>
+  <p>{{ (cap.fecha|fecha_larga)|capitalize }}, de {{ cap.hora_inicio }} a {{ cap.hora_fin }} · Expositor: {{ cap.expositor }}</p>
+</div></section>
+
+<div class="container cpp-wrap">
+  <div class="cpp-card">
+  {% if modo == 'asistencia' %}
+    <h2 class="h4 fw-bold mb-3">Registro de asistencia</h2>
+    {% if registro %}
+      <div class="cpp-ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div><strong>{{ 'Ya estaba registrado.' if ya_estaba else 'Asistencia registrada.' }}</strong><br><span class="small">{{ registro.nombre }} · {{ registro.entidad }}. Al finalizar la sesión, responda la encuesta de satisfacción con este mismo correo: {{ registro.correo }}.</span></div></div>
+    {% elif not cap.asistencia_abierta %}
+      <div class="cpp-info"><i class="bi bi-clock" aria-hidden="true"></i><div>{% if cap.estado == 'Cerrada' %}La capacitación ya terminó y el registro de asistencia está cerrado.{% else %}El registro de asistencia se habilita durante la sesión. Vuelva a abrir este enlace cuando el equipo del Consejo lo indique.{% endif %}</div></div>
+    {% else %}
+      {% if errores.get('general') %}<div class="alert alert-danger">{{ errores.general }}</div>{% elif errores %}<div class="alert alert-danger">Revise los campos marcados.</div>{% endif %}
+      <form method="post" class="d-grid gap-3" novalidate>
+        <div class="hp" aria-hidden="true"><label>No diligencie este campo <input name="sitio_web_alterno" tabindex="-1" autocomplete="off"></label></div>
+        <div><label class="form-label" for="a-nombre">Nombre completo <span class="text-danger">*</span></label>
+          <input class="form-control form-control-lg{% if errores.get('nombre') %} is-invalid{% endif %}" id="a-nombre" name="nombre" maxlength="200" autocomplete="name" required value="{{ v.get('nombre', '') }}">
+          {% if errores.get('nombre') %}<div class="invalid-feedback d-block">{{ errores.nombre }}</div>{% endif %}</div>
+        <div><label class="form-label" for="a-cargo">Cargo</label>
+          <input class="form-control form-control-lg" id="a-cargo" name="cargo" maxlength="200" autocomplete="organization-title" value="{{ v.get('cargo', '') }}"></div>
+        <div><label class="form-label" for="a-entidad">Entidad <span class="text-danger">*</span></label>
+          <input class="form-control form-control-lg{% if errores.get('entidad') %} is-invalid{% endif %}" id="a-entidad" name="entidad" list="a-entidades" maxlength="300" autocomplete="organization" required value="{{ v.get('entidad', '') }}">
+          <datalist id="a-entidades">{% for e in entidades %}<option value="{{ e }}">{% endfor %}</datalist>
+          {% if errores.get('entidad') %}<div class="invalid-feedback d-block">{{ errores.entidad }}</div>{% else %}<div class="form-text">Escriba y elija su entidad de la lista; si no aparece, escríbala completa.</div>{% endif %}</div>
+        <div><label class="form-label" for="a-correo">Correo institucional <span class="text-danger">*</span></label>
+          <input class="form-control form-control-lg{% if errores.get('correo') %} is-invalid{% endif %}" id="a-correo" name="correo" type="email" maxlength="200" autocomplete="email" required value="{{ v.get('correo', '') }}">
+          {% if errores.get('correo') %}<div class="invalid-feedback d-block">{{ errores.correo }}</div>{% else %}<div class="form-text">Lo necesitará para responder la encuesta de satisfacción.</div>{% endif %}</div>
+        <div class="form-check">
+          <input class="form-check-input{% if errores.get('autoriza_datos') %} is-invalid{% endif %}" type="checkbox" name="autoriza_datos" value="1" id="a-datos" required>
+          <label class="form-check-label small" for="a-datos">Autorizo el tratamiento de mi nombre, cargo, entidad y correo para registrar mi asistencia a esta capacitación y enviarme la encuesta de satisfacción, conforme a la <a href="{{ url_for('politica_datos') }}" target="_blank" rel="noopener">política de tratamiento de datos personales</a> (Ley 1581 de 2012). <span class="text-danger">*</span></label>
+          {% if errores.get('autoriza_datos') %}<div class="invalid-feedback d-block">{{ errores.autoriza_datos }}</div>{% endif %}
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-person-check" aria-hidden="true"></i> Registrar asistencia</button>
+      </form>
+    {% endif %}
+
+  {% else %}
+    <h2 class="h4 fw-bold mb-1">Encuesta de satisfacción</h2>
+    <p class="text-secondary">Califique al expositor, {{ cap.expositor }}. Sus respuestas ayudan al Consejo a mejorar las próximas capacitaciones.</p>
+    {% if respondida %}
+      <div class="cpp-ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div><strong>Gracias por responder la encuesta.</strong><br><span class="small">Su respuesta quedó registrada.</span></div></div>
+    {% elif not cap.encuesta_abierta %}
+      <div class="cpp-info"><i class="bi bi-clock" aria-hidden="true"></i><div>{% if cap.estado == 'Cerrada' %}La encuesta de esta capacitación ya está cerrada.{% else %}La encuesta se habilita al finalizar la sesión. Vuelva a abrir este enlace cuando el equipo del Consejo lo indique.{% endif %}</div></div>
+    {% else %}
+      {% if errores.get('general') %}<div class="alert alert-danger">{{ errores.general }}</div>{% elif errores %}<div class="alert alert-danger">Revise los campos marcados.</div>{% endif %}
+      <form method="post" class="d-grid gap-2" novalidate>
+        <div class="hp" aria-hidden="true"><label>No diligencie este campo <input name="sitio_web_alterno" tabindex="-1" autocomplete="off"></label></div>
+        <div class="mb-2"><label class="form-label" for="e-correo">Correo con el que registró su asistencia <span class="text-danger">*</span></label>
+          <input class="form-control form-control-lg{% if errores.get('correo') %} is-invalid{% endif %}" id="e-correo" name="correo" type="email" maxlength="200" autocomplete="email" required value="{{ v.get('correo', '') }}">
+          {% if errores.get('correo') %}<div class="invalid-feedback d-block">{{ errores.correo }}</div>{% endif %}</div>
+        <p class="small text-secondary cpp-leyenda mb-1">Escala: {% for n, nombre in escala %}{{ n }} = {{ nombre|lower }}{{ ', ' if not loop.last else '.' }}{% endfor %}</p>
+        {% for clave, etiqueta in criterios %}
+        <fieldset class="cpp-crit{% if errores.get(clave) %} invalido{% endif %}">
+          <legend>{{ loop.index }}. {{ etiqueta }} <span class="text-danger">*</span></legend>
+          <div class="cpp-escala">
+            {% for n, nombre in escala %}
+            <div><input type="radio" name="{{ clave }}" id="{{ clave }}-{{ n }}" value="{{ n }}" required {% if v.get(clave) == n|string %}checked{% endif %}><label for="{{ clave }}-{{ n }}" title="{{ nombre }}"><b>{{ n }}</b><span class="nm">{{ nombre }}</span></label></div>
+            {% endfor %}
+          </div>
+          {% if errores.get(clave) %}<div class="invalid-feedback d-block">{{ errores[clave] }}</div>{% endif %}
+        </fieldset>
+        {% endfor %}
+        <div><label class="form-label" for="e-com">Comentarios o sugerencias</label>
+          <textarea class="form-control" id="e-com" name="comentario" rows="3" maxlength="2000">{{ v.get('comentario', '') }}</textarea>
+          {% if errores.get('comentario') %}<div class="invalid-feedback d-block">{{ errores.comentario }}</div>{% endif %}</div>
+        <button class="btn btn-primary btn-lg mt-2" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Enviar encuesta</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ 'Registro de asistencia' if tipo == 'asistencia' else 'Encuesta de satisfacción' }} · {{ cap.tema }}</title>
+  <style>
+    html, body { margin:0; height:100%; background:#fff; color:#1f2d3d; font-family: "Work Sans", Arial, sans-serif; }
+    main { min-height:100%; display:grid; grid-template-columns: minmax(0,1fr) auto; gap:4vw; align-items:center; padding:5vh 6vw; box-sizing:border-box; }
+    .k { font-size:clamp(.8rem,1.3vw,1.1rem); font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#8a6a1d; }
+    h1 { font-size:clamp(2rem,4.6vw,4.2rem); line-height:1.05; margin:.6rem 0 1rem; }
+    .tema { font-size:clamp(1.1rem,2.2vw,1.9rem); font-weight:600; margin:0 0 2rem; color:#3d4b5a; }
+    .paso { font-size:clamp(1rem,1.7vw,1.45rem); margin:.4rem 0; }
+    .url { margin-top:2rem; font-family: ui-monospace, Menlo, monospace; font-size:clamp(.8rem,1.2vw,1.05rem); word-break:break-all; color:#3d4b5a; }
+    .qr svg { width:min(42vw, 72vh); height:auto; display:block; }
+    .pie { position:fixed; left:6vw; bottom:3vh; font-size:.9rem; color:#5b6875; }
+    @media (max-width: 800px) { main { grid-template-columns:1fr; text-align:center; } .qr svg { width:80vw; margin:0 auto; } .pie { position:static; text-align:center; padding:1rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <div>
+    <div class="k">Consejo Distrital de Archivos de Medellín</div>
+    <h1>{{ 'Registre su asistencia' if tipo == 'asistencia' else 'Califique esta capacitación' }}</h1>
+    <p class="tema">{{ cap.tema }} · {{ cap.expositor }}</p>
+    {% if tipo == 'asistencia' %}
+    <p class="paso">1. Escanee el código con la cámara del celular.</p>
+    <p class="paso">2. Escriba su nombre, entidad y correo institucional.</p>
+    <p class="paso">3. Use ese mismo correo al responder la encuesta al final.</p>
+    {% else %}
+    <p class="paso">1. Escanee el código con la cámara del celular.</p>
+    <p class="paso">2. Escriba el correo con el que registró su asistencia.</p>
+    <p class="paso">3. Califique al expositor de 1 a 5.</p>
+    {% endif %}
+    <div class="url">{{ enlace }}</div>
+  </div>
+  <div class="qr" role="img" aria-label="Código QR del enlace">{{ qr|safe }}</div>
+</main>
+{% if not (cap.asistencia_abierta if tipo == 'asistencia' else cap.encuesta_abierta) %}<div class="pie">Aviso: {{ 'el registro está cerrado' if tipo == 'asistencia' else 'la encuesta está cerrada' }}. Ábralo desde la administración antes de proyectar.</div>{% endif %}
+</body>
+</html>
