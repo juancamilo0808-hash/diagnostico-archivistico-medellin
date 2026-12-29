@@ -32,6 +32,8 @@
   .cp-linea .o { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#8a6a1d; margin-left:.4rem; }
   .cp-form .form-label { font-weight:600; font-size:.86rem; margin-bottom:.25rem; }
   .cp-texto { font-size:.85rem; font-family: inherit; background:#fafafa; }
+  .cp-borrar { border-color:#f0d4d4; }
+  .cp-borrar h2 { color:#8a1c1c; }
   .cp-coment { border-left:3px solid #dde3e8; padding:.3rem 0 .3rem .8rem; margin-bottom:.6rem; font-size:.9rem; }
   @media (max-width: 767.98px) { .cp-pasos { grid-auto-flow:row; } .cp-enlace { grid-template-columns:1fr; } }
 </style>
@@ -254,6 +256,20 @@ Consejo Distrital de Archivos de Medellín</textarea>
       </section>
     </div>
   </div>
+
+  <section class="cp-card cp-borrar mt-4">
+    <h2>Eliminar capacitación</h2>
+    <p class="small text-secondary mb-2">Borra la capacitación con sus asistentes, encuestas, evidencias y trazabilidad. No se puede deshacer. Úselo para registros de prueba o creados por error; para una capacitación que no se hará, use mejor Cancelar.</p>
+    <form method="post" action="{{ url_for('admin_capacitacion_eliminar', cap_id=cap.id) }}" class="d-flex flex-wrap gap-3 align-items-center" onsubmit="return confirm('¿Eliminar la capacitación {{ cap.codigo }}? Se borran {{ resumen.asistentes }} registros de asistencia y {{ resumen.encuestas }} encuestas. No se puede deshacer.')">
+      {% if solicitud %}
+      <div class="form-check mb-0">
+        <input class="form-check-input" type="checkbox" name="con_solicitud" value="1" id="borrar-sol">
+        <label class="form-check-label small" for="borrar-sol">Eliminar también la solicitud {{ solicitud.radicado }} de {{ solicitud.entidad }} y su historial. Si no la marca, la solicitud vuelve a la etapa En revisión.</label>
+      </div>
+      {% endif %}
+      <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Eliminar capacitación</button>
+    </form>
+  </section>
 </div>
 <script>
   document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {

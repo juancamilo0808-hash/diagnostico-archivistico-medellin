@@ -65,6 +65,7 @@
           </dl>
           <div class="as-hist">{% for e in eventos.get(s.id, [])|reverse %}<div><strong>{{ e.estado }}</strong> · <span class="text-secondary">{{ e.fecha|hora_col }}</span>{% if e.observacion %}<br>{{ e.observacion }}{% endif %}</div>{% endfor %}</div>
         </div>
+        <div class="d-grid gap-3 align-content-start">
         <form method="post" action="{{ url_for('admin_actualizar_solicitud', solicitud_id=s.id, tipo=filtro_tipo, estado=filtro_estado) }}" class="d-grid gap-2 align-content-start">
           <label class="form-label small fw-bold mb-0" for="e{{ s.id }}">Nuevo estado</label>
           <select class="form-select" id="e{{ s.id }}" name="estado">{% for e in cfg.estados %}<option {% if e == s.estado %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
@@ -76,6 +77,11 @@
           {% if s.tipo == 'capacitacion' %}{% set cap = capacitaciones.get(s.id) %}{% if cap %}<a class="btn btn-outline-success" href="{{ url_for('admin_capacitacion', cap_id=cap.id) }}"><i class="bi bi-easel"></i> Ver capacitación {{ cap.codigo }}</a>{% else %}<a class="btn btn-outline-success" href="{{ url_for('admin_capacitaciones', solicitud=s.id) }}#nueva"><i class="bi bi-calendar-plus"></i> Programar capacitación</a>{% endif %}{% endif %}
           {% if s.tipo == 'evaluacion' and s.estado in ('Concepto emitido', 'Cerrada') %}<a class="btn btn-outline-success" href="{{ url_for('admin_convalidaciones', radicado=s.radicado) }}"><i class="bi bi-patch-check"></i> Registrar convalidación</a>{% endif %}
         </form>
+        <form method="post" action="{{ url_for('admin_eliminar_solicitud', solicitud_id=s.id, tipo=filtro_tipo, estado=filtro_estado) }}" class="as-borrar" onsubmit="return confirm('¿Eliminar la solicitud {{ s.radicado }}{% if s.tipo == 'capacitacion' %} y las capacitaciones que tenga{% endif %}? Se borran su historial{% if s.tipo == 'capacitacion' %}, asistentes y encuestas{% endif %} y no se puede deshacer.')">
+          <button class="btn btn-link btn-sm text-danger p-0" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Eliminar solicitud</button>
+          <div class="small text-secondary">Para registros de prueba o duplicados. No se puede deshacer.</div>
+        </form>
+        </div>
       </div>
     </details>
     {% else %}

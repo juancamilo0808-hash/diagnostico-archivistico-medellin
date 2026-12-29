@@ -2755,6 +2755,67 @@ def admin_capacitacion_retirar_asistente(cap_id, asistente_id):
     return redirect(url_for('admin_capacitacion', cap_id=cap.id) + '#asistentes')
 
 
+def _cap_borrar(cap):
+    """Borra la capacitación con sus asistentes, encuestas y trazabilidad (no hace commit)."""
+    for modelo in (EncuestaCapacitacion, AsistenteCapacitacion, CapacitacionEvento):
+        modelo.query.filter_by(capacitacion_id=cap.id).delete(synchronize_session=False)
+    db.session.delete(cap)
+
+
+@app.route('/admin/capacitaciones/<int:cap_id>/eliminar', methods=['POST'])
+@admin_required
+def admin_capacitacion_eliminar(cap_id):
+    cap = db.session.get(Capacitacion, cap_id) or abort(404)
+    codigo = cap.codigo
+    solicitud = db.session.get(SolicitudSistema, cap.solicitud_id) if cap.solicitud_id else None
+    con_solicitud = bool(solicitud) and request.form.get('con_solicitud') == '1'
+    otras = solicitud and Capacitacion.query.filter(Capacitacion.solicitud_id == solicitud.id,
+                                                    Capacitacion.id != cap.id).count()
+    try:
+        _cap_borrar(cap)
+        if solicitud:
+            if con_solicitud and not otras:
+                SolicitudEvento.query.filter_by(solicitud_id=solicitud.id).delete(synchronize_session=False)
+                db.session.delete(solicitud)
+            elif not con_solicitud and solicitud.estado != 'Cerrada':
+                solicitud.estado = 'En revisión'
+                db.session.add(SolicitudEvento(solicitud_id=solicitud.id, estado='En revisión',
+                                               observacion='La capacitación programada se retiró; la solicitud vuelve a revisión.'))
+        db.session.commit()
+        app.logger.warning('Capacitación %s eliminada desde la administración%s', codigo,
+                           f' junto con la solicitud {solicitud.radicado}' if con_solicitud and not otras else '')
+        flash(f'Capacitación {codigo} eliminada' + (f' junto con la solicitud {solicitud.radicado}.' if con_solicitud and not otras else '.'), 'success')
+        if con_solicitud and otras:
+            flash('La solicitud se conservó porque tiene otras capacitaciones.', 'warning')
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible eliminar la capacitación %s', codigo)
+        flash('No fue posible eliminar la capacitación.', 'danger')
+        return redirect(url_for('admin_capacitacion', cap_id=cap_id))
+    return redirect(url_for('admin_capacitaciones'))
+
+
+@app.route('/admin/solicitudes/<int:solicitud_id>/eliminar', methods=['POST'])
+@admin_required
+def admin_eliminar_solicitud(solicitud_id):
+    s = db.session.get(SolicitudSistema, solicitud_id) or abort(404)
+    radicado = s.radicado
+    caps = Capacitacion.query.filter_by(solicitud_id=s.id).all()
+    try:
+        for cap in caps:
+            _cap_borrar(cap)
+        SolicitudEvento.query.filter_by(solicitud_id=s.id).delete(synchronize_session=False)
+        db.session.delete(s)
+        db.session.commit()
+        app.logger.warning('Solicitud %s eliminada desde la administración (%d capacitaciones)', radicado, len(caps))
+        flash(f'Solicitud {radicado} eliminada' + (f' junto con {len(caps)} capacitación{"es" if len(caps) != 1 else ""}.' if caps else '.'), 'success')
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No fue posible eliminar la solicitud %s', radicado)
+        flash('No fue posible eliminar la solicitud.', 'danger')
+    return redirect(url_for('admin_solicitudes', tipo=request.args.get('tipo', ''), estado=request.args.get('estado', '')))
+
+
 @app.route('/admin/capacitaciones.xlsx')
 @admin_required
 def admin_capacitaciones_excel():
