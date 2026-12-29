@@ -60,6 +60,7 @@
             <dt>Correo</dt><dd><a href="mailto:{{ s.correo }}?subject={{ s.radicado|urlencode }}">{{ s.correo }}</a></dd>
             {% if s.telefono %}<dt>Teléfono</dt><dd>{{ s.telefono }}</dd>{% endif %}
             {% if s.modalidad %}<dt>Modalidad</dt><dd>{{ s.modalidad }}</dd>{% endif %}
+            {% if s.personas %}<dt>Personas a capacitar</dt><dd>{{ s.personas }}</dd>{% endif %}
             {% if s.enlace_documentos %}<dt>Documentos</dt><dd><a href="{{ s.enlace_documentos }}" target="_blank" rel="noopener noreferrer">Abrir enlace <i class="bi bi-box-arrow-up-right"></i></a></dd>{% endif %}
             <dt>Descripción</dt><dd style="white-space:pre-line">{{ s.descripcion }}</dd>
           </dl>

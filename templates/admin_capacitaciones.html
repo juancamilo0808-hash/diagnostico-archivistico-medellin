@@ -48,9 +48,9 @@
     <p class="small text-secondary">Llegan desde Servicios en línea. Al programarlas, la entidad ve la fecha, la hora y el enlace al consultar su solicitud.</p>
     <div class="table-responsive"><table class="table cp-table mb-0">
       <caption class="visually-hidden">Solicitudes de capacitación por programar</caption>
-      <thead><tr><th scope="col">Solicitud</th><th scope="col">Entidad</th><th scope="col">Tema</th><th scope="col">Modalidad</th><th scope="col">Recibida</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
+      <thead><tr><th scope="col">Solicitud</th><th scope="col">Entidad</th><th scope="col">Tema</th><th scope="col">Modalidad</th><th scope="col" class="text-end">Personas</th><th scope="col">Recibida</th><th scope="col" class="text-end"><span class="visually-hidden">Acción</span></th></tr></thead>
       <tbody>{% for s in pendientes %}<tr>
-        <td class="cp-cod">{{ s.radicado }}</td><td class="fw-semibold">{{ s.entidad }}</td><td>{{ s.tema }}</td><td>{{ s.modalidad or '' }}</td><td>{{ s.creado_en|hora_col('%d/%m/%Y') }}</td>
+        <td class="cp-cod">{{ s.radicado }}</td><td class="fw-semibold">{{ s.entidad }}</td><td>{{ s.tema }}</td><td>{{ s.modalidad or '' }}</td><td class="text-end cp-nota">{{ s.personas or '' }}</td><td>{{ s.creado_en|hora_col('%d/%m/%Y') }}</td>
         <td class="text-end"><a class="accion" href="{{ url_for('admin_capacitaciones', solicitud=s.id) }}#nueva">Programar</a></td>
       </tr>{% endfor %}</tbody>
     </table></div>
@@ -62,7 +62,7 @@
     <form class="cp-form mt-3" method="post" action="{{ url_for('admin_capacitacion_nueva') }}">
       {% if solicitud %}
       <input type="hidden" name="solicitud_id" value="{{ solicitud.id }}">
-      <div class="cp-origen mb-3"><strong>Desde la solicitud {{ solicitud.radicado }}</strong> de {{ solicitud.entidad }}. Contacto: {{ solicitud.contacto_nombre }} ({{ solicitud.correo }}). Al guardar, la solicitud pasa a la etapa Programada.</div>
+      <div class="cp-origen mb-3"><strong>Desde la solicitud {{ solicitud.radicado }}</strong> de {{ solicitud.entidad }}. Contacto: {{ solicitud.contacto_nombre }} ({{ solicitud.correo }}).{% if solicitud.personas %} Personas a capacitar: <strong>{{ solicitud.personas }}</strong> (se propone como límite de personas).{% endif %} Al guardar, la solicitud pasa a la etapa Programada.</div>
       {% endif %}
       {% include '_capacitacion_campos.html' %}
       <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-save" aria-hidden="true"></i> Programar</button>{% if solicitud %}<a class="btn btn-link" href="{{ url_for('admin_capacitaciones') }}">Programar sin solicitud</a>{% endif %}</div>

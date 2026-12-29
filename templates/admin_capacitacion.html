@@ -62,7 +62,7 @@
   </section>
 
   <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.asistentes }}{% if cap.cupos %}<span class="fs-6 text-secondary"> / {{ cap.cupos }}</span>{% endif %}</div><div class="l">Asistentes{% if cap.cupos %} · límite {{ cap.cupos }}{% endif %}{% if cap.cupos_entidad %} · máximo {{ cap.cupos_entidad }} por entidad{% endif %}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.asistentes }}{% if cap.cupos %}<span class="fs-6 text-secondary"> / {{ cap.cupos }}</span>{% endif %}</div><div class="l">Asistentes{% if solicitud and solicitud.personas %} · la entidad solicitó {{ solicitud.personas }}{% endif %}{% if cap.cupos %} · límite {{ cap.cupos }}{% endif %}{% if cap.cupos_entidad %} · máximo {{ cap.cupos_entidad }} por entidad{% endif %}</div></div></div>
     <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.entidades }}</div><div class="l">Entidades representadas</div></div></div>
     <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.encuestas }}</div><div class="l">Encuestas{% if resumen.respuesta is not none %} · {{ '%.0f'|format(resumen.respuesta) }} % de respuesta{% endif %}</div></div></div>
     <div class="col-6 col-lg-3"><div class="cp-kpi"><div class="v">{{ resumen.general|nota if resumen.general is not none else '—' }}</div><div class="l">Calificación general del expositor (1 a 5)</div></div></div>

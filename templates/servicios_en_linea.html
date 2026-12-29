@@ -129,6 +129,13 @@
               </select>
               {% if errores.get('modalidad') and tipo_activo == prefijo %}<div class="invalid-feedback d-block">{{ errores.modalidad }}</div>{% endif %}
             </div>
+            {% if prefijo == 'capacitacion' %}
+            <div class="sda-field">
+              <label class="form-label" for="capacitacion-personas">Número de personas a capacitar <span class="req">*</span></label>
+              <input class="form-control{% if errores.get('personas') and tipo_activo == prefijo %} is-invalid{% endif %}" id="capacitacion-personas" name="personas" type="number" min="10" max="500" step="1" inputmode="numeric" required value="{{ valores.get('personas', '') if tipo_activo == prefijo }}" aria-describedby="capacitacion-personas-ayuda">
+              {% if errores.get('personas') and tipo_activo == prefijo %}<div class="invalid-feedback d-block">{{ errores.personas }}</div>{% else %}<div class="form-text" id="capacitacion-personas-ayuda">Mínimo 10 personas.</div>{% endif %}
+            </div>
+            {% endif %}
             {% else %}
             {{ campo(prefijo, 'enlace_documentos', 'Enlace a la carpeta de documentos', tipo='url', ph='https://', ayuda='Verifique que el enlace permita el acceso de lectura.') }}
             {% endif %}

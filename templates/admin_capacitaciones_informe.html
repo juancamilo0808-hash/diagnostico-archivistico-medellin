@@ -14,6 +14,7 @@
   .ci-kpi .l { font-size:.86rem; font-weight:700; color:var(--tinta); margin-top:.3rem; }
   .ci-kpi .f { font-size:.78rem; color:var(--tinta2); margin-top:.2rem; }
   .ci-kpi .marca { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:.35rem; vertical-align:baseline; }
+  .marca-l { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:.35rem; vertical-align:-1px; }
   .ci-meter { height:8px; border-radius:6px; background:#eceff2; overflow:hidden; margin-top:.55rem; }
   .ci-meter span { display:block; height:100%; background:var(--c-entidades); border-radius:6px; }
   .ci-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; }
@@ -126,15 +127,26 @@
     {% endif %}
   </div>
 
+  {% set con_sol = detalle|selectattr('solicitadas')|list %}
+  {% if con_sol %}
+  <figure class="ci-fig mb-4">
+    <h2>Personas solicitadas frente a personas capacitadas</h2>
+    <p class="sub">Capacitaciones que nacieron de una solicitud de entidad. Las entidades solicitan grupos de mínimo 10 personas. En total se solicitaron {{ kpi.solicitadas }} y asistieron {{ kpi.capacitadas_solicitud }}{% if kpi.solicitadas %} ({{ '%.0f'|format(kpi.capacitadas_solicitud * 100 / kpi.solicitadas) }} %){% endif %}.</p>
+    <div class="d-flex gap-3 small mb-2" aria-hidden="true"><span><span class="marca-l" style="background:#b8bec4"></span>Solicitadas</span><span><span class="marca-l" style="background:var(--c-personas)"></span>Capacitadas</span></div>
+    <div class="ci-lienzo" style="height:{{ 50 + 46 * con_sol|length }}px"><canvas id="g-solicitadas" role="img" aria-label="Personas solicitadas frente a capacitadas"></canvas></div>
+    <details><summary>Ver datos</summary><table class="table table-sm ci-tabla mb-0"><thead><tr><th scope="col">Capacitación</th><th scope="col">Entidad solicitante</th><th scope="col" class="ci-num">Solicitadas</th><th scope="col" class="ci-num">Capacitadas</th></tr></thead><tbody>{% for d in con_sol %}<tr><td>{{ d.cap.codigo }} · {{ d.cap.tema }}</td><td>{{ d.entidad_solicitante }}</td><td class="ci-num">{{ d.solicitadas }}</td><td class="ci-num">{{ d.r.asistentes }}</td></tr>{% endfor %}</tbody></table></details>
+  </figure>
+  {% endif %}
+
   <section class="ci-fig mb-3">
     <h2>Detalle por capacitación</h2><p class="sub">Capacitaciones realizadas o cerradas del período.</p>
     <div class="table-responsive"><table class="table ci-tabla mb-0">
       <caption class="visually-hidden">Detalle por capacitación</caption>
-      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Modalidad</th><th scope="col">Expositor</th><th scope="col" class="ci-num">Horas</th><th scope="col" class="ci-num">Personas</th><th scope="col" class="ci-num">Entidades</th><th scope="col" class="ci-num">Encuestas</th><th scope="col" class="ci-num">Calificación</th></tr></thead>
+      <thead><tr><th scope="col">Código</th><th scope="col">Tema</th><th scope="col">Fecha</th><th scope="col">Modalidad</th><th scope="col">Expositor</th><th scope="col" class="ci-num">Horas</th><th scope="col" class="ci-num">Solicitadas</th><th scope="col" class="ci-num">Personas</th><th scope="col" class="ci-num">Entidades</th><th scope="col" class="ci-num">Encuestas</th><th scope="col" class="ci-num">Calificación</th></tr></thead>
       <tbody>{% for d in detalle %}<tr>
         <td class="text-nowrap"><a href="{{ url_for('admin_capacitacion', cap_id=d.cap.id) }}">{{ d.cap.codigo }}</a></td><td>{{ d.cap.tema }}</td><td class="text-nowrap">{{ d.cap.fecha.strftime('%d/%m/%Y') }}</td>
         <td>{{ d.cap.modalidad }}</td><td>{{ d.cap.expositor }}</td><td class="ci-num">{{ ('%.1f'|format(d.horas)).replace('.0', '').replace('.', ',') }}</td>
-        <td class="ci-num">{{ d.r.asistentes }}</td><td class="ci-num">{{ d.r.entidades }}</td><td class="ci-num">{{ d.r.encuestas }}</td><td class="ci-num">{{ d.r.general|nota if d.r.general is not none else '—' }}</td>
+        <td class="ci-num">{{ d.solicitadas or '—' }}</td><td class="ci-num">{{ d.r.asistentes }}</td><td class="ci-num">{{ d.r.entidades }}</td><td class="ci-num">{{ d.r.encuestas }}</td><td class="ci-num">{{ d.r.general|nota if d.r.general is not none else '—' }}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
   </section>
@@ -160,6 +172,12 @@
       ctx.restore();
     } };
     const recorta = t => t.length > 42 ? t.slice(0, 40) + '…' : t;
+    // Valor al final de cada barra en gráficos de dos series.
+    const rotulosGrupo = { id: 'rotulosGrupo', afterDatasetsDraw(chart) {
+      const { ctx } = chart; ctx.save(); ctx.fillStyle = tinta; ctx.font = '600 11px ' + Chart.defaults.font.family; ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach((ds, d) => chart.getDatasetMeta(d).data.forEach((bar, i) => ctx.fillText(String(ds.data[i]), bar.x + 5, bar.y)));
+      ctx.restore();
+    } };
     function barras(id, etiquetas, valores, tono, { horizontal = false, unidad = '', decimales = 0, max } = {}) {
       const el = document.getElementById(id); if (!el) return;
       // «Otras» agrupa el resto: va en gris para que no compita con las entidades nombradas.
@@ -193,6 +211,23 @@
       barras('g-modalidades', datos.modalidades.map(x => x[0]), datos.modalidades.map(x => x[1]), p, { horizontal: true, unidad: 'personas' }),
       barras('g-criterios', datos.criterios.map(x => x[0]), datos.criterios.map(x => x[1]), n, { horizontal: true, unidad: 'de 5', decimales: 1, max: 5 }),
     ].filter(Boolean);
+    const sol = {{ detalle|selectattr('solicitadas')|map(attribute='cap.codigo')|list|tojson }};
+    const elSol = document.getElementById('g-solicitadas');
+    if (elSol) {
+      const filas = {{ detalle|selectattr('solicitadas')|map(attribute='solicitadas')|list|tojson }};
+      const cap = {{ detalle|selectattr('solicitadas')|map(attribute='r.asistentes')|list|tojson }};
+      const temas = {{ detalle|selectattr('solicitadas')|map(attribute='cap.tema')|list|tojson }};
+      const etiquetas = sol.map((c, i) => c + ' · ' + temas[i]);
+      graf.push(new Chart(elSol, { type: 'bar', plugins: [rotulosGrupo],
+        data: { labels: etiquetas, datasets: [
+          { label: 'Solicitadas', data: filas, backgroundColor: '#b8bec4', borderRadius: 4, borderSkipped: 'start', maxBarThickness: 16, categoryPercentage: .8, barPercentage: .9 },
+          { label: 'Capacitadas', data: cap, backgroundColor: p, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 16, categoryPercentage: .8, barPercentage: .9 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { right: 36 } },
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1f2d3d', padding: 10, cornerRadius: 8,
+            callbacks: { title: it => etiquetas[it[0].dataIndex], label: it => it.dataset.label + ': ' + it.parsed.x + ' personas' } } },
+          scales: { x: { beginAtZero: true, grid: { color: rejilla, drawTicks: false }, border: { display: false }, ticks: { precision: 0, padding: 6 } },
+                    y: { grid: { display: false }, border: { color: '#cfd6dc' }, ticks: { color: tinta, autoSkip: false, callback(v) { return recorta(this.getLabelForValue(v)); } } } } } }));
+    }
     window.addEventListener('beforeprint', () => graf.forEach(g => g.resize()));
     window.addEventListener('afterprint', () => graf.forEach(g => g.resize()));
   })();

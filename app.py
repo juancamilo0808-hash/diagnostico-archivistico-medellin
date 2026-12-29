@@ -2048,6 +2048,7 @@ class SolicitudSistema(db.Model):
     tema = db.Column(db.String(200), nullable=False)          # tema de asistencia o instrumento
     modalidad = db.Column(db.String(60))
     enlace_documentos = db.Column(db.String(600))
+    personas = db.Column(db.Integer)                          # personas a capacitar (solicitudes de capacitación)
     descripcion = db.Column(db.Text, nullable=False)
     estado = db.Column(db.String(60), nullable=False)
     nota_interna = db.Column(db.Text)
@@ -2091,6 +2092,7 @@ SDA_TIPOS = {
     },
 }
 SDA_MAX_SOLICITUDES_SESION = 5
+CAP_MIN_PERSONAS = 10        # una entidad solicita capacitación para grupos de al menos 10 personas
 
 
 @app.template_filter('hora_col')
@@ -2158,7 +2160,7 @@ def sistema_distrital_solicitud():
     cfg = SDA_TIPOS[tipo]
     v = {k: (f.get(k, '') or '').strip() for k in
          ['entidad', 'nit', 'contacto_nombre', 'contacto_cargo', 'correo', 'telefono',
-          'tema', 'modalidad', 'enlace_documentos', 'descripcion']}
+          'tema', 'modalidad', 'enlace_documentos', 'descripcion', 'personas']}
     errores = {}
     for campo, etiqueta in [('entidad', 'el nombre de la entidad'), ('nit', 'el NIT'),
                             ('contacto_nombre', 'el nombre de contacto'), ('correo', 'el correo'),
@@ -2178,6 +2180,14 @@ def sistema_distrital_solicitud():
         errores['enlace_documentos'] = 'El enlace debe comenzar por https://'
     if v['nit'] and not 6 <= len(nit_base(v['nit'])) <= 10:
         errores['nit'] = 'Ingrese un NIT válido, por ejemplo 890905211-1.'
+    personas = None
+    if tipo == 'capacitacion':
+        if v['personas'].isdigit() and CAP_MIN_PERSONAS <= int(v['personas']) <= 500:
+            personas = int(v['personas'])
+        else:
+            errores['personas'] = (f'Indique cuántas personas se capacitarán: mínimo {CAP_MIN_PERSONAS}'
+                                   if not v['personas'].isdigit() or int(v['personas']) < CAP_MIN_PERSONAS
+                                   else 'El máximo es 500 personas por solicitud.')
     if not f.get('autoriza_datos'):
         errores['autoriza_datos'] = 'Debe autorizar el tratamiento de datos para enviar la solicitud.'
     limites = {'entidad': 300, 'nit': 40, 'contacto_nombre': 200, 'contacto_cargo': 200, 'correo': 200,
@@ -2194,7 +2204,7 @@ def sistema_distrital_solicitud():
         s = SolicitudSistema(tipo=tipo, entidad=v['entidad'], nit=v['nit'], contacto_nombre=v['contacto_nombre'],
                              contacto_cargo=v['contacto_cargo'], correo=v['correo'].lower(), telefono=v['telefono'],
                              tema=v['tema'], modalidad=v['modalidad'] or None,
-                             enlace_documentos=v['enlace_documentos'] or None,
+                             enlace_documentos=v['enlace_documentos'] or None, personas=personas,
                              descripcion=v['descripcion'], estado='Recibida')
         db.session.add(s)
         db.session.flush()
@@ -2602,7 +2612,7 @@ def admin_capacitaciones():
         if solicitud and solicitud.tipo == 'capacitacion':
             valores = {'tema': solicitud.tema if solicitud.tema != 'Otro' else '',
                        'modalidad': solicitud.modalidad or '', 'publico': solicitud.entidad,
-                       'objetivo': solicitud.descripcion}
+                       'objetivo': solicitud.descripcion, 'cupos': str(solicitud.personas or '')}
         else:
             solicitud = None
     return _cap_vista_lista(valores=valores, solicitud=solicitud)
@@ -2968,11 +2978,16 @@ def admin_capacitaciones_informe():
         por_tema.setdefault(c.tema.strip(), set()).add(persona(a))
         por_modalidad.setdefault(c.modalidad, set()).add(persona(a))
 
+    solicitudes = {s.id: s for s in SolicitudSistema.query.filter(
+        SolicitudSistema.id.in_([c.solicitud_id for c in caps if c.solicitud_id])).all()} if caps else {}
     detalle = []
     for c in caps:
         r = _cap_resumen(c, [a for a in asistentes if a.capacitacion_id == c.id],
                          [e for e in encuestas if e.capacitacion_id == c.id])
-        detalle.append({'cap': c, 'r': r, 'horas': _cap_horas(c)})
+        s_ = solicitudes.get(c.solicitud_id)
+        detalle.append({'cap': c, 'r': r, 'horas': _cap_horas(c), 'solicitadas': s_.personas if s_ else None,
+                        'entidad_solicitante': s_.entidad if s_ else None})
+    con_solicitud = [d for d in detalle if d['solicitadas']]
     promedios = {k: (sum(getattr(e, k) for e in encuestas) / len(encuestas)) if encuestas else None for k, _ in CAP_CRITERIOS}
     kpi = {
         'personas': len({persona(a) for a in asistentes}),
@@ -2985,6 +3000,9 @@ def admin_capacitaciones_informe():
         'horas': sum(_cap_horas(c) for c in caps),
         'encuestas': len(encuestas),
         'general': promedios['general'],
+        'solicitadas': sum(d['solicitadas'] for d in con_solicitud),
+        'capacitadas_solicitud': sum(d['r']['asistentes'] for d in con_solicitud),
+        'con_solicitud': len(con_solicitud),
     }
     graficos = {
         'mes': serie_mes,
@@ -3017,14 +3035,15 @@ def admin_capacitaciones_excel():
     h1 = libro.active
     h1.title = 'Capacitaciones'
     h1.append(['Código', 'Solicitud', 'Origen', 'Tema', 'Público', 'Expositor', 'Vínculo del expositor', 'Fecha',
-               'Hora', 'Modalidad', 'Lugar o enlace', 'Estado', 'Asistentes', 'Entidades', 'Encuestas',
+               'Hora', 'Modalidad', 'Lugar o enlace', 'Estado', 'Personas solicitadas', 'Límite de personas',
+               'Asistentes', 'Entidades', 'Encuestas',
                '% de respuesta'] + [etq for _, etq in CAP_CRITERIOS] + ['Evidencias', 'Observación de cierre'])
     for c in caps:
         r = _cap_resumen(c, asis_por_cap.get(c.id, []), enc_por_cap.get(c.id, []))
         s = solicitudes.get(c.solicitud_id)
         h1.append([c.codigo, s.radicado if s else '', c.origen, c.tema, c.publico or '', c.expositor, c.expositor_vinculo,
                    c.fecha.strftime('%d/%m/%Y'), f'{c.hora_inicio} a {c.hora_fin}', c.modalidad, c.lugar or '', c.estado,
-                   r['asistentes'], r['entidades'], r['encuestas'],
+                   (s.personas or '') if s else '', c.cupos or '', r['asistentes'], r['entidades'], r['encuestas'],
                    round(r['respuesta'], 1) if r['respuesta'] is not None else '']
                   + [round(r['promedios'][k], 2) if r['promedios'][k] is not None else '' for k, _ in CAP_CRITERIOS]
                   + ['; '.join(getattr(c, k) for k, _ in CAP_EVIDENCIAS if getattr(c, k)), c.observacion_cierre or ''])
